@@ -231,6 +231,77 @@ class ListeningCheckTest {
   }
 
   @Test
+  fun `pressing play right after going off stays put when still lost track`() = testScope.runTest {
+    // Nov 27 2026: a sleep mask's button played from where they lost track at 2:35 AM, nothing answered, it went off at
+    // 2:46, and another press at 2:51 went on 11 minutes past where they had lost track
+    history = listOf(fellAsleep(ago = 30.minutes, from = 2_000_000L, to = 1_000_000L))
+    positionMs = 1_000_000L
+    listeningCheck().onAppStart(mockk())
+    playStateManager.playState = PlayStateManager.PlayState.Playing
+    runCurrent()
+    positionMs = 1_660_000L
+    advanceTimeBy(11.minutes + 1.seconds)
+    verify {
+      playerController.setPosition(1_000_000L, chapter, ListeningEvent.Type.FellAsleep, ListeningEvent.Source.SleepTimer)
+    }
+    positionMs = 1_000_000L
+
+    advanceTimeBy(4.minutes)
+    playStateManager.playState = PlayStateManager.PlayState.Playing
+    runCurrent()
+
+    verifyWentOnFrom(1_660_000L, times = 0)
+  }
+
+  @Test
+  fun `turning the volume up right after going off does nothing when still lost track`() = testScope.runTest {
+    history = listOf(fellAsleep(ago = 30.minutes, from = 2_000_000L, to = 1_000_000L))
+    positionMs = 1_000_000L
+    listeningCheck().onAppStart(mockk())
+    playStateManager.playState = PlayStateManager.PlayState.Playing
+    runCurrent()
+    positionMs = 1_660_000L
+    advanceTimeBy(11.minutes + 1.seconds)
+    positionMs = 1_000_000L
+
+    advanceTimeBy(1.minutes)
+    volumeChanges.onChanged()
+    runCurrent()
+
+    verify(exactly = 0) { playerController.play(any()) }
+    verifyWentOnFrom(1_660_000L, times = 0)
+  }
+
+  @Test
+  fun `pressing play right after going off plays on once answered after losing track`() = testScope.runTest {
+    history = listOf(fellAsleep(ago = 30.minutes, from = 2_000_000L, to = 1_000_000L))
+    positionMs = 1_000_000L
+    listeningCheck().onAppStart(mockk())
+    playStateManager.playState = PlayStateManager.PlayState.Playing
+    runCurrent()
+
+    // answers the first check
+    positionMs = 1_600_000L
+    advanceTimeBy(10.minutes + 1.seconds)
+    volumeChanges.onChanged()
+    runCurrent()
+
+    // misses the next one
+    positionMs = 2_260_000L
+    advanceTimeBy(11.minutes + 1.seconds)
+    verify {
+      playerController.setPosition(1_510_000L, chapter, ListeningEvent.Type.FellAsleep, ListeningEvent.Source.SleepTimer)
+    }
+    positionMs = 1_510_000L
+
+    advanceTimeBy(1.minutes)
+    playStateManager.playState = PlayStateManager.PlayState.Playing
+    runCurrent()
+
+    verifyWentOnFrom(2_260_000L)
+  }
+
+  @Test
   fun `turning the volume up long after going off does nothing`() = testScope.runTest {
     listeningCheck().onAppStart(mockk())
     missCheck()
