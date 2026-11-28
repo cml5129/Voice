@@ -36,7 +36,8 @@ import kotlin.time.Duration.Companion.seconds
  * Once they missed a check, the book keeps going back to where they lost track, see [LostTrack].
  *
  * Being awake when it goes off happens too, so turning the volume up or pressing play within [TAKE_BACK_TIME] takes
- * back the going back: the book goes on from where it went off, as if they had answered.
+ * back the going back: the book goes on from where it went off, as if they had answered. Only when they showed they
+ * were awake since it last played, see [stillLostTrack].
  */
 @ContributesIntoSet(AppScope::class)
 class ListeningCheck(
@@ -70,6 +71,14 @@ class ListeningCheck(
    * where it went back to.
    */
   private var wentOff: WentOff? = null
+
+  /**
+   * Whether it played on from where they lost track without a sign since that they're awake. Going off then doesn't
+   * get taken back: a sleep mask's button pressed in their sleep starts it, and pressing it again soon after going off
+   * would skip what they slept through. On the night of Nov 27 2026 a play 4 minutes after going off went on from 11
+   * minutes past where they had lost track, and they had to look for their place in the morning.
+   */
+  private var stillLostTrack = false
 
   override fun onAppStart(application: Application) {
     scope.launch {
@@ -118,6 +127,7 @@ class ListeningCheck(
       awake = undo
     }
     lastAwake = awake
+    stillLostTrack = lostTrackAt != null
     while (true) {
       // skipping, seeking or a volume button shows they're awake right there, so the next check waits for the full
       // interval again
@@ -139,10 +149,12 @@ class ListeningCheck(
           awake = lostTrackAt.position
         }
         lastAwake = awake
+        stillLostTrack = lostTrackAt != null
         continue
       }
       if (!shouldCheck()) {
         lostTrackAt = null
+        stillLostTrack = false
         awake = playerController.livePlaybackState()?.position() ?: return
         lastAwake = awake
         continue
@@ -151,11 +163,12 @@ class ListeningCheck(
         playerController.record(ListeningEvent.Type.StillListening, ListeningEvent.Source.SleepTimer)
         sleepTimer.onListenerAwake()
         lostTrackAt = null
+        stillLostTrack = false
         awake = playerController.livePlaybackState()?.position() ?: return
         lastAwake = awake
       } else {
         Logger.i("Listening check missed")
-        fellAsleep(awake, canTakeBack = true)
+        fellAsleep(awake, canTakeBack = !stillLostTrack)
         return
       }
     }
@@ -172,7 +185,7 @@ class ListeningCheck(
     delay(KEEP_LISTENING_TIME)
     if (playStateManager.playState == Playing) return
     Logger.i("Sleep timer ended, going back to where the listener was last awake")
-    fellAsleep(awake, canTakeBack = true)
+    fellAsleep(awake, canTakeBack = !stillLostTrack)
   }
 
   /**
