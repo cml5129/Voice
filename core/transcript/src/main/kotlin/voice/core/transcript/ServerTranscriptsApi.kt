@@ -4,6 +4,9 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -16,13 +19,10 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.coroutines.executeAsync
 import voice.core.server.VoiceServer
-import java.io.File
-import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 /**
- * One book file the server has a transcript for, as `GET /api/transcripts` lists it. [name] is the audio file's name
- * without its extension, for example "The Waste Lands [B002V0QK4C]".
+ * One book file the server has a transcript for, as `GET /api/transcripts` lists it. [name] is the
+ * audio file's name without its extension, for example "The Waste Lands [B002V0QK4C]".
  */
 @Serializable
 public data class ServerTranscript(
@@ -69,7 +69,10 @@ public interface ServerTranscriptsApi {
     name: String,
   ): ServerResult<Unit>
 
-  /** Has the server summarize [parts] of its transcripts. [label] says what the parts are, like a chapter's name. */
+  /**
+   * Has the server summarize [parts] of its transcripts. [label] says what the parts are, like a
+   * chapter's name.
+   */
   public suspend fun summarize(
     server: VoiceServer,
     book: String,
@@ -77,7 +80,10 @@ public interface ServerTranscriptsApi {
     parts: List<ServerSummaryPart>,
   ): ServerResult<String>
 
-  /** Has the server put [notes] on consecutive stretches of a part, in order, together into one summary. */
+  /**
+   * Has the server put [notes] on consecutive stretches of a part, in order, together into one
+   * summary.
+   */
   public suspend fun combine(
     server: VoiceServer,
     book: String,
@@ -91,10 +97,11 @@ public interface ServerTranscriptsApi {
 @Inject
 public class OkHttpServerTranscriptsApi : ServerTranscriptsApi {
 
-  private val client = OkHttpClient.Builder()
-    .connectTimeout(15, TimeUnit.SECONDS)
-    .readTimeout(60, TimeUnit.SECONDS)
-    .build()
+  private val client =
+    OkHttpClient.Builder()
+      .connectTimeout(15, TimeUnit.SECONDS)
+      .readTimeout(60, TimeUnit.SECONDS)
+      .build()
 
   private val json = Json {
     ignoreUnknownKeys = true
@@ -103,9 +110,7 @@ public class OkHttpServerTranscriptsApi : ServerTranscriptsApi {
   }
 
   // the server writes a summary with its local model, which takes a while
-  private val slowClient = client.newBuilder()
-    .readTimeout(2, TimeUnit.MINUTES)
-    .build()
+  private val slowClient = client.newBuilder().readTimeout(2, TimeUnit.MINUTES).build()
 
   override suspend fun list(server: VoiceServer): ServerResult<List<ServerTranscript>> {
     return get(server, emptyList()) { body ->
@@ -134,7 +139,7 @@ public class OkHttpServerTranscriptsApi : ServerTranscriptsApi {
     name: String,
   ): ServerResult<Unit> {
     val body = json.encodeToString(TranscriptRequest.serializer(), TranscriptRequest(name))
-    return post(server, "requests", body, client) { }
+    return post(server, "requests", body, client) {}
   }
 
   override suspend fun summarize(
@@ -168,16 +173,15 @@ public class OkHttpServerTranscriptsApi : ServerTranscriptsApi {
     client: OkHttpClient,
     read: (String) -> T,
   ): ServerResult<T> {
-    val url = "${server.url}/api/transcripts".toHttpUrlOrNull()
-      ?.newBuilder()
-      ?.addPathSegment(path)
-      ?.build()
-      ?: return ServerResult.Failure("Not a server address: ${server.url}")
-    val request = Request.Builder()
-      .url(url)
-      .header("X-API-Key", server.key)
-      .post(body.toRequestBody("application/json".toMediaType()))
-      .build()
+    val url =
+      "${server.url}/api/transcripts".toHttpUrlOrNull()?.newBuilder()?.addPathSegment(path)?.build()
+        ?: return ServerResult.Failure("Not a server address: ${server.url}")
+    val request =
+      Request.Builder()
+        .url(url)
+        .header("X-API-Key", server.key)
+        .post(body.toRequestBody("application/json".toMediaType()))
+        .build()
     return try {
       client.newCall(request).executeAsync().use { response ->
         val text = withContext(Dispatchers.IO) { response.body.string() }
@@ -194,27 +198,30 @@ public class OkHttpServerTranscriptsApi : ServerTranscriptsApi {
     }
   }
 
-  private fun errorMessage(body: String): String? = try {
-    json.decodeFromString(ErrorResponse.serializer(), body).error
-  } catch (e: IllegalArgumentException) {
-    null
-  }
+  private fun errorMessage(body: String): String? =
+    try {
+      json.decodeFromString(ErrorResponse.serializer(), body).error
+    } catch (e: IllegalArgumentException) {
+      null
+    }
 
   private suspend fun <T> get(
     server: VoiceServer,
     path: List<String>,
     read: (okhttp3.ResponseBody) -> T,
   ): ServerResult<T> {
-    val url = "${server.url}/api/transcripts".toHttpUrlOrNull()
-      ?.newBuilder()
-      ?.apply { path.forEach { addPathSegment(it) } }
-      ?.build()
-      ?: return ServerResult.Failure("Not a server address: ${server.url}")
+    val url =
+      "${server.url}/api/transcripts"
+        .toHttpUrlOrNull()
+        ?.newBuilder()
+        ?.apply { path.forEach { addPathSegment(it) } }
+        ?.build() ?: return ServerResult.Failure("Not a server address: ${server.url}")
     val request = Request.Builder().url(url).header("X-API-Key", server.key).build()
     return try {
       client.newCall(request).executeAsync().use { response ->
         when {
-          response.isSuccessful -> ServerResult.Success(withContext(Dispatchers.IO) { read(response.body) })
+          response.isSuccessful ->
+            ServerResult.Success(withContext(Dispatchers.IO) { read(response.body) })
           response.code == 401 -> ServerResult.Failure("The server didn't accept the key")
           response.code == 503 -> ServerResult.Failure("The server has no transcripts set up")
           else -> ServerResult.Failure("The server answered ${response.code}")
@@ -228,8 +235,7 @@ public class OkHttpServerTranscriptsApi : ServerTranscriptsApi {
   }
 }
 
-@Serializable
-private data class TranscriptRequest(val name: String)
+@Serializable private data class TranscriptRequest(val name: String)
 
 @Serializable
 private data class SummaryRequest(
@@ -245,8 +251,6 @@ private data class CombineRequest(
   val notes: List<String>,
 )
 
-@Serializable
-private data class SummaryResponse(val summary: String)
+@Serializable private data class SummaryResponse(val summary: String)
 
-@Serializable
-private data class ErrorResponse(val error: String? = null)
+@Serializable private data class ErrorResponse(val error: String? = null)

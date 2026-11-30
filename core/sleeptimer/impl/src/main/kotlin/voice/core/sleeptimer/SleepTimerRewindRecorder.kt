@@ -3,14 +3,14 @@ package voice.core.sleeptimer
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlin.time.Duration
 import voice.core.data.BookId
 import voice.core.playback.CurrentBookResolver
-import kotlin.time.Duration
 
 /**
- * Remembers where the countdown last started and, once it ran out, stores a [SleepTimerRewind] so the listener is
- * offered to go back to where they might have fallen asleep. A countdown that restarted because the listener was
- * awake starts over from there.
+ * Remembers where the countdown last started and, once it ran out, stores a [SleepTimerRewind] so
+ * the listener is offered to go back to where they might have fallen asleep. A countdown that
+ * restarted because the listener was awake starts over from there.
  */
 @SingleIn(AppScope::class)
 @Inject
@@ -22,13 +22,14 @@ class SleepTimerRewindRecorder(
   private var countdownStart: CountdownStart? = null
 
   suspend fun onCountdownStarted() {
-    countdownStart = currentBookResolver.currentBook()?.let { book ->
-      CountdownStart(
-        bookId = book.id,
-        positionInBookMs = book.position,
-        playbackSpeed = book.content.playbackSpeed,
-      )
-    }
+    countdownStart =
+      currentBookResolver.currentBook()?.let { book ->
+        CountdownStart(
+          bookId = book.id,
+          positionInBookMs = book.position,
+          playbackSpeed = book.content.playbackSpeed,
+        )
+      }
   }
 
   suspend fun onCountdownFinished(timerDuration: Duration) {

@@ -111,6 +111,8 @@
     <string name="audiobookshelf.status.syncing">Syncing…</string>
     <!-- Name of the self-hosted audiobook server. Product name, not translated. -->
     <string name="audiobookshelf.title" translatable="false">Audiobookshelf</string>
+    <!-- Button below the short text about an author on the author's screen. Opens the author's Wikipedia article in the browser. Write Wikipedia the way the language does, e.g. Википедия in Russian. -->
+    <string name="author.wikipedia">Read more on Wikipedia</string>
     <!-- Bottom-sheet action for moving a book to the completed category. -->
     <string name="book.category.action.mark_completed">Mark as Completed</string>
     <!-- Bottom-sheet action for moving a book to the current category. -->
@@ -141,14 +143,28 @@
     <string name="book.download.waiting_for_connection">Waiting for a connection</string>
     <!-- Shown while the download of a server book waits, because downloading over mobile data is off. -->
     <string name="book.download.waiting_for_wifi">Waiting for Wi-Fi</string>
+    <!-- Label for the field with the book's author, in the sheet that edits a book. Also before the number of books of an author that the library search found, e.g. "Author · 7 books". -->
+    <string name="book.edit.author.label">Author</string>
     <!-- Bottom-sheet item for choosing a cover from local files. -->
     <string name="book.edit.cover.file">Cover from the file system</string>
     <!-- Bottom-sheet item for choosing a cover from an internet search. -->
     <string name="book.edit.cover.internet">Cover from the Internet</string>
-    <!-- Label for the editable book-name field. -->
-    <string name="book.edit.name.label">Name</string>
-    <!-- Book menu item and title of the sheet that renames a book. -->
-    <string name="book.edit.rename">Rename</string>
+    <!-- Label for the field with the book's place in its series, like 2 or 3.5, next to the series field in the sheet that edits a book. -->
+    <string name="book.edit.part.label">Part</string>
+    <!-- Label for the field with the name of the series the book belongs to, in the sheet that edits a book. Also before the number of books of a series that the library search found, e.g. "Series · 4 books". -->
+    <string name="book.edit.series.label">Series</string>
+    <!-- Error in the sheet that edits a book from an Audiobookshelf server, when saving the edits on the server failed, for example without a connection. The listener's input stays, so they can tap Save again. -->
+    <string name="book.edit.server.failed">Couldn\'t save on your server. Try again.</string>
+    <!-- Error in the sheet that edits a book from an Audiobookshelf server, when the listener's account on the server isn't allowed to change books. Whoever runs the server can allow it. -->
+    <string name="book.edit.server.not_allowed">Your account on the server can\'t change books.</string>
+    <!-- Label for the field with the book's title, in the sheet that edits a book. -->
+    <string name="book.edit.title.label">Title</string>
+    <!-- Action in the book actions sheet. Takes the book out of the library, Continue listening, the widgets and Android Auto, without deleting its files. Search still finds it. Also in the sheet of a series, where it hides all of its books. -->
+    <string name="book.hide">Hide from library</string>
+    <!-- Action in the sheet of a book, a series or an author in the library. Starts selecting books to change several at once. The book, or all books of the series or author, start selected. -->
+    <string name="book.select">Select</string>
+    <!-- Action in the book actions sheet of a hidden book. Brings it back into the library. Also in the sheet of a series whose books are all hidden, where it brings all of them back. -->
+    <string name="book.show">Show in library</string>
     <!-- Shown under the title in the book actions sheet for a book whose files are on the phone, once a server is connected too. -->
     <string name="book.source.device">On this device</string>
     <!-- Shown under the title in the book actions sheet for a downloaded server book. %s is the address of the server, like audiobooks.example.com. -->
@@ -199,9 +215,9 @@
     <!-- Generic delete action and content description. -->
     <string name="common.action.delete">Delete</string>
     <string name="common.action.done">Done</string>
-    <!-- Generic edit action in popup menus. -->
+    <!-- Generic edit action in popup menus. Also the book menu item and title of the sheet that edits a book's title and author. -->
     <string name="common.action.edit">Edit</string>
-    <!-- Content description of the button in the player that opens the menu of the book, with actions like rename and change the cover. -->
+    <!-- Content description of the button in the player that opens the menu of the book, with actions like edit and change the cover. -->
     <string name="common.action.more">More options</string>
     <string name="common.action.undo">Undo</string>
     <!-- Generic remove action in menus. -->
@@ -211,8 +227,6 @@
     <string name="common.dialog.cancel">Cancel</string>
     <!-- Generic confirmation action in dialogs that apply a value. -->
     <string name="common.dialog.confirm">Set</string>
-    <!-- Generic action for acknowledging a dialog message. -->
-    <string name="common.dialog.ok">OK</string>
     <!-- Generic error message shown when cover search or loading fails. -->
     <string name="common.error.generic.message">Something went wrong 😢</string>
     <!-- Retry action shown after a generic error. -->
@@ -251,11 +265,23 @@
     <string name="folder.add.action.file">Add a single file instead</string>
     <!-- Main button on the add content screen that opens the system folder picker. Also shown when a picked folder has no audio files. -->
     <string name="folder.add.action.folder">Choose a folder</string>
-    <!-- Tip on the add content screen after the system folder picker was closed without a folder. The second Audiobooks is the name of the folder on the phone, which is always in English, so keep it untranslated. -->
+    <!-- Answer chip under "Didn't find your audiobooks?" on the add content screen, shown after the system folder picker was closed without a folder. The listener has no audiobook files at all yet. Keep it short. -->
+    <string name="folder.add.help.answer.no_files">No audiobooks yet</string>
+    <!-- Answer chip under "Didn't find your audiobooks?" on the add content screen, shown after the system folder picker was closed without a folder. The listener has audiobooks but couldn't find them in the picker. Keep it short. -->
+    <string name="folder.add.help.answer.not_found">Can\'t find them</string>
+    <!-- Answer chip under "Didn't find your audiobooks?" on the add content screen, shown after the system folder picker was closed without a folder. The listener's audiobooks are in another app, like Audible. Keep it short. -->
+    <string name="folder.add.help.answer.other_app">They\'re in another app</string>
+    <!-- Tip on the add content screen after the listener answered that they can't find their audiobooks. The second Audiobooks is the name of the folder on the phone, which is always in English, so keep it untranslated. -->
     <string name="folder.add.help.computer">Audiobooks still on your computer? Copy them to your phone first, for example into the Audiobooks folder.</string>
-    <!-- Tip on the add content screen after the system folder picker was closed without a folder. Android 11 and newer don't allow picking the Download folder itself, only folders inside it. Download is the name of the folder on the phone, which is always in English, so keep it untranslated. -->
+    <!-- Tip on the add content screen after the listener answered that they can't find their audiobooks. Android 11 and newer don't allow picking the Download folder itself, only folders inside it. Download is the name of the folder on the phone, which is always in English, so keep it untranslated. -->
     <string name="folder.add.help.download">Android doesn\'t let apps open the Download folder itself. Pick a folder inside it.</string>
-    <!-- Title of the tips on the add content screen, shown after the system folder picker was closed without a folder. -->
+    <!-- Tip on the add content screen after the listener answered that they have no audiobooks yet. LibriVox is a website with free public domain audiobooks. The name opens it, so keep it written as LibriVox. -->
+    <string name="folder.add.help.no_files">Voice plays audiobook files from your phone. LibriVox has thousands of free ones to download.</string>
+    <!-- Tip on the add content screen after the listener answered that their audiobooks are in another app. Audible and Spotify are app names, keep them. MP3 and M4B are file formats. -->
+    <string name="folder.add.help.other_app">Books from apps like Audible or Spotify only play in those apps. Voice plays audiobook files, like MP3 or M4B.</string>
+    <!-- Text button on the card that asks "Didn't find your audiobooks?" on the add content screen. Opens a short survey in the browser about what kept the listener from adding audiobooks. -->
+    <string name="folder.add.help.survey">Tell us more</string>
+    <!-- Title of the tips on the add content screen, shown after the system folder picker was closed without a folder. Answer chips below it ask what's in the way. -->
     <string name="folder.add.help.title">Didn\'t find your audiobooks?</string>
     <!-- Text on the add content screen when the device has no system file picker, so tapping Choose a folder or Add a single file instead can't open anything. Happens on reduced Android builds like bike computers. Use the word Android uses for the system picker that opens files and folders. -->
     <string name="folder.add.no_picker.message">Voice opens your audiobooks through Android\'s file picker. Without it, Voice can\'t open your folders or files.</string>
@@ -372,8 +398,17 @@
     <string name="history.source.unplugged">Audio disconnected</string>
     <string name="history.source.watch">Watch</string>
     <string name="history.source.widget">Widget</string>
+    <!-- Number of series by an author, before their number of books, below an author in the library while it is grouped by author, e.g. "1 series · 4 books". -->
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d series</item>
+        <item quantity="other">%d series</item>
+    </plurals>
     <!-- Read out by screen readers for the progress ring on the cover of a server book that downloads. -->
     <string name="library.book.downloading">Downloading</string>
+    <!-- Small label on a hidden book: in search results, on the screen of its series, and in the library while hidden books are shown. Keep it short. -->
+    <string name="library.book.hidden">Hidden</string>
+    <!-- Snackbar message after a book was hidden from the library, with a button to undo it. %1$s is the title of the book. -->
+    <string name="library.book.hidden.message">%1$s is hidden</string>
     <!-- Shown for a server book that isn't downloaded while the server can't be reached: on the icon on its cover, and as a small label in the player. Keep it short. -->
     <string name="library.book.offline">Not available offline</string>
     <!-- Library category header for completed books. -->
@@ -392,12 +427,22 @@
     <string name="library.empty.message">Voice can\'t find any audiobooks in your folders. Check that the files are still there, or add a folder.</string>
     <!-- Button on the library card shown when no audiobooks were found. Opens the audiobook folders screen. -->
     <string name="library.empty.action">Show folders</string>
+    <!-- Read out by screen readers for the button in the library's top bar that opens how the library groups its books and which ones it shows. -->
+    <string name="library.filter">Filter</string>
+    <!-- Heading in the library filter sheet, above two buttons, Series and Author, that pick how the books below Current are grouped. -->
+    <string name="library.filter.group_by">Group by</string>
+    <!-- Button in the library filter sheet, below Group by. Each author becomes one entry that holds their books and series. Keep it short, it shares a row with Series. -->
+    <string name="library.filter.group_by.author">Author</string>
+    <!-- Button in the library filter sheet, below Group by. The books of a series become one stack, like the library always was. Keep it short, it shares a row with Author. -->
+    <string name="library.filter.group_by.series">Series</string>
+    <!-- Switch in the library filter sheet that shows the hidden books in the library again, with a "Hidden" label. Below it is how many books are hidden, like "12 books". -->
+    <string name="library.filter.hidden_books">Hidden books</string>
+    <!-- Switch in the library filter sheet that shows the server books that aren't downloaded. Turned off, the library only shows books that play without a connection. Below it is how many books aren't downloaded, like "12 books". -->
+    <string name="library.filter.not_downloaded">Not downloaded</string>
+    <!-- Heading in the library filter sheet, above switches for which books the library shows. -->
+    <string name="library.filter.show">Show</string>
     <!-- Title for screens and rows that manage audiobook folders. -->
     <string name="library.folders.title">Audiobook folders</string>
-    <!-- Title for the one-time dialog shown from the old audiobook folders shortcut. -->
-    <string name="library.folders.moved.dialog.title">Audiobook folders moved</string>
-    <!-- Body for the one-time dialog shown from the old audiobook folders shortcut. -->
-    <string name="library.folders.moved.dialog.message">You can now manage audiobook folders in Settings.</string>
     <!-- Label on a row of the audiobook folders screen for a folder or file Voice can no longer open, for example after a restore from a backup on a new phone. -->
     <string name="library.folders.no_access">No access</string>
     <!-- Button on a folder row without access. Opens the system picker so Voice may open the folder or file again. -->
@@ -417,39 +462,31 @@
         <item quantity="one">%d book in progress</item>
         <item quantity="other">%d books in progress</item>
     </plurals>
-    <!-- Header above the browse section of the library search, which lists the library by authors, series, narrators or genres. -->
-    <string name="library.search.browse.title">Browse</string>
-    <!-- Number of books by an author, in a series, by a narrator or in a genre, in the browse section of the library search. -->
+    <!-- Below the library greeting: the time listened in this calendar week. %s is a time like "6h 40m". It can follow the number of books in progress, after a "·". A tap opens the listening stats. -->
+    <string name="library.header.listened_this_week">%s this week</string>
+    <!-- Quiet button at the end of the library while books are hidden from it. Opens the sheet with the switch that shows them again. -->
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d hidden book</item>
+        <item quantity="other">%d hidden books</item>
+    </plurals>
+    <!-- Entry at the end of each library section while the library is grouped by author, and the title of its screen. It holds the books that have no author. -->
+    <string name="library.no_author">No author</string>
+    <!-- Number of books by an author or in a series: below an author or a series that the library search found, below a series or an author in the library, on the screen of a series, below each series suggested while editing a book, and below Hidden books in the library filter. Also the header of the sheet that sets the series or author of several selected books. -->
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d book</item>
         <item quantity="other">%d books</item>
     </plurals>
-    <!-- How many of the books by an author, in a series, by a narrator or in a genre are finished. Shown after the number of books, e.g. "4 books · 2 finished". -->
+    <!-- How many of the books in a series are finished. Shown after the number of books, e.g. "4 books · 2 finished". -->
     <plurals name="library.search.browse.finished">
         <item quantity="one">%d finished</item>
         <item quantity="other">%d finished</item>
     </plurals>
-    <!-- How many of the books by an author, in a series, by a narrator or in a genre are in progress. Shown after the number of books, e.g. "4 books · 1 in progress". -->
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d in progress</item>
-        <item quantity="other">%d in progress</item>
-    </plurals>
     <!-- Content description for the button that clears the text in the library search field. -->
     <string name="library.search.clear">Clear search</string>
-    <!-- Filter chip in the library search that shows the results from all fields. -->
-    <string name="library.search.field.all">All</string>
-    <!-- Browse tab and filter chip in the library search for book authors. -->
-    <string name="library.search.field.authors">Authors</string>
-    <!-- Browse tab and filter chip in the library search for book genres. -->
-    <string name="library.search.field.genres">Genres</string>
-    <!-- Browse tab and filter chip in the library search for book narrators. -->
-    <string name="library.search.field.narrators">Narrators</string>
-    <!-- Browse tab and filter chip in the library search for book series. -->
-    <string name="library.search.field.series">Series</string>
-    <!-- Filter chip in the library search for book titles. -->
-    <string name="library.search.field.titles">Titles</string>
     <!-- Placeholder of the library search field. -->
     <string name="library.search.hint">Search your library</string>
+    <!-- Tag on a library search result that matched by the name of one of its chapters. %s is the chapter name. -->
+    <string name="library.search.match.chapter">Chapter · %s</string>
     <!-- Tag on a library search result that matched by its genre. %s is the genre. -->
     <string name="library.search.match.genre">Genre · %s</string>
     <!-- Tag on a library search result that matched by its narrator. %s is the narrator. -->
@@ -458,10 +495,8 @@
     <string name="library.search.match.series">Series · %s</string>
     <!-- Hint below the audiobook folders button when the library search finds nothing. -->
     <string name="library.search.no_results.folders_hint">Not on the list? Its folder may not be added to Voice yet.</string>
-    <!-- Explanation when the library search finds nothing. -->
-    <string name="library.search.no_results.message">Search looks through titles, authors, narrators, series and genres.</string>
-    <!-- Button when the library search finds nothing with a filter on. Removes the filter. -->
-    <string name="library.search.no_results.search_everything">Search everything</string>
+    <!-- Explanation when the library search finds nothing. Also shown in the library search before the listener types, when there are no recent searches. -->
+    <string name="library.search.no_results.message">Search looks through titles, authors, narrators, series, genres and chapters.</string>
     <!-- Title when the library search finds nothing. %s is what was searched for. -->
     <string name="library.search.no_results.title">No books match “%s”</string>
     <!-- Action that removes all recent searches in the library search. -->
@@ -470,13 +505,46 @@
     <string name="library.search.recent.remove">Remove %s</string>
     <!-- Header above the recent searches in the library search. -->
     <string name="library.search.recent.title">Recent</string>
+    <!-- Snackbar after the listener set the author of several selected books at once, with a button to undo it. %d is the number of books. -->
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">Author set for %d book</item>
+        <item quantity="other">Author set for %d books</item>
+    </plurals>
+    <!-- Title of the top bar while the listener selects books in the library. %d is the number of selected books. -->
+    <plurals name="library.selection.count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <!-- Snackbar after the listener hid several selected books at once, with a button to undo it. %d is the number of books. -->
+    <plurals name="library.selection.hidden">
+        <item quantity="one">%d book is hidden</item>
+        <item quantity="other">%d books are hidden</item>
+    </plurals>
+    <!-- Short label of a button in the toolbar while selecting books. Takes the selected books out of the library, without deleting their files. -->
+    <string name="library.selection.hide">Hide</string>
+    <!-- Button in the top bar while selecting books. Selects every book the library shows. -->
+    <string name="library.selection.select_all">Select all</string>
+    <!-- Snackbar after the listener set the series of several selected books at once, with a button to undo it. %d is the number of books. -->
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">Series set for %d book</item>
+        <item quantity="other">Series set for %d books</item>
+    </plurals>
+    <!-- Snackbar after the listener set the series or author of several selected books, or undid that. Some of the books are from an Audiobookshelf server, and saving them there failed, for example without a connection. %d is the number of books that didn't change on the server. -->
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">Couldn\'t save %d book on your server</item>
+        <item quantity="other">Couldn\'t save %d books on your server</item>
+    </plurals>
+    <!-- Short label of a button in the toolbar while selecting books that are all hidden. Brings the selected books back into the library. -->
+    <string name="library.selection.show">Show</string>
+    <!-- Snackbar message after a series was hidden from the library, with a button to undo it. %1$s is the name of the series. -->
+    <string name="library.series.hidden.message">%1$s is hidden</string>
     <!-- Button label for granting the storage permission workaround. -->
     <string name="library.storage_permission_bug.action">Grant permission</string>
     <!-- Message explaining why a storage permission workaround is needed. -->
     <string name="library.storage_permission_bug.message">For certain devices, a system app is missing the necessary permission to access the external storage. This access is essential for Voice to read your audiobooks.</string>
     <!-- Title for the card explaining a required storage permission workaround. -->
     <string name="library.storage_permission_bug.title">Permission required</string>
-    <!-- Button on the card in the library that invites to a short survey. Hides the card for good, the survey isn't offered again. -->
+    <!-- Button on the card in the library that invites to a short survey, and on the card that asks for support after a finished book. Hides the card for good, it isn't offered again. -->
     <string name="library.survey.dismiss">No thanks</string>
     <!-- Message on the card in the library that invites to a short survey on a website. Fits any survey, so it doesn't name a topic. -->
     <string name="library.survey.message">A few quick questions help decide what comes next.</string>
@@ -484,6 +552,165 @@
     <string name="library.survey.open">Take the survey</string>
     <!-- Title of the card in the library that invites to a short survey about Voice. -->
     <string name="library.survey.title">Help shape Voice</string>
+    <!-- Listening stats: chip for all the listening Voice counted. -->
+    <string name="listening_stats.all_time">All time</string>
+    <!-- Listening stats: title of the shelf with the covers of the books finished in the period, next to their number. -->
+    <string name="listening_stats.books_finished">Books finished</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the month before this one. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.less_month">less than last month</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the month before the one shown, when that is not the current month. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.less_month_before">less than the month before</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the week before this one. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.less_week">less than last week</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the week before the one shown, when that is not the current week. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.less_week_before">less than the week before</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the year before this one. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.less_year">less than last year</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the year before the one shown, when that is not the current year. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.less_year_before">less than the year before</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the month before this one. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.more_month">more than last month</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the month before the one shown, when that is not the current month. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.more_month_before">more than the month before</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the week before this one. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.more_week">more than last week</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the week before the one shown, when that is not the current week. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.more_week_before">more than the week before</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the year before this one. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.more_year">more than last year</string>
+    <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the year before the one shown, when that is not the current year. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.change.more_year_before">more than the year before</string>
+    <!-- Listening stats, All time: since when Voice counts the listening. Before that day, it didn't. %s is a date like "8 October 2026". -->
+    <string name="listening_stats.counts_since">Voice counts since %s.</string>
+    <!-- Listening stats: below the time listened in a year or in all time. %d is the number of days with listening. -->
+    <plurals name="listening_stats.days">
+        <item quantity="one">on %d day</item>
+        <item quantity="other">on %d days</item>
+    </plurals>
+    <!-- Listening stats: below the time listened in a week or a month. %1$d is the number of days with listening, %2$d the number of days in the week or month. The plural follows %2$d. -->
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">on %1$d of %2$d day</item>
+        <item quantity="other">on %1$d of %2$d days</item>
+    </plurals>
+    <!-- Listening stats: read out by screen readers for the arrow that goes back one week, month or year. -->
+    <string name="listening_stats.earlier">Earlier</string>
+    <!-- Listening stats: shown for a week, month or year without listening. Calm and friendly, never a push to listen more. -->
+    <string name="listening_stats.empty">Nothing here yet. Press play, and this fills up.</string>
+    <!-- Listening stats: below the book the listener is in, the day they finish it when they go on like in the last two weeks. A calm guess, never a goal. %s is a date like "3 Dec". -->
+    <string name="listening_stats.forecast.date">At your pace, you finish it on %s</string>
+    <!-- Listening stats: above the book the listener is in, the listening time left in it. %s is a time like "9h". -->
+    <string name="listening_stats.forecast.left">%s left</string>
+    <!-- Listening stats: below the book the listener is in, the day they finish it when they go on like in the last two weeks. A calm guess, never a goal. -->
+    <string name="listening_stats.forecast.today">At your pace, you finish it today</string>
+    <!-- Listening stats: below the book the listener is in, the day they finish it when they go on like in the last two weeks. A calm guess, never a goal. -->
+    <string name="listening_stats.forecast.tomorrow">At your pace, you finish it tomorrow</string>
+    <!-- Listening stats: below the book the listener is in, the day they finish it when they go on like in the last two weeks. A calm guess, never a goal. %s is a day of the week like "Sunday", in its basic form. -->
+    <string name="listening_stats.forecast.weekday">At your pace, you finish it on %s</string>
+    <!-- Listening stats: read out by screen readers for the arrow that goes forward one week, month or year. -->
+    <string name="listening_stats.later">Later</string>
+    <!-- Listening stats: small tile below a time like "2h", the day of the month with the most listening. %s is a date like "Thu, 12 Nov". Lowercase, it reads on from the time. Never praise, it is not a record to beat. -->
+    <string name="listening_stats.longest.date">on %s</string>
+    <!-- Listening stats: small tile below a time like "2h", the month of the year with the most listening. %s is a month like "November", in its basic form. Lowercase, it reads on from the time. Never praise, it is not a record to beat. -->
+    <string name="listening_stats.longest.month">in %s</string>
+    <!-- Listening stats: small tile below a time like "2h", the day of the week with the most listening. %s is a day of the week like "Thursday", in its basic form. Lowercase, it reads on from the time. Never praise, it is not a record to beat. -->
+    <string name="listening_stats.longest.weekday">on %s</string>
+    <!-- Listening stats: chip for calendar months. -->
+    <string name="listening_stats.month">Month</string>
+    <!-- Listening stats: label above the book with the most listening time in the period. -->
+    <string name="listening_stats.most_listened">Most listened</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens mostly in the afternoon. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.afternoon">You are an afternoon listener</string>
+    <!-- Listening stats: the reason below the name "You are an afternoon listener". %s is a percentage like "61%". -->
+    <string name="listening_stats.name.afternoon_reason">%s of your listening is in the afternoon</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens a lot, each day. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.audiomaniac">You are an audiomaniac</string>
+    <!-- Listening stats: the reason below the name "You are an audiomaniac". %s is a time like "2h 40m". -->
+    <string name="listening_stats.name.audiomaniac_reason">%s on an average day</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens on the way to work and back. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.commuter">You are a commuter</string>
+    <!-- Listening stats: the reason below the name "You are a commuter". When they listen, from Monday to Friday. -->
+    <string name="listening_stats.name.commuter_reason">Mornings and late afternoons on weekdays</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens early in the morning. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.early_bird">You are an early bird</string>
+    <!-- Listening stats: the reason below the name "You are an early bird". %s is a percentage like "61%". -->
+    <string name="listening_stats.name.early_bird_reason">%s of your listening is before 9 in the morning</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens mostly in the evening. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.evening">You are an evening listener</string>
+    <!-- Listening stats: the reason below the name "You are an evening listener". %s is a percentage like "61%". -->
+    <string name="listening_stats.name.evening_reason">%s of your listening is in the evening</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens each day. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.habit">You are a creature of habit</string>
+    <!-- Listening stats: the reason below the name "You are a creature of habit". -->
+    <string name="listening_stats.name.habit_reason">You listened on each day</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens to several books at the same time. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.juggler">You are a juggler</string>
+    <!-- Listening stats: the reason below the name "You are a juggler". %d is the number of books, 3 or more. -->
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">%d book at the same time</item>
+        <item quantity="other">%d books at the same time</item>
+    </plurals>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens for hours without a stop. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.marathon">You are a marathon listener</string>
+    <!-- Listening stats: the reason below the name "You are a marathon listener". %s is a time like "2h 40m". The longest time without a stop. -->
+    <string name="listening_stats.name.marathon_reason">%s in one go</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens mostly in the morning. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.morning">You are a morning listener</string>
+    <!-- Listening stats: the reason below the name "You are a morning listener". %s is a percentage like "61%". -->
+    <string name="listening_stats.name.morning_reason">%s of your listening is in the morning</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens late at night. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.night_owl">You are a night owl</string>
+    <!-- Listening stats: the reason below the name "You are a night owl". %s is a percentage like "61%". -->
+    <string name="listening_stats.name.night_owl_reason">%s of your listening is at night</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens at a fast playback speed. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.speedster">You are a speedster</string>
+    <!-- Listening stats: the reason below the name "You are a speedster". %s is a playback speed like "1.6×". -->
+    <string name="listening_stats.name.speedster_reason">You listen at %s</string>
+    <!-- Listening stats: a playful name for the kind of listener the period shows, as one whole sentence. Use the idiom of the language for someone who listens mostly on Saturday and Sunday. It describes, it is never a rank or a goal. -->
+    <string name="listening_stats.name.weekend">You are a weekend listener</string>
+    <!-- Listening stats: the reason below the name "You are a weekend listener". %s is a percentage like "61%". -->
+    <string name="listening_stats.name.weekend_reason">%s of your listening is on Saturday and Sunday</string>
+    <!-- Listening stats: part of the day, below its share of the listening time. A short label, four of them stand side by side. -->
+    <string name="listening_stats.part.afternoon">Afternoon</string>
+    <!-- Listening stats: part of the day, below its share of the listening time. A short label, four of them stand side by side. -->
+    <string name="listening_stats.part.evening">Evening</string>
+    <!-- Listening stats: part of the day, below its share of the listening time. A short label, four of them stand side by side. -->
+    <string name="listening_stats.part.morning">Morning</string>
+    <!-- Listening stats: part of the day, below its share of the listening time. A short label, four of them stand side by side. -->
+    <string name="listening_stats.part.night">Night</string>
+    <!-- Listening stats: small tile below a time like "3h 10m", the time that a faster playback speed saved. %s is the average speed like "1.6×". Lowercase, it reads on from the time. -->
+    <string name="listening_stats.saved_at">saved at %s</string>
+    <!-- Listening stats: big number on the small tile for the days in a row with listening. A line like "in a row, your longest streak" follows below. -->
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <!-- Listening stats: small tile below a number like "9 days", when no run of days goes on now. Lowercase, it reads on from the number. A fact, never a goal to reach again. -->
+    <string name="listening_stats.streak.longest">is your longest streak</string>
+    <!-- Listening stats: small tile below a number like "4 days", the days in a row with listening up to today. %d is the longest run so far. Lowercase, it reads on from the number. -->
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">in a row. The longest: %d day</item>
+        <item quantity="other">in a row. The longest: %d days</item>
+    </plurals>
+    <!-- Listening stats: small tile below a number like "4 days", the days in a row with listening up to today, when no run was longer. Lowercase, it reads on from the number. -->
+    <string name="listening_stats.streak.row_longest">in a row, your longest streak</string>
+    <!-- Listening stats: small tile below a time like "2h 15m", the longest time of listening without a stop. Lowercase, it reads on from the time. -->
+    <string name="listening_stats.stretch">in one go</string>
+    <!-- Listening stats: the current calendar month. -->
+    <string name="listening_stats.this_month">This month</string>
+    <!-- Listening stats: the current calendar week. -->
+    <string name="listening_stats.this_week">This week</string>
+    <!-- Listening stats: the current calendar year. -->
+    <string name="listening_stats.this_year">This year</string>
+    <!-- Title of the listening stats screen: how much the listener listened, what kind of listener they are, and which books they finished. -->
+    <string name="listening_stats.title">Your listening</string>
+    <!-- Listening stats: chip for calendar weeks. -->
+    <string name="listening_stats.week">Week</string>
+    <!-- Listening stats: title of the tile with a bar for each hour of the day, and the shares of the morning, afternoon, evening and night. -->
+    <string name="listening_stats.when">When you listen</string>
+    <!-- Listening stats: chip for calendar years. -->
+    <string name="listening_stats.year">Year</string>
+    <!-- Listening stats: small tile below a day of the week like "Sunday", the day with the most listening. Lowercase, it reads on from the day. -->
+    <string name="listening_stats.your_day">is your day</string>
     <!-- Media browser title for recently played audiobooks. -->
     <string name="media_session.library.recent">Recent</string>
     <!-- Media browser root title for all audiobooks. -->
@@ -538,7 +765,7 @@
     <string name="playback.battery_optimization.rationale">Battery optimization might stop playback in the background.</string>
     <!-- Global book progress on the playback screen. The placeholder is a localized percentage, e.g. "72%". -->
     <string name="playback.book_progress.read">%1$s of book</string>
-    <!-- Remaining listening time for the whole book on the playback screen, adjusted for playback speed. The placeholder is a duration like "4:03:15". -->
+    <!-- Remaining listening time for the whole book on the playback screen, adjusted for playback speed. Also shown after the author below a book in Android Auto. The placeholder is a duration like "4:03:15". -->
     <string name="playback.book_progress.remaining">%1$s left</string>
     <!-- Remaining listening time for the whole book when playing faster or slower than normal. Placeholders are a duration like "4:03:15" and a playback speed like "1.5×". -->
     <string name="playback.book_progress.remaining_at_speed">%1$s left at %2$s</string>
@@ -560,6 +787,15 @@
     <string name="playback.option.skip_silence">Skip Silence</string>
     <!-- Menu and dialog title for changing volume gain. -->
     <string name="playback.option.volume_boost">Volume boost</string>
+    <!-- Content description for the seek bar on the playback screen, TalkBack reads it before the position. -->
+    <string name="playback.seek_bar">Position</string>
+    <!-- What TalkBack reads for the seek bar on the playback screen: the time in the chapter and its length, e.g. "2:10 of 9:56". -->
+    <string name="playback.seek_bar.position">%1$s of %2$s</string>
+    <!-- What TalkBack reads for the seek bar while the book plays, so it changes only once a minute: the whole minutes played in the chapter and the chapter length, e.g. "5 minutes of 9:56". -->
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d minute of %2$s</item>
+        <item quantity="other">%1$d minutes of %2$s</item>
+    </plurals>
     <!-- Content description for lowering the playback speed by a small step. -->
     <string name="playback.speed.decrease">Slower</string>
     <!-- Content description for raising the playback speed by a small step. -->
@@ -596,12 +832,12 @@
     <string name="review.prompt.feedback.idea.title" tools:ignore="UnusedResources">Suggest an idea</string>
     <!-- Title of the ways to share feedback in the rating prompt. -->
     <string name="review.prompt.feedback.title" tools:ignore="UnusedResources">What\'s on your mind?</string>
-    <!-- Title of the rating prompt after a book was finished. The name of the book is shown above it. -->
-    <string name="review.prompt.finished.title" tools:ignore="UnusedResources">Book finished!</string>
+    <!-- Title of the rating prompt after a book was finished. The name of the book is shown above it. Also on the card in the library that asks for support after a finished book, above the name of the book. -->
+    <string name="review.prompt.finished.title">Book finished!</string>
     <!-- Message of the rating prompt. Everyone sees it, so it must not take for granted that the listener likes Voice. -->
     <string name="review.prompt.message" tools:ignore="UnusedResources">Thanks for listening with Voice! If you like it, a rating on Google Play helps other listeners find it.</string>
-    <!-- Title of the rating prompt that celebrates the hours of audiobooks listened to. -->
-    <plurals name="review.prompt.milestone.title" tools:ignore="UnusedResources">
+    <!-- Title of the rating prompt that celebrates the hours of audiobooks listened to. Also the title of the note from the developer in the library that asks for support after a finished book. -->
+    <plurals name="review.prompt.milestone.title">
         <item quantity="one">%d hour of stories!</item>
         <item quantity="other">%d hours of stories!</item>
     </plurals>
@@ -615,6 +851,30 @@
     <string name="review.prompt.thanks.message" tools:ignore="UnusedResources">Taking you to Google Play…</string>
     <!-- Title after choosing to rate Voice. -->
     <string name="review.prompt.thanks.title" tools:ignore="UnusedResources">Thank you!</string>
+    <!-- Button on the screen of a series, for a book in progress that has no number in the series. Continues listening to it. -->
+    <string name="series.continue">Continue</string>
+    <!-- Button on the screen of a series, for a book in progress. %s is its number in the series, e.g. "Continue book 2". It may also be a number like 2.5 or a word. -->
+    <string name="series.continue_book">Continue book %s</string>
+    <!-- Action in the sheet of a book series. Marks every book of the series as completed, at the end of each book. -->
+    <string name="series.mark_completed">Mark as completed</string>
+    <!-- Shown in the sheet of a book series after a tap on "Mark as completed", while books of the series are in progress. Each of them jumps to its end, so the listener loses the place they were at. Below it are the buttons "Mark as completed" and "Cancel". -->
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">You lose your place in %d book.</item>
+        <item quantity="other">You lose your place in %d books.</item>
+    </plurals>
+    <!-- Action in the sheet of a book series. Marks every book of the series as not started yet, back at the start of each book. -->
+    <string name="series.mark_not_started">Mark as not started yet</string>
+    <!-- Shown in the sheet of a book series after a tap on "Mark as not started yet". The books in progress and the finished books of the series go back to their start. Below it are the buttons "Mark as not started yet" and "Cancel". -->
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">You lose your progress in %d book.</item>
+        <item quantity="other">You lose your progress in %d books.</item>
+    </plurals>
+    <!-- Button on the screen of a series, for the first book not finished yet, when it has no number in the series. Starts listening to it. -->
+    <string name="series.start">Start</string>
+    <!-- Button on the screen of a series, for the first book not finished yet. %s is its number in the series, e.g. "Start book 3". It may also be a number like 2.5 or a word. -->
+    <string name="series.start_book">Start book %s</string>
+    <!-- Label above the next book of a series, once the listener completed a book of that series: on a card in the player, and in the library in place of "Continue listening". Keep it short. -->
+    <string name="series.up_next">Up next</string>
     <!-- Settings about row showing the app version. -->
     <string name="settings.about.app_version.title">App version</string>
     <!-- Title and content description for opening settings. -->
@@ -741,7 +1001,7 @@
     <string name="settings.support.report_issue.title">Report a problem</string>
     <!-- Description on the settings card that opens the support screen, for subscribing, tipping or donating. -->
     <string name="settings.support.support_voice.summary">Keeps Voice free and ad-free</string>
-    <!-- Settings row for opening the donation/support screen. -->
+    <!-- Settings row for opening the donation/support screen. Also the button on the card in the library that asks for support after a finished book. -->
     <string name="settings.support.support_voice.title">Support development</string>
     <!-- Settings support row for suggesting a product idea. -->
     <string name="settings.support.suggest_idea.title">Suggest an idea</string>
@@ -821,6 +1081,12 @@
     <string name="support.badges.title">Your badge grows each month you support</string>
     <!-- Support screen action for donating through Ko-fi. -->
     <string name="support.action.donate_kofi">Donate on Ko-fi</string>
+    <!-- Message on a card in the library that shows the book the listener just finished, with its cover, and asks for support one time. Gentle, not pushy. -->
+    <string name="support.card.book.message">Voice is free and has no ads. Listeners like you keep it that way.</string>
+    <!-- Button below the note from the developer in the library. Opens the support screen. Paul is the developer, keep the name. The tea matches the supporter tiers, which are named after tea. -->
+    <string name="support.card.letter.action">Buy Paul a tea</string>
+    <!-- A short personal note from the developer on a card in the library, written in first person and signed "— Paul". Shown one time after a finished book, below the hours the listener has listened. Warm and personal, not pushy. -->
+    <string name="support.card.letter.message">I build Voice on my own, and I keep it free and without ads. If it\'s worth a cup of tea to you, that helps me keep going.</string>
     <!-- Support screen text explaining why support is useful. -->
     <string name="support.description.maintenance">Voice is free, open source, and maintained by one developer.</string>
     <!-- Support screen text under the main description, explaining why monthly support helps more than a one-time tip. Written by the developer in first person. -->
@@ -859,6 +1125,8 @@
     <string name="support.price.yearly">%1$s a year</string>
     <!-- Price of a one-time tip. %1$s is the price, for example "€4.99". Shown in the support button, for example "Support for €4.99 once". -->
     <string name="support.price.once">%1$s once</string>
+    <!-- Line on the support screen that says how many listeners gave money to Voice. %1$d is a round number of 200 or more, for example 200 or 250, so it needs no plural forms. Calm, not a call to action. -->
+    <string name="support.supporter.count" tools:ignore="PluralsCandidate">More than %1$d listeners have supported Voice</string>
     <!-- Since when someone supports Voice. %1$s is a month and year, for example "March 2026". -->
     <string name="support.supporter.since">Supporter since %1$s</string>
     <!-- Title on the support screen for someone who already supported Voice. -->
@@ -897,8 +1165,8 @@
     <string name="sleep_timer.dialog.action.increment">Longer</string>
     <!-- Short unit label for minutes, shown below a sleep timer preset number like "15". -->
     <string name="sleep_timer.dialog.minutes_short">min</string>
-    <!-- Hint at the bottom of the sleep timer dialog: shaking the phone shortly after the timer ran out resumes playback and restarts the timer. -->
-    <string name="sleep_timer.dialog.shake_hint">Shake your phone right after the timer ends to restart it.</string>
+    <!-- Hint at the bottom of the sleep timer dialog. Before the timer runs out, the sound fades out over a few seconds. Shaking the phone then, or within 30 seconds after playback paused, restarts the timer. Pressing play (in the app, on headphones or in the notification) within those 30 seconds also restarts it. -->
+    <string name="sleep_timer.dialog.shake_hint">Shake your phone as the sound fades out, or press play right after, to restart the timer.</string>
     <!-- Title of the sleep timer dialog. -->
     <string name="sleep_timer.dialog.title">Sleep timer</string>
     <!-- Sleep timer option and playback status for stopping at the end of a chapter. -->

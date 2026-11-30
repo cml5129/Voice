@@ -4,6 +4,8 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -11,8 +13,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.coroutines.executeAsync
-import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 @Serializable
 public data class UploadBatch(
@@ -23,8 +23,8 @@ public data class UploadBatch(
 )
 
 /**
- * A [voice.core.data.ListeningEvent] with what the server can't look up: the book's name and where in the book
- * the event happened, besides where in the file.
+ * A [voice.core.data.ListeningEvent] with what the server can't look up: the book's name and where
+ * in the book the event happened, besides where in the file.
  */
 @Serializable
 public data class UploadEvent(
@@ -47,9 +47,7 @@ public data class UploadEvent(
 
 public interface HistoryUploadApi {
 
-  /**
-   * Null when the server stored the batch, otherwise why not.
-   */
+  /** Null when the server stored the batch, otherwise why not. */
   suspend fun send(
     serverUrl: String,
     key: String,
@@ -62,10 +60,11 @@ public interface HistoryUploadApi {
 @Inject
 public class OkHttpHistoryUploadApi : HistoryUploadApi {
 
-  private val client = OkHttpClient.Builder()
-    .connectTimeout(15, TimeUnit.SECONDS)
-    .readTimeout(30, TimeUnit.SECONDS)
-    .build()
+  private val client =
+    OkHttpClient.Builder()
+      .connectTimeout(15, TimeUnit.SECONDS)
+      .readTimeout(30, TimeUnit.SECONDS)
+      .build()
 
   private val json = Json { encodeDefaults = true }
 
@@ -74,15 +73,20 @@ public class OkHttpHistoryUploadApi : HistoryUploadApi {
     key: String,
     batch: UploadBatch,
   ): String? {
-    val request = try {
-      Request.Builder()
-        .url("$serverUrl/api/voice-history")
-        .header("X-API-Key", key)
-        .post(json.encodeToString(UploadBatch.serializer(), batch).toRequestBody("application/json".toMediaType()))
-        .build()
-    } catch (e: IllegalArgumentException) {
-      return "Not a server address: $serverUrl"
-    }
+    val request =
+      try {
+        Request.Builder()
+          .url("$serverUrl/api/voice-history")
+          .header("X-API-Key", key)
+          .post(
+            json
+              .encodeToString(UploadBatch.serializer(), batch)
+              .toRequestBody("application/json".toMediaType()),
+          )
+          .build()
+      } catch (e: IllegalArgumentException) {
+        return "Not a server address: $serverUrl"
+      }
     return try {
       client.newCall(request).executeAsync().use { response ->
         when {

@@ -20,7 +20,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.net.toUri
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.scene.DialogSceneStrategy
@@ -38,13 +42,15 @@ import voice.core.logging.api.Logger
 import voice.core.ui.CoverColorsStore
 import voice.core.ui.CoverSeedColors
 import voice.core.ui.LocalCoverSeedColors
+import voice.core.ui.LocalPlayerDrag
 import voice.core.ui.LocalSharedTransitionScope
+import voice.core.ui.LocalSharesCovers
+import voice.core.ui.LocalSharesSeriesCovers
 import voice.core.ui.LocalSplashScreenHolds
+import voice.core.ui.PlayerDrag
 import voice.core.ui.PureBlackStore
 import voice.core.ui.SplashScreenHolds
-import voice.core.ui.ThemeColorScheme
 import voice.core.ui.ThemeColorSchemeStore
-import voice.core.ui.ThemeMode
 import voice.core.ui.ThemeModeStore
 import voice.core.ui.VoiceTheme
 import voice.features.playbackScreen.sleepTimerRewind.SleepTimerRewindPrompt
@@ -60,32 +66,23 @@ interface MainActivityGraph {
 
 class MainActivity : AppCompatActivity() {
 
-  @Inject
-  private lateinit var navigator: Navigator
+  @Inject private lateinit var navigator: Navigator
 
-  @Inject
-  lateinit var navEntryResolver: NavEntryResolver
+  @Inject lateinit var navEntryResolver: NavEntryResolver
 
-  @Inject
-  private lateinit var startDestinationProvider: StartDestinationProvider
+  @Inject private lateinit var startDestinationProvider: StartDestinationProvider
 
-  @Inject
-  private lateinit var analytics: Analytics
+  @Inject private lateinit var analytics: Analytics
 
-  @Inject
-  private lateinit var themeModeStore: ThemeModeStore
+  @Inject private lateinit var themeModeStore: ThemeModeStore
 
-  @Inject
-  private lateinit var themeColorSchemeStore: ThemeColorSchemeStore
+  @Inject private lateinit var themeColorSchemeStore: ThemeColorSchemeStore
 
-  @Inject
-  private lateinit var pureBlackStore: PureBlackStore
+  @Inject private lateinit var pureBlackStore: PureBlackStore
 
-  @Inject
-  private lateinit var coverColorsStore: CoverColorsStore
+  @Inject private lateinit var coverColorsStore: CoverColorsStore
 
-  @Inject
-  private lateinit var coverSeedColors: CoverSeedColors
+  @Inject private lateinit var coverSeedColors: CoverSeedColors
 
   private val splashScreenHolds = SplashScreenHolds()
   private var contentComposed = false
@@ -111,16 +108,18 @@ class MainActivity : AppCompatActivity() {
       val themeColorScheme = themeColorSchemeStore.data.collectAsState(initial = null).value
       val pureBlack = pureBlackStore.data.collectAsState(initial = null).value
       val coverColors = coverColorsStore.data.collectAsState(initial = null).value
-      val coverSeedColorsRestored = produceState(initialValue = false) {
-        coverSeedColors.restore()
-        value = true
-      }.value
+      val coverSeedColorsRestored =
+        produceState(initialValue = false) {
+            coverSeedColors.restore()
+            value = true
+          }
+          .value
       if (
         themeMode == null ||
-        themeColorScheme == null ||
-        pureBlack == null ||
-        coverColors == null ||
-        !coverSeedColorsRestored
+          themeColorScheme == null ||
+          pureBlack == null ||
+          coverColors == null ||
+          !coverSeedColorsRestored
       ) {
         return@setContent
       }
@@ -134,33 +133,48 @@ class MainActivity : AppCompatActivity() {
         val dialogStrategy = remember { DialogSceneStrategy<Destination.Compose>() }
         val overlayStrategy = remember { OverlaySceneStrategy<Destination.Compose>() }
         val density = LocalDensity.current
+        val windowWidth = LocalWindowInfo.current.containerSize.width
+        val playerDrag = remember { PlayerDrag() }
 
-        SharedTransitionLayout {
+        // lets the smoke tests find controls by their test tag
+        SharedTransitionLayout(Modifier.semantics { testTagsAsResourceId = true }) {
           CompositionLocalProvider(
             LocalSharedTransitionScope provides this,
+            LocalSharesCovers provides ::sharesCovers,
+            LocalSharesSeriesCovers provides ::sharesSeriesCovers,
             LocalCoverSeedColors provides coverSeedColors.takeIf { coverColors },
             LocalSplashScreenHolds provides splashScreenHolds,
+            LocalPlayerDrag provides playerDrag,
           ) {
             NavDisplay(
               backStack = backStack,
               sceneStrategies = listOf(bottomSheetStrategy, dialogStrategy, overlayStrategy),
               sharedTransitionScope = this,
               transitionSpec = {
-                if (isSharedElementTransition(initialState.destination(), targetState.destination())) {
+                if (
+                  isSharedElementTransition(initialState.destination(), targetState.destination())
+                ) {
                   SharedElementFadeEnterTransition togetherWith SharedElementFadeExitTransition
                 } else {
-                  SharedXAxisEnterTransition(density) togetherWith SharedXAxisExitTransition(density)
+                  SharedXAxisEnterTransition(windowWidth) togetherWith
+                    SharedXAxisExitTransition(density)
                 }
               },
               popTransitionSpec = {
-                if (isSharedElementTransition(initialState.destination(), targetState.destination())) {
+                if (
+                  isSharedElementTransition(initialState.destination(), targetState.destination())
+                ) {
                   SharedElementFadeEnterTransition togetherWith SharedElementFadeExitTransition
                 } else {
                   SharedZAxisEnterTransition togetherWith SharedZAxisExitTransition
                 }
               },
               predictivePopTransitionSpec = {
-                if (isSharedElementTransition(initialState.destination(), targetState.destination())) {
+                if (playerDrag.active) {
+                  dragDownTransform()
+                } else if (
+                  isSharedElementTransition(initialState.destination(), targetState.destination())
+                ) {
                   SharedElementFadeEnterTransition togetherWith SharedElementFadeExitTransition
                 } else {
                   SharedZAxisEnterTransition togetherWith SharedZAxisExitTransition
@@ -254,8 +268,8 @@ class MainActivity : AppCompatActivity() {
   }
 
   private fun toBatteryOptimizations() {
-    val intent = Intent()
-      .apply {
+    val intent =
+      Intent().apply {
         @Suppress("BatteryLife")
         action = Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
         data = "package:$packageName".toUri()
@@ -273,9 +287,10 @@ class MainActivity : AppCompatActivity() {
     const val NI_GO_TO_BOOK = "niGotoBook"
     const val DEBUG_BACK_STACK = "debugBackStack"
 
-    fun goToBookIntent(context: Context) = Intent(context, MainActivity::class.java).apply {
-      putExtra(NI_GO_TO_BOOK, true)
-      flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
-    }
+    fun goToBookIntent(context: Context) =
+      Intent(context, MainActivity::class.java).apply {
+        putExtra(NI_GO_TO_BOOK, true)
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+      }
   }
 }

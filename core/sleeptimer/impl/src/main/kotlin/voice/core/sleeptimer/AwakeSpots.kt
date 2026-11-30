@@ -3,10 +3,13 @@ package voice.core.sleeptimer
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import voice.core.playback.history.PlaybackPosition
 import java.time.Clock
+import voice.core.playback.history.PlaybackPosition
 
-/** The last places [ListeningCheck] knew the listener was awake, so [VolumeSkip] can go back or forward to one. */
+/**
+ * The last places [ListeningCheck] knew the listener was awake, so [VolumeSkip] can go back or
+ * forward to one.
+ */
 @SingleIn(AppScope::class)
 @Inject
 class AwakeSpots(private val clock: Clock) {
@@ -19,7 +22,8 @@ class AwakeSpots(private val clock: Clock) {
   }
 
   /** Newest first, only those known before [atMillis] of the clock. */
-  fun before(atMillis: Long): List<PlaybackPosition> = spots.filter { it.atMillis < atMillis }.map { it.position }.asReversed()
+  fun before(atMillis: Long): List<PlaybackPosition> =
+    spots.filter { it.atMillis < atMillis }.map { it.position }.asReversed()
 
   private data class Spot(
     val position: PlaybackPosition,

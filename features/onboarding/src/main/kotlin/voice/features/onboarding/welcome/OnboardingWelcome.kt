@@ -9,6 +9,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -16,18 +17,18 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import voice.core.common.rootGraphAs
+import voice.core.strings.R as StringsR
 import voice.core.ui.OnboardingButton
 import voice.core.ui.OnboardingScaffold
 import voice.core.ui.OnboardingStep
 import voice.core.ui.VoiceTheme
-import voice.core.strings.R as StringsR
 
 @Composable
 fun OnboardingWelcome(modifier: Modifier = Modifier) {
-  val viewModel = retain<OnboardingWelcomeViewModel> {
-    rootGraphAs<OnboardingWelcomeProvider>()
-      .onboardingWelcomeViewModel
-  }
+  val viewModel =
+    retain<OnboardingWelcomeViewModel> {
+      rootGraphAs<OnboardingWelcomeProvider>().onboardingWelcomeViewModel
+    }
   OnboardingWelcome(
     modifier = modifier,
     viewState = viewModel.viewState(),
@@ -83,6 +84,7 @@ private fun OnboardingWelcome(
         OnboardingButton(
           text = stringResource(StringsR.string.onboarding_welcome_action_start),
           onClick = onContinueWithoutAnalytics,
+          modifier = Modifier.testTag("onboarding_start"),
           trailingArrow = true,
         )
       }
@@ -90,13 +92,15 @@ private fun OnboardingWelcome(
   )
 }
 
-private class OnboardingWelcomePreviewParameterProvider : PreviewParameterProvider<OnboardingWelcomeViewState> {
+private class OnboardingWelcomePreviewParameterProvider :
+  PreviewParameterProvider<OnboardingWelcomeViewState> {
 
   override val values: Sequence<OnboardingWelcomeViewState>
-    get() = sequenceOf(
-      OnboardingWelcomeViewState(askForAnalytics = true),
-      OnboardingWelcomeViewState(askForAnalytics = false),
-    )
+    get() =
+      sequenceOf(
+        OnboardingWelcomeViewState(askForAnalytics = true),
+        OnboardingWelcomeViewState(askForAnalytics = false),
+      )
 }
 
 @Composable

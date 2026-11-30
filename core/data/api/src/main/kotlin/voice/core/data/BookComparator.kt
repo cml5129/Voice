@@ -2,7 +2,8 @@ package voice.core.data
 
 import voice.core.common.comparator.NaturalOrderComparator
 
-public enum class BookComparator(private val comparatorFunction: Comparator<Book>) : Comparator<Book> by comparatorFunction {
+public enum class BookComparator(private val comparatorFunction: Comparator<Book>) :
+  Comparator<Book> by comparatorFunction {
 
   ByLastPlayed(
     compareByDescending {
@@ -11,7 +12,7 @@ public enum class BookComparator(private val comparatorFunction: Comparator<Book
   ),
   ByName(
     Comparator { left, right ->
-      NaturalOrderComparator.stringComparator.compare(left.content.name, right.content.name)
+      NaturalOrderComparator.stringComparator.compare(left.name, right.name)
     },
   ),
 }

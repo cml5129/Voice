@@ -51,7 +51,6 @@ import androidx.core.util.Consumer
 import voice.core.logging.api.Logger
 import voice.core.strings.R
 import voice.core.transcript.TranscriptCue
-import voice.core.playback.R as PlaybackR
 import voice.core.ui.R as UiR
 
 /*
@@ -70,9 +69,10 @@ internal fun rememberInPictureInPicture(): Boolean {
   val activity = LocalActivity.current as? ComponentActivity ?: return false
   var inPictureInPicture by remember(activity) { mutableStateOf(activity.isInPictureInPictureMode) }
   DisposableEffect(activity) {
-    val listener = Consumer<PictureInPictureModeChangedInfo> { info ->
-      inPictureInPicture = info.isInPictureInPictureMode
-    }
+    val listener =
+      Consumer<PictureInPictureModeChangedInfo> { info ->
+        inPictureInPicture = info.isInPictureInPictureMode
+      }
     activity.addOnPictureInPictureModeChangedListener(listener)
     onDispose { activity.removeOnPictureInPictureModeChangedListener(listener) }
   }
@@ -80,9 +80,9 @@ internal fun rememberInPictureInPicture(): Boolean {
 }
 
 /**
- * Sets the window up while the read-along screen is shown: its controls, and that leaving the app while the book
- * plays puts the lines in the floating window. Returns how to enter it now, or null where the device has no
- * picture-in-picture.
+ * Sets the window up while the read-along screen is shown: its controls, and that leaving the app
+ * while the book plays puts the lines in the floating window. Returns how to enter it now, or null
+ * where the device has no picture-in-picture.
  */
 @Composable
 internal fun rememberPictureInPicture(
@@ -92,9 +92,10 @@ internal fun rememberPictureInPicture(
   onFastForward: () -> Unit,
 ): (() -> Unit)? {
   val activity = LocalActivity.current as? ComponentActivity ?: return null
-  val supported = remember(activity) {
-    activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
-  }
+  val supported =
+    remember(activity) {
+      activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+    }
   if (!supported) return null
 
   val currentPlaying by rememberUpdatedState(playing)
@@ -102,20 +103,22 @@ internal fun rememberPictureInPicture(
   val currentOnRewind by rememberUpdatedState(onRewind)
   val currentOnFastForward by rememberUpdatedState(onFastForward)
 
-  // the buttons in the window come back as broadcasts to this receiver, which only this app can send
+  // the buttons in the window come back as broadcasts to this receiver, which only this app can
+  // send
   DisposableEffect(activity) {
-    val receiver = object : BroadcastReceiver() {
-      override fun onReceive(
-        context: Context,
-        intent: Intent,
-      ) {
-        when (intent.getIntExtra(EXTRA_CONTROL, -1)) {
-          CONTROL_REWIND -> currentOnRewind()
-          CONTROL_PLAY_PAUSE -> currentOnPlayPause()
-          CONTROL_FAST_FORWARD -> currentOnFastForward()
+    val receiver =
+      object : BroadcastReceiver() {
+        override fun onReceive(
+          context: Context,
+          intent: Intent,
+        ) {
+          when (intent.getIntExtra(EXTRA_CONTROL, -1)) {
+            CONTROL_REWIND -> currentOnRewind()
+            CONTROL_PLAY_PAUSE -> currentOnPlayPause()
+            CONTROL_FAST_FORWARD -> currentOnFastForward()
+          }
         }
       }
-    }
     ContextCompat.registerReceiver(
       activity,
       receiver,
@@ -178,16 +181,31 @@ private object PictureInPicture {
       .setAspectRatio(aspectRatio)
       .setActions(
         listOf(
-          action(context, CONTROL_REWIND, UiR.drawable.ic_rewind_white_36dp, R.string.playback_action_rewind),
+          action(
+            context,
+            CONTROL_REWIND,
+            UiR.drawable.ic_fast_rewind,
+            R.string.playback_action_rewind,
+          ),
           if (playing) {
-            action(context, CONTROL_PLAY_PAUSE, PlaybackR.drawable.ic_pause, R.string.playback_action_pause)
+            action(
+              context,
+              CONTROL_PLAY_PAUSE,
+              UiR.drawable.ic_pause,
+              R.string.playback_action_pause,
+            )
           } else {
-            action(context, CONTROL_PLAY_PAUSE, PlaybackR.drawable.ic_play_arrow, R.string.playback_action_play)
+            action(
+              context,
+              CONTROL_PLAY_PAUSE,
+              UiR.drawable.ic_play_arrow,
+              R.string.playback_action_play,
+            )
           },
           action(
             context,
             CONTROL_FAST_FORWARD,
-            UiR.drawable.ic_fast_forward_white_36dp,
+            UiR.drawable.ic_fast_forward,
             R.string.playback_action_fast_forward,
           ),
         ),
@@ -208,39 +226,46 @@ private object PictureInPicture {
     @DrawableRes icon: Int,
     @StringRes title: Int,
   ): RemoteAction {
-    val intent = Intent(controlAction(context))
-      .setPackage(context.packageName)
-      .putExtra(EXTRA_CONTROL, control)
-    val pendingIntent = PendingIntent.getBroadcast(
-      context,
-      control,
-      intent,
-      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
+    val intent =
+      Intent(controlAction(context))
+        .setPackage(context.packageName)
+        .putExtra(EXTRA_CONTROL, control)
+    val pendingIntent =
+      PendingIntent.getBroadcast(
+        context,
+        control,
+        intent,
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+      )
     val label = context.getString(title)
     return RemoteAction(Icon.createWithResource(context, icon), label, label, pendingIntent)
   }
 }
 
-private fun controlAction(context: Context) = "${context.packageName}.readAlong.PICTURE_IN_PICTURE_CONTROL"
+private fun controlAction(context: Context) =
+  "${context.packageName}.readAlong.PICTURE_IN_PICTURE_CONTROL"
 
 private const val EXTRA_CONTROL = "control"
 private const val CONTROL_REWIND = 1
 private const val CONTROL_PLAY_PAUSE = 2
 private const val CONTROL_FAST_FORWARD = 3
 
-/** The lines around the one being read, in the floating window. It can't be touched, so it always follows. */
+/**
+ * The lines around the one being read, in the floating window. It can't be touched, so it always
+ * follows.
+ */
 @Composable
 internal fun ReadAlongPip(viewState: ReadAlongViewState) {
   Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
     val cues = viewState.cues
     when {
       cues == null -> Unit
-      cues.isEmpty() -> Text(
-        text = stringResource(R.string.read_along_no_transcript),
-        style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.padding(8.dp),
-      )
+      cues.isEmpty() ->
+        Text(
+          text = stringResource(R.string.read_along_no_transcript),
+          style = MaterialTheme.typography.bodySmall,
+          modifier = Modifier.padding(8.dp),
+        )
       else -> PipLines(cues = cues, currentIndex = viewState.currentIndex)
     }
   }
@@ -251,18 +276,20 @@ private fun PipLines(
   cues: List<TranscriptCue>,
   currentIndex: Int,
 ) {
-  val listState = rememberLazyListState(initialFirstVisibleItemIndex = (currentIndex - 1).coerceAtLeast(0))
+  val listState =
+    rememberLazyListState(initialFirstVisibleItemIndex = (currentIndex - 1).coerceAtLeast(0))
   LaunchedEffect(currentIndex) {
     // one line already read stays above, for context
     listState.animateScrollToItem((currentIndex - 1).coerceAtLeast(0))
   }
   BoxWithConstraints(Modifier.fillMaxSize()) {
     // the window can be pinched bigger, and then the text grows with it
-    val style = when {
-      maxWidth < 260.dp -> MaterialTheme.typography.bodyMedium
-      maxWidth < 400.dp -> MaterialTheme.typography.titleMedium
-      else -> MaterialTheme.typography.titleLarge
-    }
+    val style =
+      when {
+        maxWidth < 260.dp -> MaterialTheme.typography.bodyMedium
+        maxWidth < 400.dp -> MaterialTheme.typography.titleMedium
+        else -> MaterialTheme.typography.titleLarge
+      }
     val colors = MaterialTheme.colorScheme
     LazyColumn(
       state = listState,
@@ -276,35 +303,40 @@ private fun PipLines(
         Text(
           text = cue.text.trim(),
           style = style,
-          color = when {
-            current -> colors.onPrimaryContainer
-            index < currentIndex -> colors.onSurface.copy(alpha = 0.55F)
-            else -> colors.onSurface
-          },
-          modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (current) colors.primaryContainer else Color.Transparent)
-            .padding(horizontal = 6.dp, vertical = 4.dp),
+          color =
+            when {
+              current -> colors.onPrimaryContainer
+              index < currentIndex -> colors.onSurface.copy(alpha = 0.55F)
+              else -> colors.onSurface
+            },
+          modifier =
+            Modifier.fillMaxWidth()
+              .clip(RoundedCornerShape(8.dp))
+              .background(if (current) colors.primaryContainer else Color.Transparent)
+              .padding(horizontal = 6.dp, vertical = 4.dp),
         )
       }
     }
   }
 }
 
-/** Material Symbols "picture_in_picture_alt": the button that puts the lines in the floating window. */
-internal val PictureInPictureIcon: ImageVector = ImageVector.Builder(
-  name = "PictureInPictureAlt",
-  defaultWidth = 24.dp,
-  defaultHeight = 24.dp,
-  viewportWidth = 24f,
-  viewportHeight = 24f,
-)
-  .addPath(
-    pathData = addPathNodes(
-      "M19,11h-8v6h8v-6zM23,19L23,4.98C23,3.88 22.1,3 21,3L3,3c-1.1,0 -2,0.88 -2,1.98L1,19c0,1.1 0.9,2 2,2h18" +
-        "c1.1,0 2,-0.9 2,-2zM21,19.02L3,19.02L3,4.97h18v14.05z",
-    ),
-    fill = SolidColor(Color.Black),
-  )
-  .build()
+/**
+ * Material Symbols "picture_in_picture_alt": the button that puts the lines in the floating window.
+ */
+internal val PictureInPictureIcon: ImageVector =
+  ImageVector.Builder(
+      name = "PictureInPictureAlt",
+      defaultWidth = 24.dp,
+      defaultHeight = 24.dp,
+      viewportWidth = 24f,
+      viewportHeight = 24f,
+    )
+    .addPath(
+      pathData =
+        addPathNodes(
+          "M19,11h-8v6h8v-6zM23,19L23,4.98C23,3.88 22.1,3 21,3L3,3c-1.1,0 -2,0.88 -2,1.98L1,19c0,1.1 0.9,2 2,2h18" +
+            "c1.1,0 2,-0.9 2,-2zM21,19.02L3,19.02L3,4.97h18v14.05z",
+        ),
+      fill = SolidColor(Color.Black),
+    )
+    .build()

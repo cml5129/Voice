@@ -5,10 +5,16 @@ interface RemoteConfig {
     key: String,
     defaultValue: Boolean = false,
   ): Boolean
+
   fun string(
     key: String,
     defaultValue: String,
   ): String
+
+  fun long(
+    key: String,
+    defaultValue: Long,
+  ): Long
 
   suspend fun refresh()
 }

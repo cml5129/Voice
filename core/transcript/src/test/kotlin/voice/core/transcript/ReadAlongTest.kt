@@ -5,12 +5,13 @@ import kotlin.test.assertEquals
 
 class ReadAlongTest {
 
-  private val cues = listOf(
-    TranscriptCue(timestampStartMs = 1_000, timestampEndMs = 4_000, text = "one"),
-    TranscriptCue(timestampStartMs = 4_000, timestampEndMs = 8_000, text = "two"),
-    // a pause between 8 and 10 seconds
-    TranscriptCue(timestampStartMs = 10_000, timestampEndMs = 14_000, text = "three"),
-  )
+  private val cues =
+    listOf(
+      TranscriptCue(timestampStartMs = 1_000, timestampEndMs = 4_000, text = "one"),
+      TranscriptCue(timestampStartMs = 4_000, timestampEndMs = 8_000, text = "two"),
+      // a pause between 8 and 10 seconds
+      TranscriptCue(timestampStartMs = 10_000, timestampEndMs = 14_000, text = "three"),
+    )
 
   @Test
   fun `nothing is read before the first line`() {

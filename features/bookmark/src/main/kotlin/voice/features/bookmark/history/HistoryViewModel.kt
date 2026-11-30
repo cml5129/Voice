@@ -6,6 +6,8 @@ import androidx.compose.runtime.remember
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import java.time.ZoneId
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -21,14 +23,12 @@ import voice.core.data.ListeningEvent
 import voice.core.data.repo.BookRepository
 import voice.core.data.repo.ListeningHistoryRepo
 import voice.core.data.store.CurrentBookStore
-import voice.core.featureflag.FeatureFlag
 import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.PlayerController
 import voice.core.playback.playstate.PlayStateManager
 import voice.features.bookmark.BookIndex
 import voice.features.bookmark.kioskModeHistoryViewState
 import voice.navigation.Navigator
-import java.time.Clock
 
 @AssistedInject
 class HistoryViewModel(
@@ -39,10 +39,10 @@ class HistoryViewModel(
   private val playerController: PlayerController,
   private val navigator: Navigator,
   private val clock: Clock,
+  private val zone: () -> ZoneId,
   private val dispatcherProvider: DispatcherProvider,
   private val kioskModeFeatureFlag: KioskModeFeatureFlag,
-  @Assisted
-  private val bookId: BookId,
+  @Assisted private val bookId: BookId,
 ) {
 
   private val scope = MainScope(dispatcherProvider)
@@ -62,14 +62,20 @@ class HistoryViewModel(
    * chapters, so it's built off the main thread only when something it shows changes.
    */
   private fun viewStates(): Flow<HistoryViewState> {
-    return bookRepository.flow(bookId)
+    return bookRepository
+      .flow(bookId)
       .filterNotNull()
       .distinctUntilChanged { old, new -> old.chapters == new.chapters }
       .mapLatest { book -> withContext(dispatcherProvider.io) { BookIndex(book) } }
       .flatMapLatest { index ->
         listeningHistoryRepo.events(bookId).map { events ->
           withContext(dispatcherProvider.io) {
-            historyViewState(events = events, index = index, now = clock.instant(), zone = clock.zone)
+            historyViewState(
+              events = events,
+              index = index,
+              now = clock.now(),
+              zone = zone(),
+            )
           }
         }
       }
@@ -78,8 +84,9 @@ class HistoryViewModel(
   internal fun onGoTo(spot: HistorySpot) {
     if (leaving) return
     leaving = true
-    val wasPlaying = playStateManager.playState == PlayStateManager.PlayState.Playing
+    val wasPlaying = playStateManager.playState == PlayStateManager.PlayState.Playing(bookId)
     scope.launch {
+      playerController.pauseIfCurrentBookDifferentFrom(bookId)
       currentBookStore.updateData { bookId }
       // a seek, so the player offers the way back
       playerController.setPosition(spot.time, spot.chapterId, ListeningEvent.Type.Seek)

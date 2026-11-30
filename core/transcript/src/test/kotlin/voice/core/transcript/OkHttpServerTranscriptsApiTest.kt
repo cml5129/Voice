@@ -1,15 +1,15 @@
 package voice.core.transcript
 
-import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
-import mockwebserver3.MockWebServer
-import voice.core.server.VoiceServer
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import voice.core.server.VoiceServer
 
 class OkHttpServerTranscriptsApiTest {
 
@@ -30,11 +30,21 @@ class OkHttpServerTranscriptsApiTest {
 
   @Test
   fun `lists the transcripts with the key`() = runTest {
-    web.enqueue(MockResponse(body = """[{"name":"Dracula","json":"Dracula.json","lrc":"Dracula.lrc","bytes":5,"updatedAt":"x"}]"""))
+    web.enqueue(
+      MockResponse(
+        body =
+          """[{"name":"Dracula","json":"Dracula.json","lrc":"Dracula.lrc","bytes":5,"updatedAt":"x"}]""",
+      ),
+    )
 
     val result = api.list(server())
 
-    assertEquals(ServerResult.Success(listOf(ServerTranscript("Dracula", "Dracula.json", "Dracula.lrc", 5, "x"))), result)
+    assertEquals(
+      ServerResult.Success(
+        listOf(ServerTranscript("Dracula", "Dracula.json", "Dracula.lrc", 5, "x")),
+      ),
+      result,
+    )
     val request = web.takeRequest()
     assertEquals("/api/transcripts", request.url.encodedPath)
     assertEquals("key", request.headers["X-API-Key"])
@@ -49,7 +59,10 @@ class OkHttpServerTranscriptsApiTest {
 
     assertEquals(ServerResult.Success(Unit), result)
     assertEquals("[]", to.readText())
-    assertEquals(listOf("api", "transcripts", "The Waste Lands [B002V0QK4C].json"), web.takeRequest().url.pathSegments)
+    assertEquals(
+      listOf("api", "transcripts", "The Waste Lands [B002V0QK4C].json"),
+      web.takeRequest().url.pathSegments,
+    )
   }
 
   @Test
@@ -69,9 +82,13 @@ class OkHttpServerTranscriptsApiTest {
   fun `a server summary comes back as text, a failure with the server's reason`() = runTest {
     web.enqueue(MockResponse(body = """{"summary":"Roland walks.","model":"qwen3:14b"}"""))
     web.enqueue(MockResponse(code = 502, body = """{"error":"The summary model didn't answer"}"""))
-    val parts = listOf(ServerSummaryPart(file = "The Waste Lands [B002V0QK4C]", startMs = 0, endMs = 60_000))
+    val parts =
+      listOf(ServerSummaryPart(file = "The Waste Lands [B002V0QK4C]", startMs = 0, endMs = 60_000))
 
-    assertEquals(ServerResult.Success("Roland walks."), api.summarize(server(), "The Waste Lands", "One session.", parts))
+    assertEquals(
+      ServerResult.Success("Roland walks."),
+      api.summarize(server(), "The Waste Lands", "One session.", parts),
+    )
     assertEquals(
       ServerResult.Failure("The summary model didn't answer"),
       api.summarize(server(), "The Waste Lands", "One session.", parts),
@@ -86,7 +103,8 @@ class OkHttpServerTranscriptsApiTest {
   fun `notes are sent to be put together`() = runTest {
     web.enqueue(MockResponse(body = """{"summary":"The whole night.","model":"qwen3:14b"}"""))
 
-    val result = api.combine(server(), "The Waste Lands", "Sessions together.", listOf("One.", "Two."))
+    val result =
+      api.combine(server(), "The Waste Lands", "Sessions together.", listOf("One.", "Two."))
 
     assertEquals(ServerResult.Success("The whole night."), result)
     val request = web.takeRequest()

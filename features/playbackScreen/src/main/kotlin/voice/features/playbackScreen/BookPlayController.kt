@@ -16,20 +16,19 @@ import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import voice.core.common.rootGraphAs
 import voice.core.data.BookId
+import voice.core.strings.R as StringsR
 import voice.core.ui.CoverTheme
 import voice.core.ui.HoldSplashScreenWhile
 import voice.features.playbackScreen.view.BookPlayView
 import voice.navigation.Destination
 import voice.navigation.NavEntryProvider
-import voice.core.strings.R as StringsR
 
 @Composable
 fun BookPlayScreen(bookId: BookId) {
-  val viewModel = retain(bookId.value) {
-    rootGraphAs<BookPlayGraph>()
-      .bookPlayViewModelFactory
-      .create(bookId)
-  }
+  val viewModel =
+    retain(bookId.value) {
+      rootGraphAs<BookPlayGraph>().bookPlayViewModelFactory.create(bookId)
+    }
   val snackbarHostState = remember { SnackbarHostState() }
   val dialogState = viewModel.dialogState.value
   val viewState = viewModel.viewState()
@@ -37,27 +36,31 @@ fun BookPlayScreen(bookId: BookId) {
   if (viewState == null) return
   val bookmarkAddedMessage = stringResource(StringsR.string.bookmark_added_snackbar)
   val addNoteAction = stringResource(StringsR.string.bookmark_action_add_note)
-  val batteryOptimizationMessage = stringResource(StringsR.string.playback_battery_optimization_rationale)
-  val batteryOptimizationAction = stringResource(StringsR.string.playback_battery_optimization_action)
+  val batteryOptimizationMessage =
+    stringResource(StringsR.string.playback_battery_optimization_rationale)
+  val batteryOptimizationAction =
+    stringResource(StringsR.string.playback_battery_optimization_action)
   LaunchedEffect(viewModel) {
     viewModel.viewEffects.collect { viewEffect ->
       when (viewEffect) {
         is BookPlayViewEffect.BookmarkAdded -> {
-          val result = snackbarHostState.showSnackbar(
-            message = bookmarkAddedMessage,
-            actionLabel = addNoteAction,
-            duration = SnackbarDuration.Short,
-          )
+          val result =
+            snackbarHostState.showSnackbar(
+              message = bookmarkAddedMessage,
+              actionLabel = addNoteAction,
+              duration = SnackbarDuration.Short,
+            )
           if (result == SnackbarResult.ActionPerformed) {
             viewModel.onAddBookmarkNote(viewEffect.id)
           }
         }
         BookPlayViewEffect.RequestIgnoreBatteryOptimization -> {
-          val result = snackbarHostState.showSnackbar(
-            message = batteryOptimizationMessage,
-            duration = SnackbarDuration.Long,
-            actionLabel = batteryOptimizationAction,
-          )
+          val result =
+            snackbarHostState.showSnackbar(
+              message = batteryOptimizationMessage,
+              duration = SnackbarDuration.Long,
+              actionLabel = batteryOptimizationAction,
+            )
           if (result == SnackbarResult.ActionPerformed) {
             viewModel.onBatteryOptimizationRequested()
           }
@@ -83,11 +86,13 @@ fun BookPlayScreen(bookId: BookId) {
       onBookActionsClick = viewModel::onBookActionsClick,
       onSummariesClick = viewModel::onSummariesClick,
       onReadAlongClick = viewModel::onReadAlongClick,
+      onAuthorClick = viewModel::onAuthorClick,
       onSkipToNext = viewModel::next,
       onSkipToPrevious = viewModel::previous,
       onCurrentChapterClick = viewModel::onCurrentChapterClick,
       onJumpBack = viewModel::onJumpBackClick,
       onJumpBackExpire = viewModel::onJumpBackExpire,
+      onUpNextClick = viewModel::onUpNextClick,
       snackbarHostState = snackbarHostState,
     )
     when (dialogState) {
@@ -109,6 +114,7 @@ fun BookPlayScreen(bookId: BookId) {
       is BookPlayDialogViewState.SelectChapterDialog -> {
         ChapterSheet(
           dialogState = dialogState,
+          currentChapterNumber = viewState.chapterNumber,
           playing = viewState.playing,
           onChapterClick = viewModel::onChapterClick,
           onDismiss = viewModel::dismissDialog,
@@ -139,9 +145,10 @@ object BookPlayProvider {
 
   @Provides
   @IntoSet
-  fun bookPlayNavEntryProvider(): NavEntryProvider<*> = NavEntryProvider<Destination.Playback> { key ->
-    NavEntry(key) {
-      BookPlayScreen(bookId = key.bookId)
+  fun bookPlayNavEntryProvider(): NavEntryProvider<*> =
+    NavEntryProvider<Destination.Playback> { key ->
+      NavEntry(key) {
+        BookPlayScreen(bookId = key.bookId)
+      }
     }
-  }
 }
