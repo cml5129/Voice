@@ -11,13 +11,14 @@ class SleepTimerDefaultDurationMigrationTest {
   private fun stored(
     duration: Duration,
     version: Int = 0,
-  ) = SleepTimerPreference(
-    duration = duration,
-    autoSleepTimerEnabled = true,
-    autoSleepStartTime = LocalTime.of(22, 0),
-    autoSleepEndTime = LocalTime.of(6, 0),
-    defaultDurationVersion = version,
-  )
+  ) =
+    SleepTimerPreference(
+      duration = duration,
+      autoSleepTimerEnabled = true,
+      autoSleepStartTime = LocalTime.of(22, 0),
+      autoSleepEndTime = LocalTime.of(6, 0),
+      defaultDurationVersion = version,
+    )
 
   @Test
   fun firstOldDefaultMovesToNewDefault() {
@@ -26,7 +27,10 @@ class SleepTimerDefaultDurationMigrationTest {
 
   @Test
   fun secondOldDefaultMovesToNewDefault() {
-    assertEquals(stored(21.minutes, version = 2), stored(30.minutes, version = 1).migrateDefaultDuration())
+    assertEquals(
+      stored(21.minutes, version = 2),
+      stored(30.minutes, version = 1).migrateDefaultDuration(),
+    )
   }
 
   @Test
@@ -36,17 +40,26 @@ class SleepTimerDefaultDurationMigrationTest {
 
   @Test
   fun twentyPickedAfterTheFirstMigrationSticks() {
-    assertEquals(stored(20.minutes, version = 2), stored(20.minutes, version = 1).migrateDefaultDuration())
+    assertEquals(
+      stored(20.minutes, version = 2),
+      stored(20.minutes, version = 1).migrateDefaultDuration(),
+    )
   }
 
   @Test
   fun thirtyPickedAfterTheMigrationSticks() {
-    assertEquals(stored(30.minutes, version = 2), stored(30.minutes, version = 2).migrateDefaultDuration())
+    assertEquals(
+      stored(30.minutes, version = 2),
+      stored(30.minutes, version = 2).migrateDefaultDuration(),
+    )
   }
 
   @Test
   fun newInstallsStartAtTwentyOneMinutes() {
     assertEquals(21.minutes, SleepTimerPreference.Default.duration)
-    assertEquals(SleepTimerPreference.Default, SleepTimerPreference.Default.migrateDefaultDuration())
+    assertEquals(
+      SleepTimerPreference.Default,
+      SleepTimerPreference.Default.migrateDefaultDuration(),
+    )
   }
 }

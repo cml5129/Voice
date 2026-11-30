@@ -28,33 +28,39 @@ class ReadAlongViewModel(
   private val playStateManager: PlayStateManager,
   private val transcripts: TranscriptRepository,
   private val navigator: Navigator,
-  @Assisted
-  private val bookId: BookId,
+  @Assisted private val bookId: BookId,
 ) {
 
   @Composable
   internal fun viewState(): ReadAlongViewState? {
-    val persistedBook = remember(bookId) { bookRepository.flow(bookId).filterNotNull() }
-      .collectAsState(initial = null).value ?: return null
+    val persistedBook =
+      remember(bookId) { bookRepository.flow(bookId).filterNotNull() }
+        .collectAsState(initial = null)
+        .value ?: return null
     // the player's own position, a few times a second, so the highlight keeps up with the voice
-    val live = remember(bookId) { player.livePlaybackStateFlow(bookId) }.collectAsState(initial = null).value
+    val live =
+      remember(bookId) { player.livePlaybackStateFlow(bookId) }.collectAsState(initial = null).value
     val managerPlayState = remember { playStateManager.playStateFlow }.collectAsState().value
     val book = if (live != null) persistedBook.overlay(live) else persistedBook
     val chapterId = book.currentChapter.id
-    val cues = produceState<List<TranscriptCue>?>(initialValue = null, chapterId) {
-      value = transcripts.cues(chapterId).orEmpty()
-    }.value
+    val cues =
+      produceState<List<TranscriptCue>?>(initialValue = null, chapterId) {
+          value = transcripts.cues(chapterId).orEmpty()
+        }
+        .value
     val position = book.content.positionInChapter
     val hasChapterNames = book.chapters.sumOf { it.chapterMarks.size } > 1
     return ReadAlongViewState(
       bookName = book.content.name,
       cover = book.content.coverUrl,
-      chapterName = book.currentChapter.markForPosition(position).name
-        ?.takeIf { hasChapterNames && it.isNotBlank() },
+      chapterName =
+        book.currentChapter.markForPosition(position).name?.takeIf {
+          hasChapterNames && it.isNotBlank()
+        },
       chapterId = chapterId,
       cues = cues,
       currentIndex = cues?.cueIndexAt(position) ?: -1,
-      playing = live?.isPlaying ?: (managerPlayState == PlayStateManager.PlayState.Playing),
+      playing = live?.isPlaying ?: (managerPlayState is PlayStateManager.PlayState.Playing),
     )
   }
 

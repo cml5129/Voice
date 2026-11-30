@@ -1,11 +1,13 @@
 package voice.features.settings
 
-import voice.core.data.supporter.SupporterBadge
-import voice.core.ui.ThemeColorScheme
-import voice.core.ui.ThemeMode
 import java.time.Instant
 import java.time.LocalTime
 import java.time.YearMonth
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import voice.core.data.supporter.SupporterBadge
+import voice.core.ui.ThemeColorScheme
+import voice.core.ui.ThemeMode
 
 data class SettingsViewState(
   val themeMode: ThemeMode,
@@ -13,8 +15,8 @@ data class SettingsViewState(
   val pureBlack: Boolean,
   val coverColors: Boolean,
   val dynamicColorAvailable: Boolean,
-  val seekTimeInSeconds: Int,
-  val autoRewindInSeconds: Int,
+  val seekTime: Duration,
+  val autoRewind: Duration,
   val lockScreenSlider: Boolean,
   val volumeSkip: Boolean,
   val appVersion: String,
@@ -23,14 +25,12 @@ data class SettingsViewState(
   val showAnalyticSetting: Boolean,
   val analyticsEnabled: Boolean,
   val showDeveloperMenu: Boolean,
-  val showSupportDevelopment: Boolean,
   val supporterBadge: SupporterBadge?,
   val supporterSince: YearMonth?,
   val folderNames: List<String>,
   val foldersWithoutAccess: Boolean,
   /** The connected Audiobookshelf server, or null without one. */
   val audiobookshelfServer: String?,
-  val showAudiobookshelf: Boolean,
   val historyUpload: HistoryUploadViewState,
   val transcripts: TranscriptsViewState,
 ) {
@@ -43,8 +43,8 @@ data class SettingsViewState(
         pureBlack = false,
         coverColors = true,
         dynamicColorAvailable = true,
-        seekTimeInSeconds = 20,
-        autoRewindInSeconds = 2,
+        seekTime = 20.seconds,
+        autoRewind = 2.seconds,
         lockScreenSlider = true,
         volumeSkip = false,
         appVersion = "1.2.3",
@@ -53,13 +53,11 @@ data class SettingsViewState(
         analyticsEnabled = false,
         showAnalyticSetting = true,
         showDeveloperMenu = true,
-        showSupportDevelopment = true,
         supporterBadge = null,
         supporterSince = null,
         folderNames = listOf("Audiobooks", "Sci-Fi", "Non-Fiction"),
         foldersWithoutAccess = false,
         audiobookshelfServer = "audiobooks.example.com",
-        showAudiobookshelf = true,
         historyUpload = HistoryUploadViewState.preview(),
         transcripts = TranscriptsViewState(downloaded = 12, error = null),
       )

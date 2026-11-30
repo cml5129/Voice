@@ -18,6 +18,12 @@ import androidx.core.content.getSystemService
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import java.time.Clock
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZonedDateTime
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -31,21 +37,16 @@ import voice.core.playback.PlayerController
 import voice.core.playback.history.ListeningHistoryRecorder
 import voice.core.playback.history.PlaybackPosition
 import voice.core.playback.notification.MainActivityIntentProvider
-import java.time.Clock
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZonedDateTime
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.milliseconds
 import voice.core.strings.R as StringsR
 
 private const val CHANNEL_ID = "morningCheck"
 private const val NOTIFICATION_ID = 4250
 
 /**
- * After a night with a missed listening check, asks in the morning whether the book went back to where
- * the listener lost track: with a notification once the sleep timer hours are over, and in the app until it's answered,
- * dismissed or the day is over. Their answers end up in the listening history, so the rules can get better.
+ * After a night with a missed listening check, asks in the morning whether the book went back to
+ * where the listener lost track: with a notification once the sleep timer hours are over, and in
+ * the app until it's answered, dismissed or the day is over. Their answers end up in the listening
+ * history, so the rules can get better.
  */
 @SingleIn(AppScope::class)
 @Inject
@@ -66,7 +67,8 @@ class MorningCheck(
   private val notificationManager = NotificationManagerCompat.from(context)
 
   /**
-   * Asks once the sleep timer hours are over. A later missed check moves the question to the same time.
+   * Asks once the sleep timer hours are over. A later missed check moves the question to the same
+   * time.
    */
   suspend fun schedule(bookId: BookId) {
     val preference = sleepTimerPreferenceStore.data.first()
@@ -75,7 +77,11 @@ class MorningCheck(
     var morning = now.toLocalDate().atTime(preference.autoSleepEndTime).atZone(clock.zone)
     if (!morning.isAfter(now)) morning = morning.plusDays(1)
     val alarmManager = context.getSystemService<AlarmManager>() ?: return
-    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, morning.toInstant().toEpochMilli(), show(bookId))
+    alarmManager.setAndAllowWhileIdle(
+      AlarmManager.RTC_WAKEUP,
+      morning.toInstant().toEpochMilli(),
+      show(bookId),
+    )
   }
 
   suspend fun ask(bookId: BookId) {
@@ -93,27 +99,47 @@ class MorningCheck(
         .setCategory(NotificationCompat.CATEGORY_REMINDER)
         .setContentIntent(mainActivityIntentProvider.toCurrentBook())
         .setAutoCancel(true)
-        .addAction(0, context.getString(StringsR.string.morning_check_right), answer(spot, right = true))
-        .addAction(0, context.getString(StringsR.string.morning_check_wrong), answer(spot, right = false))
+        .addAction(
+          0,
+          context.getString(StringsR.string.morning_check_right),
+          answer(spot, right = true),
+        )
+        .addAction(
+          0,
+          context.getString(StringsR.string.morning_check_wrong),
+          answer(spot, right = false),
+        )
         .build(),
     )
   }
 
   /**
-   * The question for the current book after a night with a missed check, from the end of the sleep timer hours until
-   * it's answered, dismissed, or the day is over.
+   * The question for the current book after a night with a missed check, from the end of the sleep
+   * timer hours until it's answered, dismissed, or the day is over.
    */
-  fun question(): Flow<MorningQuestion?> = answeredStore.data.map { answered ->
-    if (answered == today()) null else pendingQuestion()
-  }
+  fun question(): Flow<MorningQuestion?> =
+    answeredStore.data.map { answered ->
+      if (answered == today()) null else pendingQuestion()
+    }
 
   private suspend fun pendingQuestion(): MorningQuestion? {
     val preference = sleepTimerPreferenceStore.data.first()
-    if (!preference.morningCheckEnabled || !preference.autoSleepTimerEnabled || !preference.listeningCheckEnabled) return null
+    if (
+      !preference.morningCheckEnabled ||
+        !preference.autoSleepTimerEnabled ||
+        !preference.listeningCheckEnabled
+    )
+      return null
     val now = clock.instant().atZone(clock.zone).toLocalDateTime()
-    val since = lastNightStart(now, preference.autoSleepStartTime, preference.autoSleepEndTime)?.atZone(clock.zone) ?: return null
+    val since =
+      lastNightStart(now, preference.autoSleepStartTime, preference.autoSleepEndTime)
+        ?.atZone(clock.zone) ?: return null
     val bookId = currentBookStore.data.first() ?: return null
-    val spot = lostTrack.spot(bookId, within = (clock.millis() - since.toInstant().toEpochMilli()).milliseconds) ?: return null
+    val spot =
+      lostTrack.spot(
+        bookId,
+        within = (clock.millis() - since.toInstant().toEpochMilli()).milliseconds,
+      ) ?: return null
     val book = bookRepository.get(bookId) ?: return null
     return MorningQuestion(spot = spot, bookName = book.content.name, place = place(book, spot))
   }
@@ -130,15 +156,22 @@ class MorningCheck(
   ) {
     answeredStore.updateData { today() }
     historyRecorder.record(
-      type = if (right) ListeningEvent.Type.MorningCheckRight else ListeningEvent.Type.MorningCheckWrong,
+      type =
+        if (right) ListeningEvent.Type.MorningCheckRight else ListeningEvent.Type.MorningCheckWrong,
       source = source,
       position = spot,
     )
     if (right) {
       notificationManager.cancel(NOTIFICATION_ID)
       val live = playerController.livePlaybackState()
-      val there = live != null && live.bookId == spot.bookId && live.chapterId == spot.chapterId && live.positionMs == spot.time
-      if (currentBookStore.data.first() == spot.bookId && !there && !playedThisMorning(spot.bookId)) {
+      val there =
+        live != null &&
+          live.bookId == spot.bookId &&
+          live.chapterId == spot.chapterId &&
+          live.positionMs == spot.time
+      if (
+        currentBookStore.data.first() == spot.bookId && !there && !playedThisMorning(spot.bookId)
+      ) {
         playerController.setPosition(spot.time, spot.chapterId, ListeningEvent.Type.Seek, source)
       }
     } else if (source == ListeningEvent.Source.Notification) {
@@ -161,7 +194,9 @@ class MorningCheck(
   private suspend fun playedThisMorning(bookId: BookId): Boolean {
     val now = clock.instant().atZone(clock.zone)
     val morning = morning(now).toInstant().toEpochMilli()
-    return historyRepo.events(bookId).first()
+    return historyRepo
+      .events(bookId)
+      .first()
       .takeWhile { it.atMillis >= morning }
       .any { it.type == ListeningEvent.Type.Play }
   }
@@ -189,8 +224,10 @@ class MorningCheck(
 
   @SuppressLint("MissingPermission")
   private fun notify(notification: Notification) {
-    val allowed = Build.VERSION.SDK_INT < 33 ||
-      ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    val allowed =
+      Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+          PackageManager.PERMISSION_GRANTED
     if (!allowed) return
     notificationManager.createNotificationChannel(
       NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
@@ -200,28 +237,32 @@ class MorningCheck(
     notificationManager.notify(NOTIFICATION_ID, notification)
   }
 
-  private fun show(bookId: BookId): PendingIntent = PendingIntent.getBroadcast(
-    context,
-    0,
-    Intent(context, MorningCheckReceiver::class.java)
-      .setAction(MorningCheckReceiver.ACTION_ASK)
-      .putExtra(MorningCheckReceiver.EXTRA_BOOK_ID, bookId.value),
-    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-  )
+  private fun show(bookId: BookId): PendingIntent =
+    PendingIntent.getBroadcast(
+      context,
+      0,
+      Intent(context, MorningCheckReceiver::class.java)
+        .setAction(MorningCheckReceiver.ACTION_ASK)
+        .putExtra(MorningCheckReceiver.EXTRA_BOOK_ID, bookId.value),
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 
   private fun answer(
     spot: PlaybackPosition,
     right: Boolean,
-  ): PendingIntent = PendingIntent.getBroadcast(
-    context,
-    if (right) 1 else 2,
-    Intent(context, MorningCheckReceiver::class.java)
-      .setAction(if (right) MorningCheckReceiver.ACTION_RIGHT else MorningCheckReceiver.ACTION_WRONG)
-      .putExtra(MorningCheckReceiver.EXTRA_BOOK_ID, spot.bookId.value)
-      .putExtra(MorningCheckReceiver.EXTRA_CHAPTER_ID, spot.chapterId.value)
-      .putExtra(MorningCheckReceiver.EXTRA_TIME, spot.time),
-    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-  )
+  ): PendingIntent =
+    PendingIntent.getBroadcast(
+      context,
+      if (right) 1 else 2,
+      Intent(context, MorningCheckReceiver::class.java)
+        .setAction(
+          if (right) MorningCheckReceiver.ACTION_RIGHT else MorningCheckReceiver.ACTION_WRONG,
+        )
+        .putExtra(MorningCheckReceiver.EXTRA_BOOK_ID, spot.bookId.value)
+        .putExtra(MorningCheckReceiver.EXTRA_CHAPTER_ID, spot.chapterId.value)
+        .putExtra(MorningCheckReceiver.EXTRA_TIME, spot.time),
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 
   private companion object {
     val NIGHT = 18.hours
@@ -235,8 +276,8 @@ data class MorningQuestion(
 )
 
 /**
- * When the last sleep timer hours started, if they are over and tonight's haven't started yet, which is when the
- * morning question is asked in the app.
+ * When the last sleep timer hours started, if they are over and tonight's haven't started yet,
+ * which is when the morning question is asked in the app.
  */
 internal fun lastNightStart(
   now: LocalDateTime,

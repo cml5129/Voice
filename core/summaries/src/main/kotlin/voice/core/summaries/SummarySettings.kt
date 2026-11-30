@@ -10,7 +10,9 @@ import voice.core.datastore.VoiceDataStoreFactory
 /** Who writes the summaries. */
 @Serializable
 public enum class SummaryProvider {
-  /** The listener's server, which writes the summaries of every chapter and half hour ahead of time. */
+  /**
+   * The listener's server, which writes the summaries of every chapter and half hour ahead of time.
+   */
   Server,
   Haiku,
   Sonnet,
@@ -21,7 +23,10 @@ public enum class SummaryProvider {
 @Serializable
 public data class SummarySettings(
   val provider: SummaryProvider = SummaryProvider.Server,
-  /** The listener's own Anthropic API key, used for [SummaryProvider.Haiku] and [SummaryProvider.Sonnet]. */
+  /**
+   * The listener's own Anthropic API key, used for [SummaryProvider.Haiku] and
+   * [SummaryProvider.Sonnet].
+   */
   val claudeKey: String = "",
   /** Where Ollama listens, for example http://192.168.1.20:11434. */
   val ollamaUrl: String = "",
@@ -30,21 +35,24 @@ public data class SummarySettings(
 
   /** Whether everything the [provider] needs is filled in. */
   public val configured: Boolean
-    get() = when (provider) {
-      // the server is set up in Settings, and checked when it's asked
-      SummaryProvider.Server -> true
-      SummaryProvider.Haiku, SummaryProvider.Sonnet -> claudeKey.isNotBlank()
-      SummaryProvider.Ollama -> ollamaUrl.isNotBlank() && ollamaModel.isNotBlank()
-    }
+    get() =
+      when (provider) {
+        // the server is set up in Settings, and checked when it's asked
+        SummaryProvider.Server -> true
+        SummaryProvider.Haiku,
+        SummaryProvider.Sonnet -> claudeKey.isNotBlank()
+        SummaryProvider.Ollama -> ollamaUrl.isNotBlank() && ollamaModel.isNotBlank()
+      }
 
   /** A short name of the model, stored with each summary. */
   public val modelName: String
-    get() = when (provider) {
-      SummaryProvider.Server -> SERVER
-      SummaryProvider.Haiku -> CLAUDE_HAIKU
-      SummaryProvider.Sonnet -> CLAUDE_SONNET
-      SummaryProvider.Ollama -> ollamaModel.trim()
-    }
+    get() =
+      when (provider) {
+        SummaryProvider.Server -> SERVER
+        SummaryProvider.Haiku -> CLAUDE_HAIKU
+        SummaryProvider.Sonnet -> CLAUDE_SONNET
+        SummaryProvider.Ollama -> ollamaModel.trim()
+      }
 
   public companion object {
     public const val DEFAULT_OLLAMA_MODEL: String = "qwen3:14b"
@@ -55,10 +63,13 @@ public data class SummarySettings(
 }
 
 @SingleIn(AppScope::class)
-public class SummarySettingsStore(store: DataStore<SummarySettings>) : DataStore<SummarySettings> by store {
+public class SummarySettingsStore(store: DataStore<SummarySettings>) :
+  DataStore<SummarySettings> by store {
 
   @Inject
-  public constructor(factory: VoiceDataStoreFactory) : this(
+  public constructor(
+    factory: VoiceDataStoreFactory,
+  ) : this(
     factory.create(
       serializer = SummarySettings.serializer(),
       fileName = "summarySettings",

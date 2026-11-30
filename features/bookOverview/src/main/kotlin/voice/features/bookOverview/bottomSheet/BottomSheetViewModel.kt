@@ -14,19 +14,19 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import voice.core.audiobookshelf.ServerLibrary
+import voice.core.audiobookshelf.ServerAccount
+import voice.core.audiobookshelf.ServerDownloads
 import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.data.Book
 import voice.core.data.BookId
+import voice.core.data.category
 import voice.core.data.isRemote
 import voice.core.data.repo.BookRepository
-import voice.core.featureflag.FeatureFlag
-import voice.core.playback.ExperimentalPlaybackPersistenceFeatureFlag
 import voice.core.playback.PlayerController
 import voice.core.playback.overlay
 import voice.features.bookOverview.di.BookActionsScope
-import voice.features.bookOverview.overview.category
 import voice.features.bookOverview.overview.toItemViewState
+import voice.features.bookOverview.select.BookSelectionRequests
 import voice.navigation.Destination
 import voice.navigation.Navigator
 
@@ -36,42 +36,69 @@ class BottomSheetViewModel(
   private val bookId: BookId,
   private val viewModels: Set<@JvmSuppressWildcards BottomSheetItemViewModel>,
   private val repo: BookRepository,
-  private val serverLibrary: ServerLibrary,
+  private val serverAccount: ServerAccount,
+  private val serverDownloads: ServerDownloads,
   private val navigator: Navigator,
   private val playerController: PlayerController,
-  private val experimentalPlaybackPersistenceFeatureFlag: ExperimentalPlaybackPersistenceFeatureFlag,
+  private val bookSelectionRequests: BookSelectionRequests,
 ) {
 
   private val scope = MainScope()
 
-  /** Null until the book is loaded. Follows the book from then on, e.g. its progress while it plays. */
+  /**
+   * Null until the book is loaded. Follows the book from then on, e.g. its progress while it plays.
+   */
   @Composable
   internal fun state(): EditBookBottomSheetState? {
     val book = remember { book() }.collectAsState(initial = null).value
-    val items = produceState<List<BottomSheetItem>?>(initialValue = null) {
-      value = viewModels.flatMap { it.items(bookId) }
-        .toSet()
-        .sorted()
-    }.value
-    val server = remember { serverLibrary.serverName.map(::ServerName) }.collectAsState(initial = null).value
-    // the download goes on while the sheet is open
-    val download = if (bookId.isRemote) {
-      remember { serverLibrary.downloadStates.map { it[bookId] ?: BookDownloadState.NotDownloaded }.distinctUntilChanged() }
-        .collectAsState(initial = null).value ?: return null
-    } else {
-      null
+    val items =
+      produceState<List<BottomSheetItem>?>(initialValue = null) {
+          value = viewModels.flatMap { it.items(bookId) }.toSet().sorted()
+        }
+        .value
+    val server = remember {
+      serverAccount.serverName.map(::ServerName)
     }
-    val askForNotifications = produceState<Boolean?>(initialValue = null) {
-      value = bookId.isRemote && serverLibrary.shouldAskForNotifications()
-    }.value
-    if (book == null || items == null || server == null || askForNotifications == null) return null
+      .collectAsState(initial = null)
+      .value
+    // the download goes on while the sheet is open
+    val download =
+      if (bookId.isRemote) {
+        remember {
+            serverDownloads.states
+              .map { it[bookId] ?: BookDownloadState.NotDownloaded }
+              .distinctUntilChanged()
+          }
+          .collectAsState(initial = null)
+          .value ?: return null
+      } else {
+        null
+      }
+    val askForNotifications =
+      produceState<Boolean?>(initialValue = null) {
+          value = bookId.isRemote && serverDownloads.shouldAskForNotifications()
+        }
+        .value
+    val canSelect = remember { bookSelectionRequests.canSelect }.collectAsState(null).value
+    if (
+      book == null ||
+        items == null ||
+        server == null ||
+        askForNotifications == null ||
+        canSelect == null
+    ) {
+      return null
+    }
+    val select = listOfNotNull(BottomSheetItem.Select.takeIf { canSelect })
     return EditBookBottomSheetState(
       book = book.toItemViewState(),
       category = book.category,
-      items = (items + download?.items().orEmpty()).toSet().sorted(),
+      items = (items + download?.items().orEmpty() + select).toSet().sorted(),
       source = source(server.name, download),
       download = download,
-      bookSize = book.chapters.takeIf { chapters -> chapters.all { it.fileSize > 0 } }?.sumOf { it.fileSize } ?: 0L,
+      bookSize =
+        book.chapters.takeIf { chapters -> chapters.all { it.fileSize > 0 } }?.sumOf { it.fileSize }
+          ?: 0L,
       askForNotifications = askForNotifications,
     )
   }
@@ -85,46 +112,53 @@ class BottomSheetViewModel(
     if (!bookId.isRemote) return BookSource.Device
     return BookSource.Server(
       name = serverName,
-      download = if (download is BookDownloadState.Downloaded) BookSource.Download.Done else BookSource.Download.None,
+      download =
+        if (download is BookDownloadState.Downloaded) BookSource.Download.Done
+        else BookSource.Download.None,
     )
   }
 
   private fun book(): Flow<Book> {
-    val book = repo.flow(bookId)
-      .onEach { book ->
-        // with no book there is no menu to show, and an invisible one would swallow the next back press
-        if (book == null) onClose()
-      }
-      .filterNotNull()
-    // with the experimental persistence, the stored position of the playing book lags behind
-    return if (experimentalPlaybackPersistenceFeatureFlag.get()) {
-      book.combine(playerController.livePlaybackStateFlow(bookId)) { book, livePlaybackState ->
-        livePlaybackState?.let(book::overlay) ?: book
-      }
-    } else {
-      book
+    val book =
+      repo
+        .flow(bookId)
+        .onEach { book ->
+          // with no book there is no menu to show, and an invisible one would swallow the next back
+          // press
+          if (book == null) onClose()
+        }
+        .filterNotNull()
+    // the stored position of the playing book lags behind
+    return book.combine(playerController.livePlaybackStateFlow(bookId)) { book, livePlaybackState ->
+      livePlaybackState?.let(book::overlay) ?: book
     }
   }
 
   /**
-   * Returns once the item is handled, e.g. when the sheet it opens has its state. The work itself runs in this
-   * scope, so it completes even if the caller goes away.
+   * Returns once the item is handled, e.g. when the sheet it opens has its state. The work itself
+   * runs in this scope, so it completes even if the caller goes away.
    */
   internal suspend fun onItemClick(item: BottomSheetItem) {
-    scope.launch {
-      when (item) {
-        BottomSheetItem.Download, BottomSheetItem.RetryDownload -> serverLibrary.download(bookId)
-        BottomSheetItem.StopDownload, BottomSheetItem.RemoveDownload -> serverLibrary.removeDownload(bookId)
-        else -> viewModels.forEach {
-          it.onItemClick(bookId, item)
+    scope
+      .launch {
+        when (item) {
+          BottomSheetItem.Download,
+          BottomSheetItem.RetryDownload -> serverDownloads.download(bookId)
+          BottomSheetItem.StopDownload,
+          BottomSheetItem.RemoveDownload -> serverDownloads.remove(bookId)
+          BottomSheetItem.Select -> bookSelectionRequests.select(listOf(bookId))
+          else ->
+            viewModels.forEach {
+              it.onItemClick(bookId, item)
+            }
         }
       }
-    }.join()
+      .join()
   }
 
   internal fun onAskedForNotifications() {
     scope.launch {
-      serverLibrary.onAskedForNotifications()
+      serverDownloads.onAskedForNotifications()
     }
   }
 
@@ -135,9 +169,11 @@ class BottomSheetViewModel(
 
 private class ServerName(val name: String?)
 
-private fun BookDownloadState.items(): List<BottomSheetItem> = when (this) {
-  BookDownloadState.NotDownloaded -> listOf(BottomSheetItem.Download)
-  is BookDownloadState.Downloading -> listOf(BottomSheetItem.StopDownload)
-  BookDownloadState.Failed -> listOf(BottomSheetItem.RetryDownload, BottomSheetItem.RemoveDownload)
-  is BookDownloadState.Downloaded -> listOf(BottomSheetItem.RemoveDownload)
-}
+private fun BookDownloadState.items(): List<BottomSheetItem> =
+  when (this) {
+    BookDownloadState.NotDownloaded -> listOf(BottomSheetItem.Download)
+    is BookDownloadState.Downloading -> listOf(BottomSheetItem.StopDownload)
+    BookDownloadState.Failed ->
+      listOf(BottomSheetItem.RetryDownload, BottomSheetItem.RemoveDownload)
+    is BookDownloadState.Downloaded -> listOf(BottomSheetItem.RemoveDownload)
+  }

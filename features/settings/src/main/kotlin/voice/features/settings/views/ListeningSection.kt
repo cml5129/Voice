@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -45,7 +44,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +61,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -76,27 +75,30 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import voice.core.ui.ShapedIcon
-import voice.core.ui.icons.VoiceIcons
-import voice.core.ui.rememberAnimationClock
-import voice.features.settings.AUTO_REWIND_RANGE
-import voice.features.settings.SEEK_TIME_RANGE
 import java.text.NumberFormat
 import kotlin.math.PI
 import kotlin.math.sin
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import voice.core.strings.R as StringsR
+import voice.core.ui.R as UiR
+import voice.core.ui.ShapedIcon
+import voice.core.ui.rememberAnimationClock
+import voice.features.settings.AUTO_REWIND_RANGE
+import voice.features.settings.SEEK_TIME_RANGE
 
-private val SEEK_TIME_PRESETS = listOf(10, 15, 20, 30, 60)
-private val AUTO_REWIND_PRESETS = listOf(0, 2, 5, 10, 20)
+private val SEEK_TIME_PRESETS = listOf(10, 15, 20, 30, 60).map { it.seconds }
+private val AUTO_REWIND_PRESETS = listOf(0, 2, 5, 10, 20).map { it.seconds }
+private val STEP = 1.seconds
 
 @Composable
 internal fun ListeningSection(
-  seekTimeInSeconds: Int,
-  autoRewindInSeconds: Int,
-  onSeekTimeChange: (Int) -> Unit,
-  onSeekTimeStep: (Int) -> Unit,
-  onAutoRewindChange: (Int) -> Unit,
-  onAutoRewindStep: (Int) -> Unit,
+  seekTime: Duration,
+  autoRewind: Duration,
+  onSeekTimeChange: (Duration) -> Unit,
+  onSeekTimeStep: (Duration) -> Unit,
+  onAutoRewindChange: (Duration) -> Unit,
+  onAutoRewindStep: (Duration) -> Unit,
   lockScreenSlider: Boolean,
   onLockScreenSliderToggle: () -> Unit,
   volumeSkip: Boolean,
@@ -111,23 +113,23 @@ internal fun ListeningSection(
     SecondsSetting(
       title = stringResource(StringsR.string.settings_playback_seek_time_title),
       summary = stringResource(StringsR.string.settings_playback_seek_time_summary),
-      seconds = seekTimeInSeconds,
+      value = seekTime,
       range = SEEK_TIME_RANGE,
       presets = SEEK_TIME_PRESETS,
-      onSecondsChange = onSeekTimeChange,
+      onValueChange = onSeekTimeChange,
       onStep = onSeekTimeStep,
-      illustration = { SkipIllustration(seekTimeInSeconds) },
+      illustration = { SkipIllustration(seekTime) },
     )
     Spacer(Modifier.height(28.dp))
     SecondsSetting(
       title = stringResource(StringsR.string.settings_playback_auto_rewind_title),
       summary = stringResource(StringsR.string.settings_playback_auto_rewind_summary),
-      seconds = autoRewindInSeconds,
+      value = autoRewind,
       range = AUTO_REWIND_RANGE,
       presets = AUTO_REWIND_PRESETS,
-      onSecondsChange = onAutoRewindChange,
+      onValueChange = onAutoRewindChange,
       onStep = onAutoRewindStep,
-      illustration = { RewindIllustration(autoRewindInSeconds, maxSeconds = AUTO_REWIND_RANGE.last) },
+      illustration = { RewindIllustration(autoRewind, max = AUTO_REWIND_RANGE.endInclusive) },
     )
     Spacer(Modifier.height(20.dp))
     IslandSwitchRow(
@@ -136,13 +138,15 @@ internal fun ListeningSection(
       onCheckedChange = { onLockScreenSliderToggle() },
       leading = {
         ShapedIcon(
-          icon = VoiceIcons.TouchApp,
+          icon = UiR.drawable.ic_touch_app,
           shape = MaterialShapes.Cookie4Sided,
           containerColor = MaterialTheme.colorScheme.secondary,
           contentColor = MaterialTheme.colorScheme.onSecondary,
         )
       },
-      summary = { Text(stringResource(StringsR.string.settings_playback_lock_screen_slider_summary)) },
+      summary = {
+        Text(stringResource(StringsR.string.settings_playback_lock_screen_slider_summary))
+      },
     )
     IslandSwitchRow(
       title = stringResource(StringsR.string.settings_playback_volume_skip_title),
@@ -150,7 +154,7 @@ internal fun ListeningSection(
       onCheckedChange = { onVolumeSkipToggle() },
       leading = {
         ShapedIcon(
-          icon = VoiceIcons.FastForward,
+          icon = UiR.drawable.ic_fast_forward,
           shape = MaterialShapes.Cookie4Sided,
           containerColor = MaterialTheme.colorScheme.secondary,
           contentColor = MaterialTheme.colorScheme.onSecondary,
@@ -165,18 +169,16 @@ internal fun ListeningSection(
 private fun SecondsSetting(
   title: String,
   summary: String,
-  seconds: Int,
-  range: IntRange,
-  presets: List<Int>,
-  onSecondsChange: (Int) -> Unit,
-  onStep: (Int) -> Unit,
+  value: Duration,
+  range: ClosedRange<Duration>,
+  presets: List<Duration>,
+  onValueChange: (Duration) -> Unit,
+  onStep: (Duration) -> Unit,
   illustration: @Composable () -> Unit,
 ) {
   Column {
     Text(
-      modifier = Modifier
-        .padding(horizontal = IslandContentPadding)
-        .semantics { heading() },
+      modifier = Modifier.padding(horizontal = IslandContentPadding).semantics { heading() },
       text = title,
       style = MaterialTheme.typography.titleMedium,
     )
@@ -195,39 +197,34 @@ private fun SecondsSetting(
       Stepper(
         increase = false,
         settingTitle = title,
-        enabled = seconds > range.first,
-        onClick = { onStep(-1) },
+        enabled = value > range.start,
+        onClick = { onStep(-STEP) },
       )
       Column(
-        modifier = Modifier
-          .weight(1F)
-          .padding(horizontal = 8.dp),
+        modifier = Modifier.weight(1F).padding(horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         Box(
-          modifier = Modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .clearAndSetSemantics {},
+          modifier = Modifier.fillMaxWidth().height(40.dp).clearAndSetSemantics {},
           contentAlignment = Alignment.Center,
         ) {
           illustration()
         }
         Spacer(Modifier.height(6.dp))
-        SecondsValue(seconds)
+        SecondsValue(value)
       }
       Stepper(
         increase = true,
         settingTitle = title,
-        enabled = seconds < range.last,
-        onClick = { onStep(1) },
+        enabled = value < range.endInclusive,
+        onClick = { onStep(STEP) },
       )
     }
     Spacer(Modifier.height(12.dp))
     SecondsPresets(
-      seconds = seconds,
+      value = value,
       presets = presets,
-      onSecondsChange = onSecondsChange,
+      onValueChange = onValueChange,
     )
   }
 }
@@ -239,20 +236,23 @@ private fun Stepper(
   enabled: Boolean,
   onClick: () -> Unit,
 ) {
-  val action = stringResource(
-    if (increase) StringsR.string.sleep_timer_dialog_action_increment else StringsR.string.sleep_timer_dialog_action_decrement,
-  )
+  val action =
+    stringResource(
+      if (increase) StringsR.string.sleep_timer_dialog_action_increment
+      else StringsR.string.sleep_timer_dialog_action_decrement,
+    )
   FilledIconButton(
     onClick = onClick,
     shapes = IconButtonDefaults.shapes(),
     enabled = enabled,
-    colors = IconButtonDefaults.filledIconButtonColors(
-      containerColor = MaterialTheme.colorScheme.secondary,
-      contentColor = MaterialTheme.colorScheme.onSecondary,
-    ),
+    colors =
+      IconButtonDefaults.filledIconButtonColors(
+        containerColor = MaterialTheme.colorScheme.secondary,
+        contentColor = MaterialTheme.colorScheme.onSecondary,
+      ),
   ) {
     Icon(
-      imageVector = if (increase) VoiceIcons.Add else VoiceIcons.Remove,
+      painter = painterResource(if (increase) UiR.drawable.ic_add else UiR.drawable.ic_remove),
       // both settings have steppers, so say which one this is
       contentDescription = "$action, $settingTitle",
     )
@@ -260,7 +260,8 @@ private fun Stepper(
 }
 
 @Composable
-private fun secondsText(seconds: Int): String {
+private fun secondsText(value: Duration): String {
+  val seconds = value.inWholeSeconds.toInt()
   return if (seconds == 0) {
     stringResource(StringsR.string.settings_playback_auto_rewind_off)
   } else {
@@ -269,15 +270,16 @@ private fun secondsText(seconds: Int): String {
 }
 
 @Composable
-private fun SecondsValue(seconds: Int) {
-  val text = secondsText(seconds)
+private fun SecondsValue(value: Duration) {
+  val text = secondsText(value)
   AnimatedContent(
     // while rolling, both the old and the new value are shown, but only the new one is announced
-    modifier = Modifier.clearAndSetSemantics {
-      contentDescription = text
-      liveRegion = LiveRegionMode.Polite
-    },
-    targetState = seconds,
+    modifier =
+      Modifier.clearAndSetSemantics {
+        contentDescription = text
+        liveRegion = LiveRegionMode.Polite
+      },
+    targetState = value,
     transitionSpec = {
       val up = targetState > initialState
       (slideInVertically { if (up) it else -it } + fadeIn()) togetherWith
@@ -285,31 +287,29 @@ private fun SecondsValue(seconds: Int) {
         SizeTransform(clip = false)
     },
     label = "secondsValue",
-  ) { value ->
+  ) { shown ->
     Text(
-      text = secondsText(value),
+      text = secondsText(shown),
       style = MaterialTheme.typography.titleLargeEmphasized,
       maxLines = 1,
-      autoSize = TextAutoSize.StepBased(
-        minFontSize = 12.sp,
-        maxFontSize = MaterialTheme.typography.titleLargeEmphasized.fontSize,
-      ),
+      autoSize =
+        TextAutoSize.StepBased(
+          minFontSize = 12.sp,
+          maxFontSize = MaterialTheme.typography.titleLargeEmphasized.fontSize,
+        ),
     )
   }
 }
 
 @Composable
 private fun SecondsPresets(
-  seconds: Int,
-  presets: List<Int>,
-  onSecondsChange: (Int) -> Unit,
+  value: Duration,
+  presets: List<Duration>,
+  onValueChange: (Duration) -> Unit,
 ) {
   val numberFormat = remember { NumberFormat.getIntegerInstance() }
   Row(
-    modifier = Modifier
-      .fillMaxWidth()
-      .padding(horizontal = IslandContentPadding)
-      .selectableGroup(),
+    modifier = Modifier.fillMaxWidth().padding(horizontal = IslandContentPadding).selectableGroup(),
     horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
   ) {
     presets.forEachIndexed { index, preset ->
@@ -318,35 +318,38 @@ private fun SecondsPresets(
       // "Off" is a long word in some languages. When it doesn't fit, the number says the same.
       var wordFits by remember(description, LocalDensity.current.fontScale) { mutableStateOf(true) }
       ToggleButton(
-        checked = seconds == preset,
-        onCheckedChange = { onSecondsChange(preset) },
-        modifier = Modifier
-          .weight(1F)
-          .semantics {
+        checked = value == preset,
+        onCheckedChange = { onValueChange(preset) },
+        modifier =
+          Modifier.weight(1F).semantics {
             role = Role.RadioButton
             contentDescription = description
           },
-        shapes = when (index) {
-          0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-          presets.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-          else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-        },
-        colors = ToggleButtonDefaults.colors(
-          containerColor = MaterialTheme.colorScheme.surfaceBright,
-          contentColor = MaterialTheme.colorScheme.onSurface,
-          checkedContainerColor = MaterialTheme.colorScheme.secondary,
-          checkedContentColor = MaterialTheme.colorScheme.onSecondary,
-        ),
+        shapes =
+          when (index) {
+            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+            presets.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+          },
+        colors =
+          ToggleButtonDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceBright,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            checkedContainerColor = MaterialTheme.colorScheme.secondary,
+            checkedContentColor = MaterialTheme.colorScheme.onSecondary,
+          ),
         contentPadding = PaddingValues(horizontal = 4.dp),
       ) {
         Text(
-          text = if (preset == 0 && wordFits) description else numberFormat.format(preset),
+          text =
+            if (preset == Duration.ZERO && wordFits) description
+            else numberFormat.format(preset.inWholeSeconds),
           style = labelStyle,
           maxLines = 1,
           softWrap = false,
           autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = labelStyle.fontSize),
           onTextLayout = { layout ->
-            if (preset == 0 && layout.hasVisualOverflow) wordFits = false
+            if (preset == Duration.ZERO && layout.hasVisualOverflow) wordFits = false
           },
         )
       }
@@ -356,19 +359,19 @@ private fun SecondsPresets(
 
 private class SkipBurst(
   val id: Long,
-  val seconds: Int,
+  val amount: Duration,
 )
 
 @Composable
-private fun SkipIllustration(seconds: Int) {
+private fun SkipIllustration(amount: Duration) {
   val nudge = remember { Animatable(0F) }
   var bursts by remember { mutableStateOf(emptyList<SkipBurst>()) }
   var nextBurstId by remember { mutableLongStateOf(0L) }
-  var shownSeconds by remember { mutableIntStateOf(seconds) }
-  LaunchedEffect(seconds) {
-    if (seconds == shownSeconds) return@LaunchedEffect
-    shownSeconds = seconds
-    bursts = bursts + SkipBurst(nextBurstId++, seconds)
+  var shownAmount by remember { mutableStateOf(amount) }
+  LaunchedEffect(amount) {
+    if (amount == shownAmount) return@LaunchedEffect
+    shownAmount = amount
+    bursts = bursts + SkipBurst(nextBurstId++, amount)
     nudge.snapTo(0F)
     nudge.animateTo(1F, tween(durationMillis = 90, easing = FastOutSlowInEasing))
     nudge.animateTo(0F, spring(dampingRatio = 0.35F, stiffness = Spring.StiffnessMediumLow))
@@ -377,21 +380,31 @@ private fun SkipIllustration(seconds: Int) {
     horizontalArrangement = Arrangement.spacedBy(6.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    MiniSkipButton(forward = false, nudge = { nudge.value }, bursts = bursts, onBurstFinish = { bursts = bursts - it })
+    MiniSkipButton(
+      forward = false,
+      nudge = { nudge.value },
+      bursts = bursts,
+      onBurstFinish = { bursts = bursts - it },
+    )
     Box(
-      modifier = Modifier
-        .size(36.dp)
-        .background(MaterialTheme.colorScheme.primary, MaterialShapes.Cookie9Sided.toShape()),
+      modifier =
+        Modifier.size(36.dp)
+          .background(MaterialTheme.colorScheme.primary, MaterialShapes.Cookie9Sided.toShape()),
       contentAlignment = Alignment.Center,
     ) {
       Icon(
         modifier = Modifier.size(20.dp),
-        imageVector = VoiceIcons.PlayArrow,
+        painter = painterResource(UiR.drawable.ic_play_arrow),
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onPrimary,
       )
     }
-    MiniSkipButton(forward = true, nudge = { nudge.value }, bursts = bursts, onBurstFinish = { bursts = bursts - it })
+    MiniSkipButton(
+      forward = true,
+      nudge = { nudge.value },
+      bursts = bursts,
+      onBurstFinish = { bursts = bursts - it },
+    )
   }
 }
 
@@ -404,19 +417,18 @@ private fun MiniSkipButton(
 ) {
   Box(contentAlignment = Alignment.Center) {
     Box(
-      modifier = Modifier
-        .size(width = 48.dp, height = 32.dp)
-        .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(16.dp)),
+      modifier =
+        Modifier.size(width = 48.dp, height = 32.dp)
+          .background(MaterialTheme.colorScheme.secondary, MaterialTheme.shapes.large),
       contentAlignment = Alignment.Center,
     ) {
       Icon(
-        modifier = Modifier
-          .size(20.dp)
-          .graphicsLayer {
+        modifier =
+          Modifier.size(20.dp).graphicsLayer {
             rotationZ = nudge() * if (forward) 40F else -40F
             scaleX = if (forward) -1F else 1F
           },
-        imageVector = VoiceIcons.Replay,
+        painter = painterResource(UiR.drawable.ic_replay),
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSecondary,
       )
@@ -424,7 +436,8 @@ private fun MiniSkipButton(
     bursts.forEach { burst ->
       key(burst.id) {
         FloatingAmount(
-          text = if (forward) "+${burst.seconds}" else "−${burst.seconds}",
+          text =
+            if (forward) "+${burst.amount.inWholeSeconds}" else "−${burst.amount.inWholeSeconds}",
           onFinish = { onBurstFinish(burst) },
         )
       }
@@ -444,13 +457,14 @@ private fun FloatingAmount(
     currentOnFinish()
   }
   Text(
-    modifier = Modifier.graphicsLayer {
-      val p = progress.value
-      translationY = -p * 40.dp.toPx()
-      alpha = 1F - p
-      scaleX = 0.8F + 0.5F * p
-      scaleY = 0.8F + 0.5F * p
-    },
+    modifier =
+      Modifier.graphicsLayer {
+        val p = progress.value
+        translationY = -p * 40.dp.toPx()
+        alpha = 1F - p
+        scaleX = 0.8F + 0.5F * p
+        scaleY = 0.8F + 0.5F * p
+      },
     text = text,
     style = MaterialTheme.typography.titleSmallEmphasized,
     color = MaterialTheme.colorScheme.primary,
@@ -459,11 +473,11 @@ private fun FloatingAmount(
 
 @Composable
 private fun RewindIllustration(
-  seconds: Int,
-  maxSeconds: Int,
+  amount: Duration,
+  max: Duration,
 ) {
   val clock = rememberAnimationClock(running = true)
-  val target = seconds.toFloat() / maxSeconds
+  val target = (amount / max).toFloat()
   val rewind = remember { Animatable(target) }
   LaunchedEffect(target) {
     if (rewind.value == target) return@LaunchedEffect
@@ -473,69 +487,69 @@ private fun RewindIllustration(
   }
   val colors = MaterialTheme.colorScheme
   val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-  // the wave moves with every frame, so everything that doesn't is only created when the size changes
+  // the wave moves with every frame, so everything that doesn't is only created when the size
+  // changes
   Spacer(
-    Modifier
-      .fillMaxSize()
-      .drawWithCache {
-        val wave = Path()
-        val arc = Path()
-        val lineY = size.height * 0.72F
-        val strokeWidth = 4.dp.toPx()
-        val pauseX = size.width * 0.82F
-        val amplitude = 2.5.dp.toPx()
-        val wavelength = 16.dp.toPx()
-        val waveStroke = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-        val pauseStroke = Stroke(width = 2.dp.toPx())
-        val arcStroke = Stroke(
+    Modifier.fillMaxSize().drawWithCache {
+      val wave = Path()
+      val arc = Path()
+      val lineY = size.height * 0.72F
+      val strokeWidth = 4.dp.toPx()
+      val pauseX = size.width * 0.82F
+      val amplitude = 2.5.dp.toPx()
+      val wavelength = 16.dp.toPx()
+      val waveStroke = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+      val pauseStroke = Stroke(width = 2.dp.toPx())
+      val arcStroke =
+        Stroke(
           width = 2.dp.toPx(),
           cap = StrokeCap.Round,
           pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
         )
-        onDrawBehind {
-          val playheadX = pauseX - rewind.value * size.width * 0.6F
-          scale(scaleX = if (rtl) -1F else 1F, scaleY = 1F) {
-            drawLine(
-              color = colors.secondary.copy(alpha = 0.25F),
-              start = Offset(strokeWidth, lineY),
-              end = Offset(size.width - strokeWidth, lineY),
-              strokeWidth = strokeWidth,
-              cap = StrokeCap.Round,
-            )
-            wave.reset()
-            val phase = clock.value * 2 * PI.toFloat() * 0.6F
-            var x = strokeWidth
-            wave.moveTo(x, lineY)
-            while (x < playheadX) {
-              x = (x + 2F).coerceAtMost(playheadX)
-              wave.lineTo(x, lineY + amplitude * sin(x / wavelength * 2 * PI.toFloat() + phase))
-            }
-            drawPath(wave, color = colors.secondary, style = waveStroke)
-            drawCircle(
-              color = colors.onSecondaryContainer.copy(alpha = 0.45F),
-              radius = 5.dp.toPx(),
-              center = Offset(pauseX, lineY),
-              style = pauseStroke,
-            )
-            val distance = pauseX - playheadX
-            if (distance > 6.dp.toPx()) {
-              arc.reset()
-              arc.moveTo(pauseX, lineY - 8.dp.toPx())
-              arc.quadraticTo(
-                (pauseX + playheadX) / 2,
-                lineY - 8.dp.toPx() - (distance * 0.35F).coerceAtMost(size.height * 0.6F),
-                playheadX + 3.dp.toPx(),
-                lineY - 10.dp.toPx(),
-              )
-              drawPath(path = arc, color = colors.tertiary, style = arcStroke)
-            }
-            drawCircle(
-              color = colors.primary,
-              radius = 7.dp.toPx(),
-              center = Offset(playheadX, lineY),
-            )
+      onDrawBehind {
+        val playheadX = pauseX - rewind.value * size.width * 0.6F
+        scale(scaleX = if (rtl) -1F else 1F, scaleY = 1F) {
+          drawLine(
+            color = colors.secondary.copy(alpha = 0.25F),
+            start = Offset(strokeWidth, lineY),
+            end = Offset(size.width - strokeWidth, lineY),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+          )
+          wave.reset()
+          val phase = clock.value * 2 * PI.toFloat() * 0.6F
+          var x = strokeWidth
+          wave.moveTo(x, lineY)
+          while (x < playheadX) {
+            x = (x + 2F).coerceAtMost(playheadX)
+            wave.lineTo(x, lineY + amplitude * sin(x / wavelength * 2 * PI.toFloat() + phase))
           }
+          drawPath(wave, color = colors.secondary, style = waveStroke)
+          drawCircle(
+            color = colors.onSecondaryContainer.copy(alpha = 0.45F),
+            radius = 5.dp.toPx(),
+            center = Offset(pauseX, lineY),
+            style = pauseStroke,
+          )
+          val distance = pauseX - playheadX
+          if (distance > 6.dp.toPx()) {
+            arc.reset()
+            arc.moveTo(pauseX, lineY - 8.dp.toPx())
+            arc.quadraticTo(
+              (pauseX + playheadX) / 2,
+              lineY - 8.dp.toPx() - (distance * 0.35F).coerceAtMost(size.height * 0.6F),
+              playheadX + 3.dp.toPx(),
+              lineY - 10.dp.toPx(),
+            )
+            drawPath(path = arc, color = colors.tertiary, style = arcStroke)
+          }
+          drawCircle(
+            color = colors.primary,
+            radius = 7.dp.toPx(),
+            center = Offset(playheadX, lineY),
+          )
         }
-      },
+      }
+    },
   )
 }

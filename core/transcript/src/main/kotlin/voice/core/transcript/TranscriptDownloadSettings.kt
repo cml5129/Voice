@@ -8,14 +8,16 @@ import kotlinx.serialization.Serializable
 import voice.core.datastore.VoiceDataStoreFactory
 
 /**
- * Which transcripts came from the listener's server (see [voice.core.server.VoiceServerConfig]), and how the last
- * look at the server went.
+ * Which transcripts came from the listener's server (see [voice.core.server.VoiceServerConfig]),
+ * and how the last look at the server went.
  */
 @Serializable
 public data class TranscriptDownloadSettings(
   /** Chapter id to the server's `updatedAt` of the transcript that was downloaded for it. */
   val downloaded: Map<String, String> = emptyMap(),
-  /** Chapter id to the server's `summariesUpdatedAt` of the summaries that were downloaded for it. */
+  /**
+   * Chapter id to the server's `summariesUpdatedAt` of the summaries that were downloaded for it.
+   */
   val downloadedSummaries: Map<String, String> = emptyMap(),
   /** Chapter id to when the server was last asked to transcribe it. */
   val requested: Map<String, Long> = emptyMap(),
@@ -25,10 +27,13 @@ public data class TranscriptDownloadSettings(
 )
 
 @SingleIn(AppScope::class)
-public class TranscriptDownloadStore(store: DataStore<TranscriptDownloadSettings>) : DataStore<TranscriptDownloadSettings> by store {
+public class TranscriptDownloadStore(store: DataStore<TranscriptDownloadSettings>) :
+  DataStore<TranscriptDownloadSettings> by store {
 
   @Inject
-  public constructor(factory: VoiceDataStoreFactory) : this(
+  public constructor(
+    factory: VoiceDataStoreFactory,
+  ) : this(
     factory.create(
       serializer = TranscriptDownloadSettings.serializer(),
       fileName = "transcriptDownloads",

@@ -4,12 +4,24 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
+import kotlin.math.max
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -20,15 +32,11 @@ import voice.core.logging.api.Logger
 import voice.core.playback.PlayerController
 import voice.core.playback.playstate.PlayStateManager
 import voice.core.playback.playstate.PlayStateManager.PlayState.Playing
-import kotlin.math.max
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class SleepTimerImpl internal constructor(
+class SleepTimerImpl
+internal constructor(
   private val playStateManager: PlayStateManager,
   private val shakeDetector: ShakeDetector,
   private val sleepTimerPreferenceStore: SleepTimerPreferenceStore,
@@ -54,7 +62,8 @@ class SleepTimerImpl internal constructor(
     disable() // cancel any active job first
     playerController.record(
       ListeningEvent.Type.SleepTimerStarted,
-      if (mode == SleepTimerMode.TimedWithDefault) ListeningEvent.Source.SleepTimer else ListeningEvent.Source.App,
+      if (mode == SleepTimerMode.TimedWithDefault) ListeningEvent.Source.SleepTimer
+      else ListeningEvent.Source.App,
     )
 
     job = scope.launch {
@@ -62,7 +71,8 @@ class SleepTimerImpl internal constructor(
         is SleepTimerMode.TimedWithDuration -> startCountdown(mode.duration)
         SleepTimerMode.TimedWithDefault -> {
           // the default duration is only used when the sleep timer turns on by itself
-          startCountdown(sleepTimerPreferenceStore.data.first().duration)
+          val preference = sleepTimerPreferenceStore.data.first()
+          startCountdown(preference.autoSleepDuration ?: preference.duration)
         }
         SleepTimerMode.EndOfChapter -> {
           state.value = SleepTimerState.Enabled.WithEndOfChapter
@@ -89,73 +99,136 @@ class SleepTimerImpl internal constructor(
 
   private tailrec suspend fun startCountdown(duration: Duration) {
     Logger.d("startCountdown(duration=$duration)")
-    var left = duration
-    state.value = SleepTimerState.Enabled.WithDuration(left)
+    state.value = SleepTimerState.Enabled.WithDuration(duration)
     playerController.setVolume(1F)
     awake = false
     rewindRecorder.onCountdownStarted()
 
     val fadeOutDuration = fadeOutStore.data.first()
-    var interval = 500.milliseconds
+    val end = coroutineScope {
+      // Only listen from the fade-out on, so turning over in bed while falling asleep doesn't
+      // restart the timer
+      val shake = async(start = CoroutineStart.LAZY) { shakeDetector.detect() }
+      val end =
+        countDown(duration, fadeOutDuration, shake)
+          ?: run {
+            playerController.setVolume(1F)
+            state.value = SleepTimerState.Disabled
+            playerController.record(
+              ListeningEvent.Type.SleepTimerEnded,
+              ListeningEvent.Source.SleepTimer,
+            )
+            playerController.pauseWithRewind(fadeOutDuration)
+            rewindRecorder.onCountdownFinished(timerDuration = duration)
+            awaitRestart(shake)?.let { CountdownEnd.Restart(it) }
+          }
+      shake.cancel()
+      end
+    }
 
-    while (left > Duration.ZERO) {
-      if (playStateManager.playState != Playing) {
-        if (!suspendUntilPlaying()) {
-          // Left paused for so long that the listener is done. Still running, the timer would cut off
-          // whatever they play next, maybe the next morning.
+    val restart =
+      when (end) {
+        null -> false
+        CountdownEnd.PausedForGood -> {
+          // Left paused for so long that the listener is done. Still running, the timer would cut
+          // off whatever they play next, maybe the next morning.
           Logger.i("Paused for $STALE_PAUSE_TIMEOUT, turning the sleep timer off")
           disable()
-          return
+          false
         }
+        CountdownEnd.Awake -> {
+          Logger.i("Listener is awake, restarting the sleep timer")
+          true
+        }
+        is CountdownEnd.Restart -> {
+          onRestart(end.trigger)
+          true
+        }
+      }
+    if (restart) startCountdown(duration)
+  }
+
+  private fun onRestart(trigger: RestartTrigger) {
+    Logger.i("Restarting the sleep timer, trigger=$trigger")
+    tracker.restarted(trigger)
+    when (trigger) {
+      RestartTrigger.ShakeWhileFading -> {
+        playerController.record(
+          ListeningEvent.Type.SleepTimerExtended,
+          ListeningEvent.Source.SleepTimer,
+        )
+      }
+      RestartTrigger.ShakeAfterPause,
+      RestartTrigger.VolumeAfterPause -> {
+        playerController.record(
+          ListeningEvent.Type.SleepTimerExtended,
+          ListeningEvent.Source.SleepTimer,
+        )
+        playerController.play(source = null)
+      }
+      RestartTrigger.Play -> {
+        playerController.record(
+          ListeningEvent.Type.SleepTimerStarted,
+          ListeningEvent.Source.SleepTimer,
+        )
+      }
+    }
+  }
+
+  /** @return null when the countdown ran out */
+  private suspend fun countDown(
+    duration: Duration,
+    fadeOutDuration: Duration,
+    shake: Deferred<Unit>,
+  ): CountdownEnd? {
+    var left = duration
+    var interval = 500.milliseconds
+    while (left > Duration.ZERO) {
+      if (playStateManager.playState !is Playing) {
+        if (!suspendUntilPlaying()) return CountdownEnd.PausedForGood
         // pressing play again is as clear a sign of being awake as it gets
         awake = true
       }
       if (awake) {
         awake = false
         if (sleepTimerPreferenceStore.data.first().restartWhenAwake && left < duration) {
-          Logger.i("Listener is awake, restarting the sleep timer")
-          left = duration
-          interval = 500.milliseconds
-          state.value = SleepTimerState.Enabled.WithDuration(left)
-          playerController.setVolume(1F)
-          rewindRecorder.onCountdownStarted()
-          continue
+          return CountdownEnd.Awake
         }
       }
       if (left < fadeOutDuration) {
+        shake.start()
         interval = 200.milliseconds
         updateVolume(left, fadeOutDuration)
       }
       delay(interval)
+      if (shake.isCompleted) return CountdownEnd.Restart(RestartTrigger.ShakeWhileFading)
       left = max((left - interval).inWholeMilliseconds, 0).milliseconds
       state.value = SleepTimerState.Enabled.WithDuration(left)
     }
-    playerController.setVolume(1f)
-    state.value = SleepTimerState.Disabled
-
-    playerController.record(ListeningEvent.Type.SleepTimerEnded, ListeningEvent.Source.SleepTimer)
-    playerController.pauseWithRewind(fadeOutDuration)
-    rewindRecorder.onCountdownFinished(timerDuration = duration)
-
-    val keepListening = detectKeepListeningWithTimeout()
-    playerController.setVolume(1F)
-    if (keepListening) {
-      Logger.i("Shake or volume button, resetting timer")
-      playerController.record(ListeningEvent.Type.SleepTimerExtended, ListeningEvent.Source.SleepTimer)
-      playerController.play(source = null)
-      startCountdown(duration)
-    }
+    return null
   }
 
   /**
-   * The fade out makes it quiet, so turning the volume up right after it stopped, like with a sleep mask's button, keeps
-   * listening as well as a shake does.
+   * The fade out makes it quiet, so turning the volume up right after it stopped, like with a sleep
+   * mask's button, keeps listening as well as a shake does. So does pressing play.
    */
-  private suspend fun detectKeepListeningWithTimeout(): Boolean {
+  private suspend fun awaitRestart(shake: Deferred<Unit>): RestartTrigger? {
     return withTimeoutOrNull(SHAKE_TO_RESET_TIME) {
-      merge(flow { emit(shakeDetector.detect()) }, volumeChanges.changes).first()
-      true
-    } ?: false
+      merge(
+          flow {
+            shake.await()
+            emit(RestartTrigger.ShakeAfterPause)
+          },
+          volumeChanges.changes.map { RestartTrigger.VolumeAfterPause },
+          // pauseWithRewind takes effect asynchronously, so the player can still be playing at this
+          // point
+          playStateManager.playStateFlow
+            .dropWhile { it is Playing }
+            .filter { it is Playing }
+            .map { RestartTrigger.Play },
+        )
+        .first()
+    }
   }
 
   private fun updateVolume(
@@ -168,12 +241,13 @@ class SleepTimerImpl internal constructor(
   }
 
   /**
-   * An end of chapter timer has no countdown that runs out, so without this it would stay on when the listener stops
-   * before the chapter ends, and stop the next listening session after a chapter.
+   * An end of chapter timer has no countdown that runs out, so without this it would stay on when
+   * the listener stops before the chapter ends, and stop the next listening session after a
+   * chapter.
    */
   private suspend fun disableWhenPausedForGood() {
     while (true) {
-      playStateManager.playStateFlow.first { it != Playing }
+      playStateManager.playStateFlow.first { it !is Playing }
       if (!suspendUntilPlaying()) {
         Logger.i("Paused for $STALE_PAUSE_TIMEOUT, turning the end of chapter sleep timer off")
         disable()
@@ -182,14 +256,20 @@ class SleepTimerImpl internal constructor(
     }
   }
 
-  /**
-   * @return false if playback didn't continue within [STALE_PAUSE_TIMEOUT]
-   */
+  /** @return false if playback didn't continue within [STALE_PAUSE_TIMEOUT] */
   private suspend fun suspendUntilPlaying(): Boolean {
-    if (playStateManager.playState == Playing) return true
+    if (playStateManager.playState is Playing) return true
     return withTimeoutOrNull(STALE_PAUSE_TIMEOUT) {
-      playStateManager.playStateFlow.first { it == Playing }
+      playStateManager.playStateFlow.first { it is Playing }
     } != null
+  }
+
+  private sealed interface CountdownEnd {
+    data object PausedForGood : CountdownEnd
+
+    data object Awake : CountdownEnd
+
+    data class Restart(val trigger: RestartTrigger) : CountdownEnd
   }
 
   internal companion object {

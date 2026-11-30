@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,7 +59,7 @@ import voice.core.data.BookId
 import voice.core.strings.R
 import voice.core.transcript.TranscriptCue
 import voice.core.ui.CoverTheme
-import voice.core.ui.icons.VoiceIcons
+import voice.core.ui.R as UiR
 import voice.navigation.Destination
 import voice.navigation.NavEntryProvider
 
@@ -73,18 +74,20 @@ object ReadAlongProvider {
 
   @Provides
   @IntoSet
-  fun readAlongNavEntryProvider(): NavEntryProvider<*> = NavEntryProvider<Destination.ReadAlong> { key ->
-    NavEntry(key) {
-      ReadAlongScreen(bookId = key.bookId)
+  fun readAlongNavEntryProvider(): NavEntryProvider<*> =
+    NavEntryProvider<Destination.ReadAlong> { key ->
+      NavEntry(key) {
+        ReadAlongScreen(bookId = key.bookId)
+      }
     }
-  }
 }
 
 @Composable
 fun ReadAlongScreen(bookId: BookId) {
-  val viewModel = retain(bookId.value) {
-    rootGraphAs<Graph>().readAlongViewModelFactory.create(bookId)
-  }
+  val viewModel =
+    retain(bookId.value) {
+      rootGraphAs<Graph>().readAlongViewModelFactory.create(bookId)
+    }
   val viewState = viewModel.viewState() ?: return
   KeepScreenOn(viewState.playing)
   CoverTheme(cover = viewState.cover) {
@@ -100,8 +103,9 @@ fun ReadAlongScreen(bookId: BookId) {
 }
 
 /**
- * Keeps the screen awake while the book plays, so the lines can be read without touching the phone. Once playback
- * stops, by a pause, the sleep timer or a missed listening check, the screen may turn off again as usual.
+ * Keeps the screen awake while the book plays, so the lines can be read without touching the phone.
+ * Once playback stops, by a pause, the sleep timer or a missed listening check, the screen may turn
+ * off again as usual.
  */
 @Composable
 private fun KeepScreenOn(playing: Boolean) {
@@ -121,7 +125,8 @@ private fun ReadAlongScreen(
   onRewind: () -> Unit,
   onFastForward: () -> Unit,
 ) {
-  // follows the voice until the listener scrolls away, and again once they tap a line or "Back to now"
+  // follows the voice until the listener scrolls away, and again once they tap a line or "Back to
+  // now"
   var following by remember(viewState.chapterId) { mutableStateOf(true) }
   Scaffold(
     topBar = {
@@ -134,7 +139,9 @@ private fun ReadAlongScreen(
               overflow = TextOverflow.Ellipsis,
             )
             Text(
-              text = if (viewState.chapterName != null) viewState.bookName else stringResource(R.string.read_along_title),
+              text =
+                if (viewState.chapterName != null) viewState.bookName
+                else stringResource(R.string.read_along_title),
               style = MaterialTheme.typography.bodyMedium,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
@@ -143,7 +150,10 @@ private fun ReadAlongScreen(
         },
         navigationIcon = {
           IconButton(onClick = onClose) {
-            Icon(VoiceIcons.ArrowBack, contentDescription = stringResource(R.string.common_action_back))
+            Icon(
+              painterResource(UiR.drawable.ic_arrow_back),
+              contentDescription = stringResource(R.string.common_action_back),
+            )
           }
         },
       )
@@ -161,36 +171,41 @@ private fun ReadAlongScreen(
         ExtendedFloatingActionButton(
           onClick = { following = true },
           text = { Text(stringResource(R.string.read_along_follow)) },
-          icon = { Icon(VoiceIcons.KeyboardArrowDown, contentDescription = null) },
+          icon = {
+            Icon(painterResource(UiR.drawable.ic_keyboard_arrow_down), contentDescription = null)
+          },
         )
       }
     },
   ) { contentPadding ->
     val cues = viewState.cues
     when {
-      cues == null -> Box(Modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
-      }
-      cues.isEmpty() -> Box(
-        modifier = Modifier
-          .fillMaxSize()
-          .padding(contentPadding)
-          .padding(24.dp),
-        contentAlignment = Alignment.Center,
-      ) {
-        Text(stringResource(R.string.read_along_no_transcript), style = MaterialTheme.typography.bodyLarge)
-      }
-      else -> Lines(
-        cues = cues,
-        currentIndex = viewState.currentIndex,
-        following = following,
-        onFollowingChange = { following = it },
-        contentPadding = contentPadding,
-        onCueClick = { cue ->
-          following = true
-          onCueClick(cue)
-        },
-      )
+      cues == null ->
+        Box(Modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
+          CircularProgressIndicator()
+        }
+      cues.isEmpty() ->
+        Box(
+          modifier = Modifier.fillMaxSize().padding(contentPadding).padding(24.dp),
+          contentAlignment = Alignment.Center,
+        ) {
+          Text(
+            stringResource(R.string.read_along_no_transcript),
+            style = MaterialTheme.typography.bodyLarge,
+          )
+        }
+      else ->
+        Lines(
+          cues = cues,
+          currentIndex = viewState.currentIndex,
+          following = following,
+          onFollowingChange = { following = it },
+          contentPadding = contentPadding,
+          onCueClick = { cue ->
+            following = true
+            onCueClick(cue)
+          },
+        )
     }
   }
 }
@@ -204,7 +219,8 @@ private fun Lines(
   contentPadding: PaddingValues,
   onCueClick: (TranscriptCue) -> Unit,
 ) {
-  val listState = rememberLazyListState(initialFirstVisibleItemIndex = currentIndex.coerceAtLeast(0))
+  val listState =
+    rememberLazyListState(initialFirstVisibleItemIndex = currentIndex.coerceAtLeast(0))
   val currentOnFollowingChange by rememberUpdatedState(onFollowingChange)
   LaunchedEffect(listState) {
     listState.interactionSource.interactions.collect { interaction ->
@@ -217,16 +233,21 @@ private fun Lines(
     }
   }
   BoxWithConstraints(
-    Modifier
-      .fillMaxSize()
-      .padding(contentPadding),
+    Modifier.fillMaxSize().padding(contentPadding),
   ) {
-    // a scroll puts the line being read at the top of the list, which this padding moves to a third of the screen
+    // a scroll puts the line being read at the top of the list, which this padding moves to a third
+    // of the screen
     val linePosition = maxHeight / 3
     LazyColumn(
       state = listState,
       modifier = Modifier.fillMaxSize(),
-      contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = linePosition, bottom = maxHeight - linePosition),
+      contentPadding =
+        PaddingValues(
+          start = 12.dp,
+          end = 12.dp,
+          top = linePosition,
+          bottom = maxHeight - linePosition,
+        ),
       verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
       itemsIndexed(cues, key = { index, _ -> index }) { index, cue ->
@@ -252,17 +273,18 @@ private fun Line(
   Text(
     text = cue.text.trim(),
     style = MaterialTheme.typography.titleMedium,
-    color = when {
-      current -> colors.onPrimaryContainer
-      read -> colors.onSurface.copy(alpha = 0.55F)
-      else -> colors.onSurface
-    },
-    modifier = Modifier
-      .fillMaxWidth()
-      .clip(RoundedCornerShape(12.dp))
-      .background(if (current) colors.primaryContainer else Color.Transparent)
-      .clickable(onClick = onClick)
-      .padding(horizontal = 12.dp, vertical = 8.dp),
+    color =
+      when {
+        current -> colors.onPrimaryContainer
+        read -> colors.onSurface.copy(alpha = 0.55F)
+        else -> colors.onSurface
+      },
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(RoundedCornerShape(12.dp))
+        .background(if (current) colors.primaryContainer else Color.Transparent)
+        .clickable(onClick = onClick)
+        .padding(horizontal = 12.dp, vertical = 8.dp),
   )
 }
 
@@ -280,16 +302,26 @@ private fun Controls(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         IconButton(onClick = onRewind) {
-          Icon(VoiceIcons.FastRewind, contentDescription = stringResource(R.string.playback_action_rewind))
+          Icon(
+            painterResource(UiR.drawable.ic_fast_rewind),
+            contentDescription = stringResource(R.string.playback_action_rewind),
+          )
         }
         FilledIconButton(onClick = onPlayPause, modifier = Modifier.size(56.dp)) {
           Icon(
-            imageVector = if (playing) VoiceIcons.Pause else VoiceIcons.PlayArrow,
-            contentDescription = stringResource(if (playing) R.string.playback_action_pause else R.string.playback_action_play),
+            painter =
+              painterResource(if (playing) UiR.drawable.ic_pause else UiR.drawable.ic_play_arrow),
+            contentDescription =
+              stringResource(
+                if (playing) R.string.playback_action_pause else R.string.playback_action_play,
+              ),
           )
         }
         IconButton(onClick = onFastForward) {
-          Icon(VoiceIcons.FastForward, contentDescription = stringResource(R.string.playback_action_fast_forward))
+          Icon(
+            painterResource(UiR.drawable.ic_fast_forward),
+            contentDescription = stringResource(R.string.playback_action_fast_forward),
+          )
         }
       }
     }

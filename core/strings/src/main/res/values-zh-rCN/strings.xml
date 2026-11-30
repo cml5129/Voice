@@ -55,6 +55,7 @@
     <string name="audiobookshelf.status.needs_login">服务器需要您重新登录</string>
     <string name="audiobookshelf.status.offline">暂时无法连接服务器。已下载的书仍可播放。</string>
     <string name="audiobookshelf.status.syncing">正在同步…</string>
+    <string name="author.wikipedia">在维基百科上了解更多</string>
     <string name="book.category.action.mark_completed">标记为已听完</string>
     <string name="book.category.action.mark_current">标记为在听</string>
     <string name="book.category.action.mark_not_started">标记为未开始</string>
@@ -70,10 +71,17 @@
     <string name="book.download.stop">停止下载</string>
     <string name="book.download.waiting_for_connection">正在等待网络连接</string>
     <string name="book.download.waiting_for_wifi">正在等待 Wi-Fi</string>
+    <string name="book.edit.author.label">作者</string>
     <string name="book.edit.cover.file">从本机寻找封面图片</string>
     <string name="book.edit.cover.internet">从互联网寻找封面图片</string>
-    <string name="book.edit.name.label">名称</string>
-    <string name="book.edit.rename">重命名</string>
+    <string name="book.edit.part.label">卷</string>
+    <string name="book.edit.series.label">系列</string>
+    <string name="book.edit.server.failed">无法保存到您的服务器。请重试。</string>
+    <string name="book.edit.server.not_allowed">您在服务器上的账号无权修改书籍。</string>
+    <string name="book.edit.title.label">书名</string>
+    <string name="book.hide">从书库中隐藏</string>
+    <string name="book.select">选择</string>
+    <string name="book.show">在书库中显示</string>
     <string name="book.source.device">在本设备上</string>
     <string name="book.source.server_downloaded">%s · 已下载</string>
     <string name="bookmark.action.add_note">添加笔记</string>
@@ -120,7 +128,6 @@
     <string name="common.action.save">保存</string>
     <string name="common.dialog.cancel">取消</string>
     <string name="common.dialog.confirm">确定</string>
-    <string name="common.dialog.ok">确定</string>
     <string name="common.error.generic.message">发生了错误😢</string>
     <string name="common.error.generic.retry">重试</string>
     <string name="cover.crop.hint">拖动以移动，双指缩放或拖动边角以调整大小。</string>
@@ -141,8 +148,14 @@
     <string name="folder.add.action.audiobookshelf">连接 Audiobookshelf</string>
     <string name="folder.add.action.file">改为添加单个文件</string>
     <string name="folder.add.action.folder">选择文件夹</string>
+    <string name="folder.add.help.answer.no_files">还没有有声书</string>
+    <string name="folder.add.help.answer.not_found">找不到</string>
+    <string name="folder.add.help.answer.other_app">在其他应用里</string>
     <string name="folder.add.help.computer">有声书还在电脑上？请先将它们复制到手机，例如复制到 Audiobooks 文件夹中。</string>
     <string name="folder.add.help.download">Android 不允许应用直接打开 Download 文件夹，请选择其中的一个文件夹。</string>
+    <string name="folder.add.help.no_files">Voice 播放的是您手机上的有声书文件。LibriVox 上有数千本免费有声书可供下载。</string>
+    <string name="folder.add.help.other_app">Audible 或 Spotify 等应用中的书只能在这些应用里播放。Voice 播放的是有声书文件，例如 MP3 或 M4B。</string>
+    <string name="folder.add.help.survey">详细告诉我们</string>
     <string name="folder.add.help.title">未找到您的有声书？</string>
     <string name="folder.add.no_picker.message">Voice 通过 Android 的文件选择器打开您的有声书。没有它，Voice 就无法打开您的文件夹或文件。</string>
     <string name="folder.add.no_picker.title">此设备没有文件选择器</string>
@@ -214,7 +227,12 @@
     <string name="history.source.unplugged">音频设备已断开</string>
     <string name="history.source.watch">手表</string>
     <string name="history.source.widget">小部件</string>
+    <plurals name="library.author.series_count">
+        <item quantity="other">%d 个系列</item>
+    </plurals>
     <string name="library.book.downloading">正在下载</string>
+    <string name="library.book.hidden">已隐藏</string>
+    <string name="library.book.hidden.message">《%1$s》已隐藏</string>
     <string name="library.book.offline">离线不可用</string>
     <string name="library.category.completed.title">已听完</string>
     <string name="library.category.current.title">在听</string>
@@ -224,9 +242,14 @@
     <string name="library.empty.title">未找到有声书</string>
     <string name="library.empty.message">Voice 在您的文件夹中找不到任何有声书。请检查文件是否还在原处，或添加文件夹。</string>
     <string name="library.empty.action">查看文件夹</string>
+    <string name="library.filter">筛选</string>
+    <string name="library.filter.group_by">分组方式</string>
+    <string name="library.filter.group_by.author">作者</string>
+    <string name="library.filter.group_by.series">系列</string>
+    <string name="library.filter.hidden_books">已隐藏的书</string>
+    <string name="library.filter.not_downloaded">未下载</string>
+    <string name="library.filter.show">显示</string>
     <string name="library.folders.title">有声书文件夹</string>
-    <string name="library.folders.moved.dialog.title">有声书文件夹已移动</string>
-    <string name="library.folders.moved.dialog.message">您现在可以在“设置”中管理有声书文件夹。</string>
     <string name="library.folders.no_access">无法访问</string>
     <string name="library.folders.no_access.action">允许访问</string>
     <string name="library.folders.no_access.badge">请重新允许访问您的文件夹</string>
@@ -237,34 +260,48 @@
     <plurals name="library.header.in_progress">
         <item quantity="other">正在听 %d 本书</item>
     </plurals>
-    <string name="library.search.browse.title">浏览</string>
+    <string name="library.header.listened_this_week">本周 %s</string>
+    <plurals name="library.hidden_books">
+        <item quantity="other">已隐藏 %d 本书</item>
+    </plurals>
+    <string name="library.no_author">无作者</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="other">%d 本书</item>
     </plurals>
     <plurals name="library.search.browse.finished">
         <item quantity="other">已听完 %d 本</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="other">在听 %d 本</item>
-    </plurals>
     <string name="library.search.clear">清除搜索</string>
-    <string name="library.search.field.all">全部</string>
-    <string name="library.search.field.authors">作者</string>
-    <string name="library.search.field.genres">类型</string>
-    <string name="library.search.field.narrators">朗读者</string>
-    <string name="library.search.field.series">系列</string>
-    <string name="library.search.field.titles">书名</string>
     <string name="library.search.hint">搜索书库</string>
+    <string name="library.search.match.chapter">章节 · %s</string>
     <string name="library.search.match.genre">类型 · %s</string>
     <string name="library.search.match.narrator">%s 朗读</string>
     <string name="library.search.match.series">系列 · %s</string>
     <string name="library.search.no_results.folders_hint">不在列表中？它所在的文件夹可能尚未添加到 Voice。</string>
-    <string name="library.search.no_results.message">搜索范围包括书名、作者、朗读者、系列和类型。</string>
-    <string name="library.search.no_results.search_everything">搜索全部</string>
+    <string name="library.search.no_results.message">搜索范围包括书名、作者、朗读者、系列、类型和章节。</string>
     <string name="library.search.no_results.title">没有与“%s”匹配的书</string>
     <string name="library.search.recent.clear_all">全部清除</string>
     <string name="library.search.recent.remove">移除 %s</string>
     <string name="library.search.recent.title">最近搜索</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="other">已为 %d 本书设置作者</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="other">已选择 %d 本</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="other">已隐藏 %d 本书</item>
+    </plurals>
+    <string name="library.selection.hide">隐藏</string>
+    <string name="library.selection.select_all">全选</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="other">已为 %d 本书设置系列</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="other">有 %d 本书无法保存到您的服务器</item>
+    </plurals>
+    <string name="library.selection.show">显示</string>
+    <string name="library.series.hidden.message">《%1$s》已隐藏</string>
     <string name="library.storage_permission_bug.action">给予权限</string>
     <string name="library.storage_permission_bug.message">对于某些设备，系统应用程序缺少访问外部存储的必要权限。此访问对于 Voice 读取您的有声书至关重要。</string>
     <string name="library.storage_permission_bug.title">需要权限</string>
@@ -272,6 +309,88 @@
     <string name="library.survey.message">回答几个简单的问题，帮助我们决定接下来做什么。</string>
     <string name="library.survey.open">参与调查</string>
     <string name="library.survey.title">一起打造 Voice</string>
+    <string name="listening_stats.all_time">全部</string>
+    <string name="listening_stats.books_finished">听完的书</string>
+    <string name="listening_stats.change.less_month">比上个月少</string>
+    <string name="listening_stats.change.less_month_before">比前一个月少</string>
+    <string name="listening_stats.change.less_week">比上周少</string>
+    <string name="listening_stats.change.less_week_before">比前一周少</string>
+    <string name="listening_stats.change.less_year">比去年少</string>
+    <string name="listening_stats.change.less_year_before">比前一年少</string>
+    <string name="listening_stats.change.more_month">比上个月多</string>
+    <string name="listening_stats.change.more_month_before">比前一个月多</string>
+    <string name="listening_stats.change.more_week">比上周多</string>
+    <string name="listening_stats.change.more_week_before">比前一周多</string>
+    <string name="listening_stats.change.more_year">比去年多</string>
+    <string name="listening_stats.change.more_year_before">比前一年多</string>
+    <string name="listening_stats.counts_since">Voice 从 %s 开始统计。</string>
+    <plurals name="listening_stats.days">
+        <item quantity="other">共 %d 天</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="other">%2$d 天中有 %1$d 天</item>
+    </plurals>
+    <string name="listening_stats.earlier">更早</string>
+    <string name="listening_stats.empty">这里还没有内容。开始播放后，这里就会慢慢充实起来。</string>
+    <string name="listening_stats.forecast.date">按您的节奏，将在 %s 听完</string>
+    <string name="listening_stats.forecast.left">还剩 %s</string>
+    <string name="listening_stats.forecast.today">按您的节奏，今天就能听完</string>
+    <string name="listening_stats.forecast.tomorrow">按您的节奏，明天就能听完</string>
+    <string name="listening_stats.forecast.weekday">按您的节奏，将在%s听完</string>
+    <string name="listening_stats.later">更晚</string>
+    <string name="listening_stats.longest.date">%s</string>
+    <string name="listening_stats.longest.month">%s</string>
+    <string name="listening_stats.longest.weekday">%s</string>
+    <string name="listening_stats.month">月</string>
+    <string name="listening_stats.most_listened">听得最多</string>
+    <string name="listening_stats.name.afternoon">您是午后听众</string>
+    <string name="listening_stats.name.afternoon_reason">%s 的收听在下午</string>
+    <string name="listening_stats.name.audiomaniac">您是有声书迷</string>
+    <string name="listening_stats.name.audiomaniac_reason">平均每天 %s</string>
+    <string name="listening_stats.name.commuter">您是通勤听众</string>
+    <string name="listening_stats.name.commuter_reason">工作日的早晨和傍晚</string>
+    <string name="listening_stats.name.early_bird">您是早起的鸟儿</string>
+    <string name="listening_stats.name.early_bird_reason">%s 的收听在早上 9 点前</string>
+    <string name="listening_stats.name.evening">您是晚间听众</string>
+    <string name="listening_stats.name.evening_reason">%s 的收听在晚上</string>
+    <string name="listening_stats.name.habit">您雷打不动地听</string>
+    <string name="listening_stats.name.habit_reason">您每天都听了</string>
+    <string name="listening_stats.name.juggler">您是多书并听的高手</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="other">同时听 %d 本书</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">您是马拉松听众</string>
+    <string name="listening_stats.name.marathon_reason">一口气 %s</string>
+    <string name="listening_stats.name.morning">您是晨间听众</string>
+    <string name="listening_stats.name.morning_reason">%s 的收听在上午</string>
+    <string name="listening_stats.name.night_owl">您是夜猫子</string>
+    <string name="listening_stats.name.night_owl_reason">%s 的收听在深夜</string>
+    <string name="listening_stats.name.speedster">您是倍速达人</string>
+    <string name="listening_stats.name.speedster_reason">您以 %s 收听</string>
+    <string name="listening_stats.name.weekend">您是周末听众</string>
+    <string name="listening_stats.name.weekend_reason">%s 的收听在周六和周日</string>
+    <string name="listening_stats.part.afternoon">下午</string>
+    <string name="listening_stats.part.evening">晚上</string>
+    <string name="listening_stats.part.morning">上午</string>
+    <string name="listening_stats.part.night">深夜</string>
+    <string name="listening_stats.saved_at">以 %s 节省</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">是您最长的连续天数</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="other">连续。最长：%d 天</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">连续，是您最长的一次</string>
+    <string name="listening_stats.stretch">一口气</string>
+    <string name="listening_stats.this_month">本月</string>
+    <string name="listening_stats.this_week">本周</string>
+    <string name="listening_stats.this_year">今年</string>
+    <string name="listening_stats.title">收听统计</string>
+    <string name="listening_stats.week">周</string>
+    <string name="listening_stats.when">收听时段</string>
+    <string name="listening_stats.year">年</string>
+    <string name="listening_stats.your_day">是您的收听日</string>
     <string name="media_session.library.recent">最近</string>
     <string name="media_session.library.root">所有有声书</string>
     <string name="morning_check.channel">早晨确认</string>
@@ -311,6 +430,11 @@
     <string name="playback.jump_back.chapter">返回第 %1$d 章 · %2$s</string>
     <string name="playback.option.skip_silence">跳过空白部分</string>
     <string name="playback.option.volume_boost">音量提升</string>
+    <string name="playback.seek_bar">播放位置</string>
+    <string name="playback.seek_bar.position">%1$s，共 %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="other">%1$d 分钟，共 %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">减速</string>
     <string name="playback.speed.increase">加速</string>
     <string name="playback.speed.title">播放速度</string>
@@ -338,6 +462,19 @@
     <string name="review.prompt.stat.hours">收听小时数</string>
     <string name="review.prompt.thanks.message">正在前往 Google Play…</string>
     <string name="review.prompt.thanks.title">谢谢！</string>
+    <string name="series.continue">继续收听</string>
+    <string name="series.continue_book">继续收听第 %s 卷</string>
+    <string name="series.mark_completed">标记为已听完</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="other">%d 本书的收听位置会丢失。</item>
+    </plurals>
+    <string name="series.mark_not_started">标记为未开始</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="other">%d 本书的收听进度会丢失。</item>
+    </plurals>
+    <string name="series.start">开始收听</string>
+    <string name="series.start_book">开始收听第 %s 卷</string>
+    <string name="series.up_next">接下来</string>
     <string name="settings.about.app_version.title">软件版本</string>
     <string name="settings.action.open">设置</string>
     <string name="settings.analytics_consent.description">允许收集匿名使用数据，以帮助改进应用</string>
@@ -429,8 +566,8 @@
     <string name="summaries.title">摘要</string>
     <string name="summaries.working">正在写摘要…</string>
     <string name="support.action.manage_subscription">管理订阅</string>
-    <string name="support.action.subscribe">以 %1$s 支持</string>
-    <string name="support.action.switch">切换为 %1$s</string>
+    <string name="support.action.subscribe">以%1$s 支持</string>
+    <string name="support.action.switch">切换为%1$s</string>
     <string name="support.badge.earned">已获得</string>
     <string name="support.badge.first_cup">第一杯</string>
     <string name="support.badge.not_earned">尚未获得</string>
@@ -440,6 +577,9 @@
     <string name="support.badge.tip_jar">打赏罐</string>
     <string name="support.badges.title">每多支持一个月，徽章就会成长</string>
     <string name="support.action.donate_kofi">通过 Ko-fi 捐助</string>
+    <string name="support.card.book.message">Voice 免费，也没有广告。这要感谢像您这样的听众。</string>
+    <string name="support.card.letter.action">请 Paul 喝杯茶</string>
+    <string name="support.card.letter.message">Voice 由我一个人开发，并始终保持免费、无广告。如果您觉得它值一杯茶，这会帮助我继续做下去。</string>
     <string name="support.description.maintenance">Voice 免费、开源，由一位开发者维护。</string>
     <string name="support.description.monthly">每月的支持让我能规划下一个版本，而不只是下一次修复。</string>
     <string name="support.fine_print">仅为感谢：不解锁任何功能。可随时在 Google Play 中取消。</string>
@@ -458,6 +598,7 @@
     <string name="support.price.monthly">每月 %1$s</string>
     <string name="support.price.yearly">每年 %1$s</string>
     <string name="support.price.once">单次 %1$s</string>
+    <string name="support.supporter.count">已有超过 %1$d 位听众支持 Voice</string>
     <string name="support.supporter.since">自 %1$s 起成为支持者</string>
     <string name="support.supporter.title">您是支持者</string>
     <string name="support.thank_you.action">返回收听</string>
@@ -477,7 +618,7 @@
     <string name="sleep_timer.dialog.action.decrement">缩短</string>
     <string name="sleep_timer.dialog.action.increment">延长</string>
     <string name="sleep_timer.dialog.minutes_short">分钟</string>
-    <string name="sleep_timer.dialog.shake_hint">定时器结束后立即摇一摇手机，即可重新开始计时。</string>
+    <string name="sleep_timer.dialog.shake_hint">声音渐弱时摇一摇手机，或在结束后立即继续播放，即可重新开始计时。</string>
     <string name="sleep_timer.dialog.title">睡眠定时器</string>
     <string name="sleep_timer.end_of_chapter">本章结束</string>
     <string name="sleep_timer.rewind.dismiss">不倒回</string>

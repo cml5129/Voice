@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import voice.core.data.BookContent
@@ -45,7 +44,8 @@ public class BookContentRepoImpl(private val dao: BookContentDao) : BookContentR
   }
 
   override fun flow(id: BookId): Flow<BookContent?> {
-    return cache.onStart { fillCache() }
+    return cache
+      .onStart { fillCache() }
       .filterNotNull()
       .map { contents -> contents.find { it.id == id } }
       .distinctUntilChanged()
@@ -73,27 +73,20 @@ public class BookContentRepoImpl(private val dao: BookContentDao) : BookContentR
       }
     }
     // only the changed books, so a position written meanwhile isn't overwritten with an older one
-    changed.forEach { dao.insert(it) }
+    dao.insertAll(changed)
   }
 
   override suspend fun put(content: BookContent) {
-    fillCache()
-    cache.update { contents ->
-      val newContents = contents!!.toMutableList()
-      newContents.removeAll { it.id == content.id }
-      newContents.add(content)
-      dao.insert(content)
-      newContents
-    }
+    put(listOf(content))
   }
 
-  override suspend fun search(wordPrefixes: List<String>): List<BookId> {
-    // quoted, so a prefix like "or" or "(" isn't read as query syntax
-    val query = wordPrefixes
-      .map { it.replace("\"", "") }
-      .filter { prefix -> prefix.any(Char::isLetterOrDigit) }
-      .joinToString(separator = " ") { "\"$it*\"" }
-    if (query.isEmpty()) return emptyList()
-    return dao.search(query)
+  override suspend fun put(contents: List<BookContent>) {
+    if (contents.isEmpty()) return
+    fillCache()
+    val ids = contents.mapTo(mutableSetOf()) { it.id }
+    cache.update { current ->
+      dao.insertAll(contents)
+      current!!.filterNot { it.id in ids } + contents
+    }
   }
 }

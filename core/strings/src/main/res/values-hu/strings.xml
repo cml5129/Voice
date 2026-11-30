@@ -58,6 +58,7 @@
     <string name="audiobookshelf.status.needs_login">A szerver újbóli bejelentkezést kér</string>
     <string name="audiobookshelf.status.offline">A szerver most nem érhető el. A letöltött könyvek továbbra is lejátszhatók.</string>
     <string name="audiobookshelf.status.syncing">Szinkronizálás…</string>
+    <string name="author.wikipedia">Bővebben a Wikipédián</string>
     <string name="book.category.action.mark_completed">Megjelölés befejezettként</string>
     <string name="book.category.action.mark_current">Megjelölés aktuálisként</string>
     <string name="book.category.action.mark_not_started">Megjelölés még el nem kezdettként</string>
@@ -73,10 +74,17 @@
     <string name="book.download.stop">Letöltés leállítása</string>
     <string name="book.download.waiting_for_connection">Várakozás internetkapcsolatra</string>
     <string name="book.download.waiting_for_wifi">Várakozás Wi-Fi-re</string>
+    <string name="book.edit.author.label">Szerző</string>
     <string name="book.edit.cover.file">Borító a fájlrendszerből</string>
     <string name="book.edit.cover.internet">Borító az internetről</string>
-    <string name="book.edit.name.label">Cím</string>
-    <string name="book.edit.rename">Átnevezés</string>
+    <string name="book.edit.part.label">Rész</string>
+    <string name="book.edit.series.label">Sorozat</string>
+    <string name="book.edit.server.failed">Nem sikerült menteni a szerverre. Próbálja újra.</string>
+    <string name="book.edit.server.not_allowed">A szerveren lévő fiókja nem módosíthat könyveket.</string>
+    <string name="book.edit.title.label">Cím</string>
+    <string name="book.hide">Elrejtés a könyvtárból</string>
+    <string name="book.select">Kijelölés</string>
+    <string name="book.show">Megjelenítés a könyvtárban</string>
     <string name="book.source.device">Ezen az eszközön</string>
     <string name="book.source.server_downloaded">%s · letöltve</string>
     <string name="bookmark.action.add_note">Jegyzet hozzáadása</string>
@@ -123,7 +131,6 @@
     <string name="common.action.save">Mentés</string>
     <string name="common.dialog.cancel">Mégse</string>
     <string name="common.dialog.confirm">Beállítás</string>
-    <string name="common.dialog.ok">OK</string>
     <string name="common.error.generic.message">Valami balul sült el 😢</string>
     <string name="common.error.generic.retry">Újra</string>
     <string name="cover.crop.hint">Húzza a mozgatáshoz; csippentsen vagy húzzon egy sarkot az átméretezéshez.</string>
@@ -146,8 +153,14 @@
     <string name="folder.add.action.audiobookshelf">Audiobookshelf csatlakoztatása</string>
     <string name="folder.add.action.file">Inkább egyetlen fájl hozzáadása</string>
     <string name="folder.add.action.folder">Mappa kiválasztása</string>
+    <string name="folder.add.help.answer.no_files">Még nincs hangoskönyvem</string>
+    <string name="folder.add.help.answer.not_found">Nem találom őket</string>
+    <string name="folder.add.help.answer.other_app">Másik alkalmazásban vannak</string>
     <string name="folder.add.help.computer">A hangoskönyvei még a számítógépén vannak? Másolja át őket előbb a telefonjára, például az Audiobooks mappába.</string>
     <string name="folder.add.help.download">Az Android nem engedi, hogy az alkalmazások megnyissák magát a Download mappát. Válasszon egy mappát azon belül.</string>
+    <string name="folder.add.help.no_files">A Voice a telefonján lévő hangoskönyvfájlokat játssza le. A LibriVoxról ezreket tölthet le ingyen.</string>
+    <string name="folder.add.help.other_app">Az olyan alkalmazások könyvei, mint az Audible vagy a Spotify, csak ezekben az alkalmazásokban játszhatók le. A Voice hangoskönyvfájlokat játszik le, például MP3-at vagy M4B-t.</string>
+    <string name="folder.add.help.survey">Részletek megosztása</string>
     <string name="folder.add.help.title">Nem találja a hangoskönyveit?</string>
     <string name="folder.add.no_picker.message">A Voice az Android fájlválasztójával nyitja meg a hangoskönyveit. Nélküle a Voice sem a mappáit, sem a fájljait nem tudja megnyitni.</string>
     <string name="folder.add.no_picker.title">Ezen az eszközön nincs fájlválasztó</string>
@@ -227,7 +240,13 @@
     <string name="history.source.unplugged">Hangkapcsolat megszakadt</string>
     <string name="history.source.watch">Óra</string>
     <string name="history.source.widget">Widget</string>
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d sorozat</item>
+        <item quantity="other">%d sorozat</item>
+    </plurals>
     <string name="library.book.downloading">Letöltés folyamatban</string>
+    <string name="library.book.hidden">Rejtett</string>
+    <string name="library.book.hidden.message">„%1$s” elrejtve</string>
     <string name="library.book.offline">Offline nem érhető el</string>
     <string name="library.category.completed.title">Befejezett</string>
     <string name="library.category.current.title">Aktuális</string>
@@ -237,9 +256,14 @@
     <string name="library.empty.title">Nem található hangoskönyv</string>
     <string name="library.empty.message">A Voice nem talál hangoskönyvet a mappáiban. Ellenőrizze, hogy a fájlok még a helyükön vannak-e, vagy adjon hozzá egy mappát.</string>
     <string name="library.empty.action">Mappák megjelenítése</string>
+    <string name="library.filter">Szűrés</string>
+    <string name="library.filter.group_by">Csoportosítás</string>
+    <string name="library.filter.group_by.author">Szerző</string>
+    <string name="library.filter.group_by.series">Sorozat</string>
+    <string name="library.filter.hidden_books">Rejtett könyvek</string>
+    <string name="library.filter.not_downloaded">Nem letöltött</string>
+    <string name="library.filter.show">Megjelenítés</string>
     <string name="library.folders.title">Hangoskönyv mappák</string>
-    <string name="library.folders.moved.dialog.title">Új helyen a hangoskönyv mappák</string>
-    <string name="library.folders.moved.dialog.message">A hangoskönyv mappákat mostantól a Beállításokban kezelheti.</string>
     <string name="library.folders.no_access">Nincs hozzáférés</string>
     <string name="library.folders.no_access.action">Hozzáférés engedélyezése</string>
     <string name="library.folders.no_access.badge">Engedélyezze újra a hozzáférést a mappáihoz</string>
@@ -251,7 +275,12 @@
         <item quantity="one">%d könyv folyamatban</item>
         <item quantity="other">%d könyv folyamatban</item>
     </plurals>
-    <string name="library.search.browse.title">Böngészés</string>
+    <string name="library.header.listened_this_week">%s ezen a héten</string>
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d rejtett könyv</item>
+        <item quantity="other">%d rejtett könyv</item>
+    </plurals>
+    <string name="library.no_author">Szerző nélkül</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d könyv</item>
         <item quantity="other">%d könyv</item>
@@ -260,28 +289,42 @@
         <item quantity="one">%d befejezett</item>
         <item quantity="other">%d befejezett</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d folyamatban</item>
-        <item quantity="other">%d folyamatban</item>
-    </plurals>
     <string name="library.search.clear">Keresés törlése</string>
-    <string name="library.search.field.all">Összes</string>
-    <string name="library.search.field.authors">Szerzők</string>
-    <string name="library.search.field.genres">Műfajok</string>
-    <string name="library.search.field.narrators">Felolvasók</string>
-    <string name="library.search.field.series">Sorozatok</string>
-    <string name="library.search.field.titles">Címek</string>
     <string name="library.search.hint">Keresés a könyvtárában</string>
+    <string name="library.search.match.chapter">Fejezet · %s</string>
     <string name="library.search.match.genre">Műfaj · %s</string>
     <string name="library.search.match.narrator">Felolvassa: %s</string>
     <string name="library.search.match.series">Sorozat · %s</string>
     <string name="library.search.no_results.folders_hint">Nincs a listán? Lehet, hogy a mappája még nincs hozzáadva a Voice-hoz.</string>
-    <string name="library.search.no_results.message">A keresés a címekre, szerzőkre, felolvasókra, sorozatokra és műfajokra terjed ki.</string>
-    <string name="library.search.no_results.search_everything">Keresés mindenben</string>
+    <string name="library.search.no_results.message">A keresés a címekre, szerzőkre, felolvasókra, sorozatokra, műfajokra és fejezetekre terjed ki.</string>
     <string name="library.search.no_results.title">Nincs találat erre: „%s”</string>
     <string name="library.search.recent.clear_all">Összes törlése</string>
     <string name="library.search.recent.remove">%s eltávolítása</string>
     <string name="library.search.recent.title">Legutóbbiak</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">%d könyv szerzője beállítva</item>
+        <item quantity="other">%d könyv szerzője beállítva</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="one">%d kijelölve</item>
+        <item quantity="other">%d kijelölve</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="one">%d könyv elrejtve</item>
+        <item quantity="other">%d könyv elrejtve</item>
+    </plurals>
+    <string name="library.selection.hide">Elrejtés</string>
+    <string name="library.selection.select_all">Összes kijelölése</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">%d könyv sorozata beállítva</item>
+        <item quantity="other">%d könyv sorozata beállítva</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">%d könyvet nem sikerült menteni a szerverre</item>
+        <item quantity="other">%d könyvet nem sikerült menteni a szerverre</item>
+    </plurals>
+    <string name="library.selection.show">Megjelenítés</string>
+    <string name="library.series.hidden.message">„%1$s” elrejtve</string>
     <string name="library.storage_permission_bug.action">Hozzáférés engedélyezése</string>
     <string name="library.storage_permission_bug.message">Egyes eszközökön egy rendszeralkalmazásnak nincs meg a külső tárhely eléréséhez szükséges engedélye. Erre szükség van ahhoz, hogy a Voice be tudja olvasni az Ön hangoskönyveit.</string>
     <string name="library.storage_permission_bug.title">Hozzáférés szükséges</string>
@@ -289,6 +332,93 @@
     <string name="library.survey.message">Néhány gyors kérdés segít eldönteni, mi jöjjön ezután.</string>
     <string name="library.survey.open">Kérdőív kitöltése</string>
     <string name="library.survey.title">Segítsen alakítani a Voice-t</string>
+    <string name="listening_stats.all_time">Összesen</string>
+    <string name="listening_stats.books_finished">Befejezett könyvek</string>
+    <string name="listening_stats.change.less_month">kevesebb, mint a múlt hónapban</string>
+    <string name="listening_stats.change.less_month_before">kevesebb, mint az előző hónapban</string>
+    <string name="listening_stats.change.less_week">kevesebb, mint a múlt héten</string>
+    <string name="listening_stats.change.less_week_before">kevesebb, mint az előző héten</string>
+    <string name="listening_stats.change.less_year">kevesebb, mint tavaly</string>
+    <string name="listening_stats.change.less_year_before">kevesebb, mint az előző évben</string>
+    <string name="listening_stats.change.more_month">több, mint a múlt hónapban</string>
+    <string name="listening_stats.change.more_month_before">több, mint az előző hónapban</string>
+    <string name="listening_stats.change.more_week">több, mint a múlt héten</string>
+    <string name="listening_stats.change.more_week_before">több, mint az előző héten</string>
+    <string name="listening_stats.change.more_year">több, mint tavaly</string>
+    <string name="listening_stats.change.more_year_before">több, mint az előző évben</string>
+    <string name="listening_stats.counts_since">A Voice %s óta számolja a hallgatást.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="one">%d napon</item>
+        <item quantity="other">%d napon</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">%2$d napból %1$d napon</item>
+        <item quantity="other">%2$d napból %1$d napon</item>
+    </plurals>
+    <string name="listening_stats.earlier">Korábban</string>
+    <string name="listening_stats.empty">Még nincs itt semmi. Indítsa el a lejátszást, és megtelik.</string>
+    <string name="listening_stats.forecast.date">Ebben a tempóban ekkor ér a végére: %s</string>
+    <string name="listening_stats.forecast.left">%s van hátra</string>
+    <string name="listening_stats.forecast.today">Ebben a tempóban ma ér a végére</string>
+    <string name="listening_stats.forecast.tomorrow">Ebben a tempóban holnap ér a végére</string>
+    <string name="listening_stats.forecast.weekday">Ebben a tempóban ekkor ér a végére: %s</string>
+    <string name="listening_stats.later">Később</string>
+    <string name="listening_stats.longest.date">%s</string>
+    <string name="listening_stats.longest.month">%s</string>
+    <string name="listening_stats.longest.weekday">%s</string>
+    <string name="listening_stats.month">Hónap</string>
+    <string name="listening_stats.most_listened">Legtöbbet hallgatott</string>
+    <string name="listening_stats.name.afternoon">Ön délutáni hallgató</string>
+    <string name="listening_stats.name.afternoon_reason">Délutáni hallgatás: %s</string>
+    <string name="listening_stats.name.audiomaniac">Ön a hangoskönyvek megszállottja</string>
+    <string name="listening_stats.name.audiomaniac_reason">%s egy átlagos napon</string>
+    <string name="listening_stats.name.commuter">Ön útközben hallgat</string>
+    <string name="listening_stats.name.commuter_reason">Hétköznap reggel és késő délután</string>
+    <string name="listening_stats.name.early_bird">Ön pacsirta</string>
+    <string name="listening_stats.name.early_bird_reason">Reggel 9 előtti hallgatás: %s</string>
+    <string name="listening_stats.name.evening">Ön esti hallgató</string>
+    <string name="listening_stats.name.evening_reason">Esti hallgatás: %s</string>
+    <string name="listening_stats.name.habit">Ön a szokások embere</string>
+    <string name="listening_stats.name.habit_reason">Minden nap hallgatott</string>
+    <string name="listening_stats.name.juggler">Ön zsonglőrködik a könyvekkel</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">%d könyv egyszerre</item>
+        <item quantity="other">%d könyv egyszerre</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">Ön maratoni hallgató</string>
+    <string name="listening_stats.name.marathon_reason">%s egyhuzamban</string>
+    <string name="listening_stats.name.morning">Ön délelőtti hallgató</string>
+    <string name="listening_stats.name.morning_reason">Délelőtti hallgatás: %s</string>
+    <string name="listening_stats.name.night_owl">Ön éjjeli bagoly</string>
+    <string name="listening_stats.name.night_owl_reason">Éjszakai hallgatás: %s</string>
+    <string name="listening_stats.name.speedster">Ön csúcssebességen hallgat</string>
+    <string name="listening_stats.name.speedster_reason">%s sebességgel hallgat</string>
+    <string name="listening_stats.name.weekend">Ön hétvégi hallgató</string>
+    <string name="listening_stats.name.weekend_reason">Szombati és vasárnapi hallgatás: %s</string>
+    <string name="listening_stats.part.afternoon">Délután</string>
+    <string name="listening_stats.part.evening">Este</string>
+    <string name="listening_stats.part.morning">Délelőtt</string>
+    <string name="listening_stats.part.night">Éjszaka</string>
+    <string name="listening_stats.saved_at">megtakarítás %s sebességgel</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d nap</item>
+        <item quantity="other">%d nap</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">a leghosszabb sorozata</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">egymás után. A leghosszabb: %d nap</item>
+        <item quantity="other">egymás után. A leghosszabb: %d nap</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">egymás után, ez a leghosszabb sorozata</string>
+    <string name="listening_stats.stretch">egyhuzamban</string>
+    <string name="listening_stats.this_month">Ebben a hónapban</string>
+    <string name="listening_stats.this_week">Ezen a héten</string>
+    <string name="listening_stats.this_year">Idén</string>
+    <string name="listening_stats.title">Amit meghallgatott</string>
+    <string name="listening_stats.week">Hét</string>
+    <string name="listening_stats.when">Mikor hallgat</string>
+    <string name="listening_stats.year">Év</string>
+    <string name="listening_stats.your_day">az Ön napja</string>
     <string name="media_session.library.recent">Legutóbbiak</string>
     <string name="media_session.library.root">Összes hangoskönyv</string>
     <string name="morning_check.channel">Reggeli kérdés</string>
@@ -328,6 +458,12 @@
     <string name="playback.jump_back.chapter">Vissza ide: %1$d. fej. · %2$s</string>
     <string name="playback.option.skip_silence">Csend kihagyása</string>
     <string name="playback.option.volume_boost">Hangerőnövelés</string>
+    <string name="playback.seek_bar">Pozíció</string>
+    <string name="playback.seek_bar.position">%1$s, összesen %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d perc, összesen %2$s</item>
+        <item quantity="other">%1$d perc, összesen %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">Lassabb</string>
     <string name="playback.speed.increase">Gyorsabb</string>
     <string name="playback.speed.title">Lejátszási sebesség</string>
@@ -356,6 +492,21 @@
     <string name="review.prompt.stat.hours">Meghallgatott órák</string>
     <string name="review.prompt.thanks.message">Átirányítás a Google Playre…</string>
     <string name="review.prompt.thanks.title">Köszönjük!</string>
+    <string name="series.continue">Folytatás</string>
+    <string name="series.continue_book">%s. könyv folytatása</string>
+    <string name="series.mark_completed">Megjelölés befejezettként</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">%d könyvnél elveszíti, hol tartott.</item>
+        <item quantity="other">%d könyvnél elveszíti, hol tartott.</item>
+    </plurals>
+    <string name="series.mark_not_started">Megjelölés még el nem kezdettként</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">%d könyvnél elveszíti az előrehaladását.</item>
+        <item quantity="other">%d könyvnél elveszíti az előrehaladását.</item>
+    </plurals>
+    <string name="series.start">Kezdés</string>
+    <string name="series.start_book">%s. könyv elkezdése</string>
+    <string name="series.up_next">Következő</string>
     <string name="settings.about.app_version.title">Alkalmazásverzió</string>
     <string name="settings.action.open">Beállítások</string>
     <string name="settings.analytics_consent.description">Névtelen használati adatok gyűjtésének engedélyezése az alkalmazás fejlesztéséhez</string>
@@ -458,6 +609,9 @@
     <string name="support.badge.tip_jar">Persely</string>
     <string name="support.badges.title">A jelvénye minden hónappal nő, amíg támogat</string>
     <string name="support.action.donate_kofi">Adományozás a Ko-fi oldalán</string>
+    <string name="support.card.book.message">A Voice ingyenes és reklámmentes. Ez az Önhöz hasonló hallgatóknak köszönhető.</string>
+    <string name="support.card.letter.action">Egy tea Paulnak</string>
+    <string name="support.card.letter.message">Egyedül fejlesztem a Voice-t, és ingyenesen, reklámok nélkül tartom fenn. Ha Önnek megér egy csésze teát, azzal segít, hogy folytathassam.</string>
     <string name="support.description.maintenance">A Voice ingyenes, nyílt forráskódú, és egyetlen fejlesztő tartja karban.</string>
     <string name="support.description.monthly">A havi támogatás teszi lehetővé, hogy ne csak a következő javítást, hanem a következő kiadást is megtervezhessem.</string>
     <string name="support.fine_print">Ez egy köszönet: nem old fel semmit. Bármikor lemondható a Google Playen.</string>
@@ -476,6 +630,7 @@
     <string name="support.price.monthly">%1$s havonta</string>
     <string name="support.price.yearly">%1$s évente</string>
     <string name="support.price.once">%1$s egyszer</string>
+    <string name="support.supporter.count">Már több mint %1$d hallgató támogatta a Voice-t</string>
     <string name="support.supporter.since">Támogató %1$s óta</string>
     <string name="support.supporter.title">Ön már támogató</string>
     <string name="support.thank_you.action">Vissza a hallgatáshoz</string>
@@ -495,7 +650,7 @@
     <string name="sleep_timer.dialog.action.decrement">Rövidebb</string>
     <string name="sleep_timer.dialog.action.increment">Hosszabb</string>
     <string name="sleep_timer.dialog.minutes_short">perc</string>
-    <string name="sleep_timer.dialog.shake_hint">Közvetlenül az időzítő lejárta után rázza meg a telefont az újraindításhoz.</string>
+    <string name="sleep_timer.dialog.shake_hint">Rázza meg a telefont, amíg a hang elhalkul, vagy közvetlenül utána folytassa a lejátszást az időzítő újraindításához.</string>
     <string name="sleep_timer.dialog.title">Alvásidőzítő</string>
     <string name="sleep_timer.end_of_chapter">Fejezet vége</string>
     <string name="sleep_timer.rewind.dismiss">Nincs visszatekerés</string>

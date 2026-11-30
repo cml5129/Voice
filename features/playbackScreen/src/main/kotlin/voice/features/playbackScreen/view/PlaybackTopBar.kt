@@ -2,6 +2,7 @@
 
 package voice.features.playbackScreen.view
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,11 +21,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import voice.core.strings.R
-import voice.core.ui.icons.VoiceIcons
+import voice.core.ui.R as UiR
 
 @Composable
 internal fun PlaybackTopBar(
@@ -38,10 +40,13 @@ internal fun PlaybackTopBar(
   modifier: Modifier = Modifier,
 ) {
   Row(
-    modifier = modifier
-      .fillMaxWidth()
-      .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-      .padding(horizontal = 12.dp, vertical = 8.dp),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .windowInsetsPadding(
+          WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        )
+        .padding(horizontal = 12.dp, vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     CloseButton(onClick = onCloseClick)
@@ -63,10 +68,10 @@ internal fun ChaptersButton(
   modifier: Modifier = Modifier,
 ) {
   TopBarButton(
-    icon = VoiceIcons.ViewList,
+    icon = UiR.drawable.ic_view_list,
     contentDescription = stringResource(R.string.playback_chapters_title),
     onClick = onClick,
-    modifier = modifier,
+    modifier = modifier.testTag("chapters"),
   )
 }
 
@@ -76,7 +81,7 @@ internal fun SummariesButton(
   modifier: Modifier = Modifier,
 ) {
   TopBarButton(
-    icon = VoiceIcons.AutoAwesome,
+    icon = UiR.drawable.ic_auto_awesome,
     contentDescription = stringResource(R.string.summaries_title),
     onClick = onClick,
     modifier = modifier,
@@ -89,7 +94,7 @@ internal fun ReadAlongButton(
   modifier: Modifier = Modifier,
 ) {
   TopBarButton(
-    icon = VoiceIcons.FormatQuote,
+    icon = UiR.drawable.ic_format_quote,
     contentDescription = stringResource(R.string.read_along_title),
     onClick = onClick,
     modifier = modifier,
@@ -102,7 +107,7 @@ internal fun BookActionsButton(
   modifier: Modifier = Modifier,
 ) {
   TopBarButton(
-    icon = VoiceIcons.MoreVert,
+    icon = UiR.drawable.ic_more_vert,
     contentDescription = stringResource(R.string.common_action_more),
     onClick = onClick,
     modifier = modifier,
@@ -115,16 +120,16 @@ internal fun CloseButton(
   modifier: Modifier = Modifier,
 ) {
   TopBarButton(
-    icon = VoiceIcons.KeyboardArrowDown,
+    icon = UiR.drawable.ic_keyboard_arrow_down,
     contentDescription = stringResource(R.string.common_action_close),
     onClick = onClick,
-    modifier = modifier,
+    modifier = modifier.testTag("close"),
   )
 }
 
 @Composable
 private fun TopBarButton(
-  icon: ImageVector,
+  @DrawableRes icon: Int,
   contentDescription: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
@@ -136,13 +141,14 @@ private fun TopBarButton(
     colors = topBarButtonColors(),
   ) {
     Icon(
-      imageVector = icon,
+      painter = painterResource(icon),
       contentDescription = contentDescription,
     )
   }
 }
 
 @Composable
-private fun topBarButtonColors(): IconButtonColors = IconButtonDefaults.filledTonalIconButtonColors(
-  containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9F),
-)
+private fun topBarButtonColors(): IconButtonColors =
+  IconButtonDefaults.filledTonalIconButtonColors(
+    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9F),
+  )

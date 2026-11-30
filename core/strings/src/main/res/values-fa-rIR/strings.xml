@@ -58,6 +58,7 @@
     <string name="audiobookshelf.status.needs_login">سرور می‌خواهد دوباره وارد شوید</string>
     <string name="audiobookshelf.status.offline">فعلاً دسترسی به سرور ممکن نیست. کتاب‌های دانلودشده همچنان پخش می‌شوند.</string>
     <string name="audiobookshelf.status.syncing">در حال همگام‌سازی…</string>
+    <string name="author.wikipedia">خواندن بیشتر در ویکی‌پدیا</string>
     <string name="book.category.action.mark_completed">علامت زدن به عنوان تمام‌شده</string>
     <string name="book.category.action.mark_current">علامت زدن به عنوان جاری</string>
     <string name="book.category.action.mark_not_started">علامت زدن به عنوان شروع نشده</string>
@@ -73,10 +74,17 @@
     <string name="book.download.stop">توقف دانلود</string>
     <string name="book.download.waiting_for_connection">در انتظار اتصال</string>
     <string name="book.download.waiting_for_wifi">در انتظار Wi-Fi</string>
+    <string name="book.edit.author.label">نویسنده</string>
     <string name="book.edit.cover.file">دریافت کاور از داخل سیستم</string>
     <string name="book.edit.cover.internet">دریافت کاور از طریق اینترنت</string>
-    <string name="book.edit.name.label">نام</string>
-    <string name="book.edit.rename">تغییر نام</string>
+    <string name="book.edit.part.label">جلد</string>
+    <string name="book.edit.series.label">مجموعه</string>
+    <string name="book.edit.server.failed">ذخیره در سرورتان انجام نشد. دوباره امتحان کنید.</string>
+    <string name="book.edit.server.not_allowed">حساب شما در سرور اجازهٔ تغییر کتاب‌ها را ندارد.</string>
+    <string name="book.edit.title.label">عنوان</string>
+    <string name="book.hide">پنهان کردن از کتابخانه</string>
+    <string name="book.select">انتخاب</string>
+    <string name="book.show">نمایش در کتابخانه</string>
     <string name="book.source.device">در این دستگاه</string>
     <string name="book.source.server_downloaded">%s · دانلودشده</string>
     <string name="bookmark.action.add_note">افزودن یادداشت</string>
@@ -123,7 +131,6 @@
     <string name="common.action.save">ذخیره</string>
     <string name="common.dialog.cancel">لغو</string>
     <string name="common.dialog.confirm">انتخاب</string>
-    <string name="common.dialog.ok">باشه</string>
     <string name="common.error.generic.message">مشکلی پیش آمد 😢</string>
     <string name="common.error.generic.retry">تلاش مجدد</string>
     <string name="cover.crop.hint">برای جابه‌جایی بکشید؛ برای تغییر اندازه، دو انگشت را جمع کنید یا گوشه‌ای را بکشید.</string>
@@ -146,8 +153,14 @@
     <string name="folder.add.action.audiobookshelf">اتصال به Audiobookshelf</string>
     <string name="folder.add.action.file">افزودن یک فایل به‌جای پوشه</string>
     <string name="folder.add.action.folder">انتخاب پوشه</string>
+    <string name="folder.add.help.answer.no_files">هنوز کتاب صوتی ندارم</string>
+    <string name="folder.add.help.answer.not_found">پیدایشان نمی‌کنم</string>
+    <string name="folder.add.help.answer.other_app">در برنامهٔ دیگری هستند</string>
     <string name="folder.add.help.computer">کتاب‌های صوتی هنوز روی کامپیوترتان هستند؟ ابتدا آن‌ها را به گوشی‌تان کپی کنید، مثلاً به پوشه‌ی Audiobooks.</string>
     <string name="folder.add.help.download">در Android، برنامه‌ها نمی‌توانند خود پوشه‌ی Download را باز کنند. پوشه‌ای داخل آن انتخاب کنید.</string>
+    <string name="folder.add.help.no_files">کار Voice پخش فایل‌های کتاب صوتی روی گوشی شماست. سایت LibriVox هزاران کتاب صوتی رایگان برای دانلود دارد.</string>
+    <string name="folder.add.help.other_app">کتاب‌های برنامه‌هایی مثل Audible یا Spotify فقط در همان برنامه‌ها پخش می‌شوند. اما Voice فایل‌های کتاب صوتی مثل MP3 یا M4B را پخش می‌کند.</string>
+    <string name="folder.add.help.survey">بیشتر بگویید</string>
     <string name="folder.add.help.title">کتاب‌های صوتی خود را پیدا نکردید؟</string>
     <string name="folder.add.no_picker.message">کتاب‌های صوتی شما در Voice از طریق انتخابگر فایل Android باز می‌شوند. بدون آن، Voice نمی‌تواند پوشه‌ها یا فایل‌هایتان را باز کند.</string>
     <string name="folder.add.no_picker.title">این دستگاه انتخابگر فایل ندارد</string>
@@ -227,7 +240,13 @@
     <string name="history.source.unplugged">اتصال صدا قطع شد</string>
     <string name="history.source.watch">ساعت هوشمند</string>
     <string name="history.source.widget">ویجت</string>
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d مجموعه</item>
+        <item quantity="other">%d مجموعه</item>
+    </plurals>
     <string name="library.book.downloading">در حال دانلود</string>
+    <string name="library.book.hidden">پنهان</string>
+    <string name="library.book.hidden.message">کتاب %1$s پنهان شد</string>
     <string name="library.book.offline">آفلاین در دسترس نیست</string>
     <string name="library.category.completed.title">تمام‌شده</string>
     <string name="library.category.current.title">جاری</string>
@@ -237,9 +256,14 @@
     <string name="library.empty.title">هیچ کتاب صوتی‌ای پیدا نشد</string>
     <string name="library.empty.message">در پوشه‌های شما، Voice هیچ کتاب صوتی‌ای پیدا نمی‌کند. مطمئن شوید فایل‌ها هنوز سر جایشان هستند، یا یک پوشه اضافه کنید.</string>
     <string name="library.empty.action">نمایش پوشه‌ها</string>
+    <string name="library.filter">فیلتر</string>
+    <string name="library.filter.group_by">گروه‌بندی بر اساس</string>
+    <string name="library.filter.group_by.author">نویسنده</string>
+    <string name="library.filter.group_by.series">مجموعه</string>
+    <string name="library.filter.hidden_books">کتاب‌های پنهان</string>
+    <string name="library.filter.not_downloaded">دانلودنشده</string>
+    <string name="library.filter.show">نمایش</string>
     <string name="library.folders.title">پوشه‌های کتاب صوتی</string>
-    <string name="library.folders.moved.dialog.title">پوشه‌های کتاب صوتی منتقل شدند</string>
-    <string name="library.folders.moved.dialog.message">اکنون می‌توانید پوشه‌های کتاب صوتی را در تنظیمات مدیریت کنید.</string>
     <string name="library.folders.no_access">بدون دسترسی</string>
     <string name="library.folders.no_access.action">اجازه دسترسی</string>
     <string name="library.folders.no_access.badge">دوباره اجازه دسترسی به پوشه‌هایتان را بدهید</string>
@@ -251,7 +275,12 @@
         <item quantity="one">%d کتاب در حال گوش دادن</item>
         <item quantity="other">%d کتاب در حال گوش دادن</item>
     </plurals>
-    <string name="library.search.browse.title">مرور</string>
+    <string name="library.header.listened_this_week">%s این هفته</string>
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d کتاب پنهان</item>
+        <item quantity="other">%d کتاب پنهان</item>
+    </plurals>
+    <string name="library.no_author">بدون نویسنده</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d کتاب</item>
         <item quantity="other">%d کتاب</item>
@@ -260,28 +289,42 @@
         <item quantity="one">%d تمام شده</item>
         <item quantity="other">%d تمام شده</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d در حال گوش دادن</item>
-        <item quantity="other">%d در حال گوش دادن</item>
-    </plurals>
     <string name="library.search.clear">پاک کردن جستجو</string>
-    <string name="library.search.field.all">همه</string>
-    <string name="library.search.field.authors">نویسندگان</string>
-    <string name="library.search.field.genres">ژانرها</string>
-    <string name="library.search.field.narrators">گویندگان</string>
-    <string name="library.search.field.series">مجموعه‌ها</string>
-    <string name="library.search.field.titles">عنوان‌ها</string>
     <string name="library.search.hint">جستجو در کتابخانه‌ی شما</string>
+    <string name="library.search.match.chapter">فصل · %s</string>
     <string name="library.search.match.genre">ژانر · %s</string>
     <string name="library.search.match.narrator">با صدای %s</string>
     <string name="library.search.match.series">مجموعه · %s</string>
     <string name="library.search.no_results.folders_hint">در فهرست نیست؟ شاید پوشه‌ی آن هنوز به Voice اضافه نشده باشد.</string>
-    <string name="library.search.no_results.message">جستجو در عنوان‌ها، نویسندگان، گویندگان، مجموعه‌ها و ژانرها انجام می‌شود.</string>
-    <string name="library.search.no_results.search_everything">جستجو در همه</string>
+    <string name="library.search.no_results.message">جستجو در عنوان‌ها، نویسندگان، گویندگان، مجموعه‌ها، ژانرها و فصل‌ها انجام می‌شود.</string>
     <string name="library.search.no_results.title">هیچ کتابی با «%s» مطابقت ندارد</string>
     <string name="library.search.recent.clear_all">پاک کردن همه</string>
     <string name="library.search.recent.remove">حذف %s</string>
     <string name="library.search.recent.title">جستجوهای اخیر</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">نویسندهٔ %d کتاب تنظیم شد</item>
+        <item quantity="other">نویسندهٔ %d کتاب تنظیم شد</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="one">%d مورد انتخاب شد</item>
+        <item quantity="other">%d مورد انتخاب شد</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="one">%d کتاب پنهان شد</item>
+        <item quantity="other">%d کتاب پنهان شد</item>
+    </plurals>
+    <string name="library.selection.hide">پنهان کردن</string>
+    <string name="library.selection.select_all">انتخاب همه</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">مجموعهٔ %d کتاب تنظیم شد</item>
+        <item quantity="other">مجموعهٔ %d کتاب تنظیم شد</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">%d کتاب در سرورتان ذخیره نشد</item>
+        <item quantity="other">%d کتاب در سرورتان ذخیره نشد</item>
+    </plurals>
+    <string name="library.selection.show">نمایش</string>
+    <string name="library.series.hidden.message">مجموعهٔ %1$s پنهان شد</string>
     <string name="library.storage_permission_bug.action">اعطای مجوز</string>
     <string name="library.storage_permission_bug.message">در برخی دستگاه‌ها، یک برنامهٔ سیستمی مجوز لازم برای دسترسی به حافظهٔ خارجی را ندارد. Voice برای خواندن کتاب‌های صوتی شما به این دسترسی نیاز دارد.</string>
     <string name="library.storage_permission_bug.title">مجوز لازم است</string>
@@ -289,6 +332,93 @@
     <string name="library.survey.message">چند سؤال کوتاه کمک می‌کند مشخص شود قدم بعدی چه باشد.</string>
     <string name="library.survey.open">شرکت در نظرسنجی</string>
     <string name="library.survey.title">به ساختن آیندهٔ Voice کمک کنید</string>
+    <string name="listening_stats.all_time">از ابتدا</string>
+    <string name="listening_stats.books_finished">کتاب‌های تمام‌شده</string>
+    <string name="listening_stats.change.less_month">کمتر از ماه گذشته</string>
+    <string name="listening_stats.change.less_month_before">کمتر از ماه قبل از آن</string>
+    <string name="listening_stats.change.less_week">کمتر از هفتهٔ گذشته</string>
+    <string name="listening_stats.change.less_week_before">کمتر از هفتهٔ قبل از آن</string>
+    <string name="listening_stats.change.less_year">کمتر از سال گذشته</string>
+    <string name="listening_stats.change.less_year_before">کمتر از سال قبل از آن</string>
+    <string name="listening_stats.change.more_month">بیشتر از ماه گذشته</string>
+    <string name="listening_stats.change.more_month_before">بیشتر از ماه قبل از آن</string>
+    <string name="listening_stats.change.more_week">بیشتر از هفتهٔ گذشته</string>
+    <string name="listening_stats.change.more_week_before">بیشتر از هفتهٔ قبل از آن</string>
+    <string name="listening_stats.change.more_year">بیشتر از سال گذشته</string>
+    <string name="listening_stats.change.more_year_before">بیشتر از سال قبل از آن</string>
+    <string name="listening_stats.counts_since">شمارش گوش دادن در Voice از %s شروع شده است.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="one">در %d روز</item>
+        <item quantity="other">در %d روز</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">در %1$d روز از %2$d روز</item>
+        <item quantity="other">در %1$d روز از %2$d روز</item>
+    </plurals>
+    <string name="listening_stats.earlier">قبلی</string>
+    <string name="listening_stats.empty">هنوز چیزی اینجا نیست. پخش را بزنید تا اینجا پر شود.</string>
+    <string name="listening_stats.forecast.date">با این روند، %s تمامش می‌کنید</string>
+    <string name="listening_stats.forecast.left">%s مانده</string>
+    <string name="listening_stats.forecast.today">با این روند، امروز تمامش می‌کنید</string>
+    <string name="listening_stats.forecast.tomorrow">با این روند، فردا تمامش می‌کنید</string>
+    <string name="listening_stats.forecast.weekday">با این روند، %s تمامش می‌کنید</string>
+    <string name="listening_stats.later">بعدی</string>
+    <string name="listening_stats.longest.date">در %s</string>
+    <string name="listening_stats.longest.month">در %s</string>
+    <string name="listening_stats.longest.weekday">روز %s</string>
+    <string name="listening_stats.month">ماه</string>
+    <string name="listening_stats.most_listened">بیشترین گوش دادن</string>
+    <string name="listening_stats.name.afternoon">شما شنوندهٔ بعدازظهر هستید</string>
+    <string name="listening_stats.name.afternoon_reason">%s از گوش دادن شما بعدازظهر است</string>
+    <string name="listening_stats.name.audiomaniac">شما شیفتهٔ شنیدن هستید</string>
+    <string name="listening_stats.name.audiomaniac_reason">%s در یک روز معمولی</string>
+    <string name="listening_stats.name.commuter">شما در مسیر گوش می‌دهید</string>
+    <string name="listening_stats.name.commuter_reason">صبح و عصر روزهای دوشنبه تا جمعه</string>
+    <string name="listening_stats.name.early_bird">شما سحرخیز هستید</string>
+    <string name="listening_stats.name.early_bird_reason">%s از گوش دادن شما پیش از ۹ صبح است</string>
+    <string name="listening_stats.name.evening">شما شنوندهٔ سر شب هستید</string>
+    <string name="listening_stats.name.evening_reason">%s از گوش دادن شما سر شب است</string>
+    <string name="listening_stats.name.habit">شما پایبند عادت هستید</string>
+    <string name="listening_stats.name.habit_reason">هر روز گوش داده‌اید</string>
+    <string name="listening_stats.name.juggler">شما چند کتاب را با هم پیش می‌برید</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">%d کتاب هم‌زمان</item>
+        <item quantity="other">%d کتاب هم‌زمان</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">شما شنوندهٔ ماراتنی هستید</string>
+    <string name="listening_stats.name.marathon_reason">%s بی‌وقفه</string>
+    <string name="listening_stats.name.morning">شما شنوندهٔ صبح هستید</string>
+    <string name="listening_stats.name.morning_reason">%s از گوش دادن شما صبح است</string>
+    <string name="listening_stats.name.night_owl">شما جغد شب هستید</string>
+    <string name="listening_stats.name.night_owl_reason">%s از گوش دادن شما آخر شب است</string>
+    <string name="listening_stats.name.speedster">شما اهل سرعت هستید</string>
+    <string name="listening_stats.name.speedster_reason">با سرعت %s گوش می‌دهید</string>
+    <string name="listening_stats.name.weekend">شما شنوندهٔ شنبه و یکشنبه هستید</string>
+    <string name="listening_stats.name.weekend_reason">%s از گوش دادن شما شنبه و یکشنبه است</string>
+    <string name="listening_stats.part.afternoon">بعدازظهر</string>
+    <string name="listening_stats.part.evening">سر شب</string>
+    <string name="listening_stats.part.morning">صبح</string>
+    <string name="listening_stats.part.night">آخر شب</string>
+    <string name="listening_stats.saved_at">صرفه‌جویی با سرعت %s</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d روز</item>
+        <item quantity="other">%d روز</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">طولانی‌ترین رشتهٔ شماست</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">پشت سر هم. طولانی‌ترین: %d روز</item>
+        <item quantity="other">پشت سر هم. طولانی‌ترین: %d روز</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">پشت سر هم، طولانی‌ترین رشتهٔ شما</string>
+    <string name="listening_stats.stretch">بی‌وقفه</string>
+    <string name="listening_stats.this_month">این ماه</string>
+    <string name="listening_stats.this_week">این هفته</string>
+    <string name="listening_stats.this_year">امسال</string>
+    <string name="listening_stats.title">گوش دادن شما</string>
+    <string name="listening_stats.week">هفته</string>
+    <string name="listening_stats.when">چه وقت گوش می‌دهید</string>
+    <string name="listening_stats.year">سال</string>
+    <string name="listening_stats.your_day">روز شماست</string>
     <string name="media_session.library.recent">اخیراً پخش‌شده</string>
     <string name="media_session.library.root">همه کتاب های صوتی</string>
     <string name="morning_check.channel">پرسش صبح</string>
@@ -328,6 +458,12 @@
     <string name="playback.jump_back.chapter">بازگشت به فصل %1$d · %2$s</string>
     <string name="playback.option.skip_silence">رد کردن بخش های حاوی سکوت</string>
     <string name="playback.option.volume_boost">افزایش ولوم صدا</string>
+    <string name="playback.seek_bar">موقعیت</string>
+    <string name="playback.seek_bar.position">%1$s از %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d دقیقه از %2$s</item>
+        <item quantity="other">%1$d دقیقه از %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">آهسته‌تر</string>
     <string name="playback.speed.increase">سریع‌تر</string>
     <string name="playback.speed.title">سرعت پخش</string>
@@ -356,6 +492,21 @@
     <string name="review.prompt.stat.hours">ساعت‌های شنیده‌شده</string>
     <string name="review.prompt.thanks.message">در حال رفتن به Google Play…</string>
     <string name="review.prompt.thanks.title">ممنون!</string>
+    <string name="series.continue">ادامه</string>
+    <string name="series.continue_book">ادامهٔ کتاب %s</string>
+    <string name="series.mark_completed">علامت زدن به عنوان تمام‌شده</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">جایی را که در %d کتاب بودید از دست می‌دهید.</item>
+        <item quantity="other">جایی را که در %d کتاب بودید از دست می‌دهید.</item>
+    </plurals>
+    <string name="series.mark_not_started">علامت زدن به عنوان شروع نشده</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">پیشرفت خود را در %d کتاب از دست می‌دهید.</item>
+        <item quantity="other">پیشرفت خود را در %d کتاب از دست می‌دهید.</item>
+    </plurals>
+    <string name="series.start">شروع</string>
+    <string name="series.start_book">شروع کتاب %s</string>
+    <string name="series.up_next">بعدی</string>
     <string name="settings.about.app_version.title">ورژن اپلیکیشن</string>
     <string name="settings.action.open">تنظیمات</string>
     <string name="settings.analytics_consent.description">اجازه بدهید برای بهبود دادن برنامه اطلاعات استفاده شما به شکل ناشناس گردآوری شود</string>
@@ -458,6 +609,9 @@
     <string name="support.badge.tip_jar">قلک انعام</string>
     <string name="support.badges.title">نشان شما با هر ماه حمایت بزرگ‌تر می‌شود</string>
     <string name="support.action.donate_kofi">کمک مالی در Ko-fi</string>
+    <string name="support.card.book.message">Voice رایگان و بدون تبلیغات است. به لطف شنوندگانی مثل شما همین‌طور می‌ماند.</string>
+    <string name="support.card.letter.action">یک چای برای Paul</string>
+    <string name="support.card.letter.message">من Voice را به‌تنهایی می‌سازم و آن را رایگان و بدون تبلیغات نگه می‌دارم. اگر برایتان به یک استکان چای می‌ارزد، کمکم می‌کند ادامه بدهم.</string>
     <string name="support.description.maintenance">Voice رایگان، متن‌باز، و توسط یک توسعه‌دهنده نگهداری می‌شود.</string>
     <string name="support.description.monthly">حمایت ماهانه به من امکان می‌دهد نسخه‌ی بعدی را برنامه‌ریزی کنم، نه فقط رفع اشکال بعدی را.</string>
     <string name="support.fine_print">این یک تشکر است: هیچ قابلیتی را باز نمی‌کند. هر زمان خواستید در Google Play لغو کنید.</string>
@@ -476,6 +630,7 @@
     <string name="support.price.monthly">%1$s در ماه</string>
     <string name="support.price.yearly">%1$s در سال</string>
     <string name="support.price.once">%1$s یک‌باره</string>
+    <string name="support.supporter.count">بیش از %1$d شنونده از Voice حمایت کرده‌اند</string>
     <string name="support.supporter.since">حامی از %1$s</string>
     <string name="support.supporter.title">شما از حامیان هستید</string>
     <string name="support.thank_you.action">بازگشت به شنیدن</string>
@@ -495,7 +650,7 @@
     <string name="sleep_timer.dialog.action.decrement">کوتاه تر</string>
     <string name="sleep_timer.dialog.action.increment">طولانی تر</string>
     <string name="sleep_timer.dialog.minutes_short">دقیقه</string>
-    <string name="sleep_timer.dialog.shake_hint">بلافاصله پس از پایان تایمر، گوشی را تکان دهید تا دوباره شروع شود.</string>
+    <string name="sleep_timer.dialog.shake_hint">وقتی صدا کم می‌شود گوشی را تکان دهید، یا بلافاصله بعد از آن پخش را ادامه دهید تا تایمر دوباره شروع شود.</string>
     <string name="sleep_timer.dialog.title">تایمر خواب</string>
     <string name="sleep_timer.end_of_chapter">پایان فصل</string>
     <string name="sleep_timer.rewind.dismiss">عقب نرو</string>
