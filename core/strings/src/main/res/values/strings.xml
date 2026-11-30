@@ -806,6 +806,8 @@
     <string name="playback.volume_boost.off">Off</string>
     <!-- Button on the read-along screen, shown after the listener scrolled away, that scrolls back to the line being read and follows it again. -->
     <string name="read_along.follow">Back to now</string>
+    <!-- Content description of the read-along screen's button that shows the lines in a small floating window over other apps, like a video in picture-in-picture. -->
+    <string name="read_along.mini_window">Mini window</string>
     <!-- Shown on the read-along screen when the audio file playing now has no transcript. Transcripts come from the listener's own server, set up in Settings. -->
     <string name="read_along.no_transcript">This part of the book has no transcript yet. Voice gets transcripts from your server, which you can set up in Settings.</string>
     <!-- Title of the screen that shows the book's transcript in time with the audio, highlighting the line being read, and of the player button that opens it. -->
