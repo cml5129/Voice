@@ -87,15 +87,27 @@ fun ReadAlongScreen(bookId: BookId) {
   }
   val viewState = viewModel.viewState() ?: return
   KeepScreenOn(viewState.playing)
+  val inPictureInPicture = rememberInPictureInPicture()
+  val enterPictureInPicture = rememberPictureInPicture(
+    playing = viewState.playing,
+    onPlayPause = viewModel::playPause,
+    onRewind = viewModel::rewind,
+    onFastForward = viewModel::fastForward,
+  )
   CoverTheme(cover = viewState.cover) {
-    ReadAlongScreen(
-      viewState = viewState,
-      onClose = viewModel::onCloseClick,
-      onCueClick = { cue -> viewModel.onCueClick(viewState.chapterId, cue) },
-      onPlayPause = viewModel::playPause,
-      onRewind = viewModel::rewind,
-      onFastForward = viewModel::fastForward,
-    )
+    if (inPictureInPicture) {
+      ReadAlongPip(viewState)
+    } else {
+      ReadAlongScreen(
+        viewState = viewState,
+        onClose = viewModel::onCloseClick,
+        onPictureInPicture = enterPictureInPicture,
+        onCueClick = { cue -> viewModel.onCueClick(viewState.chapterId, cue) },
+        onPlayPause = viewModel::playPause,
+        onRewind = viewModel::rewind,
+        onFastForward = viewModel::fastForward,
+      )
+    }
   }
 }
 
@@ -116,6 +128,7 @@ private fun KeepScreenOn(playing: Boolean) {
 private fun ReadAlongScreen(
   viewState: ReadAlongViewState,
   onClose: () -> Unit,
+  onPictureInPicture: (() -> Unit)?,
   onCueClick: (TranscriptCue) -> Unit,
   onPlayPause: () -> Unit,
   onRewind: () -> Unit,
@@ -144,6 +157,13 @@ private fun ReadAlongScreen(
         navigationIcon = {
           IconButton(onClick = onClose) {
             Icon(VoiceIcons.ArrowBack, contentDescription = stringResource(R.string.common_action_back))
+          }
+        },
+        actions = {
+          if (onPictureInPicture != null) {
+            IconButton(onClick = onPictureInPicture) {
+              Icon(PictureInPictureIcon, contentDescription = stringResource(R.string.read_along_mini_window))
+            }
           }
         },
       )
