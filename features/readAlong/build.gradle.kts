@@ -7,5 +7,4 @@ dependencies {
   implementation(projects.core.playback.api)
   implementation(projects.core.transcript)
   implementation(projects.core.logging.api)
-  implementation(libs.androidxCore)
 }

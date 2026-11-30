@@ -91,12 +91,13 @@ fun ReadAlongScreen(bookId: BookId) {
   val viewState = viewModel.viewState() ?: return
   KeepScreenOn(viewState.playing)
   val inPictureInPicture = rememberInPictureInPicture()
-  val enterPictureInPicture = rememberPictureInPicture(
-    playing = viewState.playing,
-    onPlayPause = viewModel::playPause,
-    onRewind = viewModel::rewind,
-    onFastForward = viewModel::fastForward,
-  )
+  val enterPictureInPicture =
+    rememberPictureInPicture(
+      playing = viewState.playing,
+      onPlayPause = viewModel::playPause,
+      onRewind = viewModel::rewind,
+      onFastForward = viewModel::fastForward,
+    )
   CoverTheme(cover = viewState.cover) {
     if (inPictureInPicture) {
       ReadAlongPip(viewState)
@@ -172,7 +173,10 @@ private fun ReadAlongScreen(
         actions = {
           if (onPictureInPicture != null) {
             IconButton(onClick = onPictureInPicture) {
-              Icon(PictureInPictureIcon, contentDescription = stringResource(R.string.read_along_mini_window))
+              Icon(
+                PictureInPictureIcon,
+                contentDescription = stringResource(R.string.read_along_mini_window),
+              )
             }
           }
         },
