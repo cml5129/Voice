@@ -473,6 +473,9 @@
     <string name="support.unavailable.message">Layanan tagihan Google Play tidak dapat dihubungi di perangkat ini sekarang.</string>
     <string name="support.unavailable.title">Dukungan tidak tersedia</string>
     <string name="shortcut.play_current.short_label">Putar buku saat ini</string>
+    <string name="sleep_mode.title">Mode tidur</string>
+    <string name="sleep_mode.schedule">Mengikuti jam tidur Anda</string>
+    <string name="sleep_mode.until">Sampai %1$s, lalu kembali ke jam tidur Anda</string>
     <string name="sleep_timer.action.open">Pengatur waktu tidur</string>
     <string name="sleep_timer.dialog.action.decrement">Lebih singkat</string>
     <string name="sleep_timer.dialog.action.increment">Lebih lama</string>

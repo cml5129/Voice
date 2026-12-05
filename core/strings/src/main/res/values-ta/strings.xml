@@ -491,6 +491,9 @@
     <string name="support.unavailable.message">இந்தச் சாதனத்தில் இப்போது Google Play பில்லிங்கை அணுக முடியவில்லை.</string>
     <string name="support.unavailable.title">ஆதரவு வசதி கிடைக்கவில்லை</string>
     <string name="shortcut.play_current.short_label">தற்போதையதை இயக்கு</string>
+    <string name="sleep_mode.title">உறக்கப் பயன்முறை</string>
+    <string name="sleep_mode.schedule">உங்கள் உறக்க நேரத்தைப் பின்பற்றும்</string>
+    <string name="sleep_mode.until">%1$s வரை, பிறகு மீண்டும் உங்கள் உறக்க நேரத்தின்படி</string>
     <string name="sleep_timer.action.open">ஸ்லீப் டைமர்</string>
     <string name="sleep_timer.dialog.action.decrement">நேரத்தைக் குறை</string>
     <string name="sleep_timer.dialog.action.increment">நேரத்தை அதிகரி</string>

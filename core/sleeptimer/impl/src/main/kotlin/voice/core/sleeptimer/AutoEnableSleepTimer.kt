@@ -44,10 +44,6 @@ class AutoEnableSleepTimer(
   ): Boolean {
     return autoSleepTimer.autoSleepTimerEnabled &&
       !sleepTimerActive &&
-      isTimeInRange(
-        currentTime = clock.instant().atZone(clock.zone).toLocalTime(),
-        startTime = autoSleepTimer.autoSleepStartTime,
-        endTime = autoSleepTimer.autoSleepEndTime,
-      )
+      autoSleepTimer.isSleepTime(clock.instant(), clock.zone)
   }
 }

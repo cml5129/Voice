@@ -509,6 +509,9 @@
     <string name="support.unavailable.message">Facturarea Google Play nu poate fi accesată acum pe acest dispozitiv.</string>
     <string name="support.unavailable.title">Susținerea nu e disponibilă</string>
     <string name="shortcut.play_current.short_label">Continuă</string>
+    <string name="sleep_mode.title">Modul somn</string>
+    <string name="sleep_mode.schedule">Urmează orele tale de somn</string>
+    <string name="sleep_mode.until">Până la %1$s, apoi revine la orele tale de somn</string>
     <string name="sleep_timer.action.open">Oprire temporizată</string>
     <string name="sleep_timer.dialog.action.decrement">Mai scurtă</string>
     <string name="sleep_timer.dialog.action.increment">Mai lungă</string>

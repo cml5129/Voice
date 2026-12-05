@@ -889,6 +889,12 @@
     <string name="support.unavailable.title">Supporting isn\'t available</string>
     <!-- Short label for the launcher shortcut that plays the current book. -->
     <string name="shortcut.play_current.short_label">Play current</string>
+    <!-- Title of the switch in the sleep timer dialog that turns the sleep features (automatic sleep timer, listening check) on or off for a while, like for a drive during the sleep hours. -->
+    <string name="sleep_mode.title">Sleep mode</string>
+    <!-- Below the sleep mode switch while it follows the start and end times of the automatic sleep timer. -->
+    <string name="sleep_mode.schedule">Follows your sleep hours</string>
+    <!-- Below the sleep mode switch after the listener switched it. %1$s is a time of day like 7:15 AM; after that it follows the automatic sleep timer's hours again. -->
+    <string name="sleep_mode.until">Until %1$s, then back to your sleep hours</string>
     <!-- Content description for opening the sleep timer. -->
     <string name="sleep_timer.action.open">Sleep timer</string>
     <!-- Content description for decreasing the sleep timer duration. -->

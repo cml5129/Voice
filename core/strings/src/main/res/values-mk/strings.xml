@@ -491,6 +491,9 @@
     <string name="support.unavailable.message">Наплатата преку Google Play моментално не е достапна на овој уред.</string>
     <string name="support.unavailable.title">Поддршката не е достапна</string>
     <string name="shortcut.play_current.short_label">Пушти тековна</string>
+    <string name="sleep_mode.title">Режим за спиење</string>
+    <string name="sleep_mode.schedule">Ги следи вашите часови за спиење</string>
+    <string name="sleep_mode.until">До %1$s, потоа повторно според вашите часови за спиење</string>
     <string name="sleep_timer.action.open">Тајмер за спиење</string>
     <string name="sleep_timer.dialog.action.decrement">Пократко</string>
     <string name="sleep_timer.dialog.action.increment">Подолго</string>

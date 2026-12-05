@@ -563,6 +563,9 @@
     <string name="support.unavailable.message">يتعذّر الوصول إلى الفوترة في Google Play على هذا الجهاز حاليًا.</string>
     <string name="support.unavailable.title">الدعم غير متاح حاليًا</string>
     <string name="shortcut.play_current.short_label">تشغيل الحالي</string>
+    <string name="sleep_mode.title">وضع النوم</string>
+    <string name="sleep_mode.schedule">يتبع ساعات نومك</string>
+    <string name="sleep_mode.until">حتى %1$s، ثم يعود إلى ساعات نومك</string>
     <string name="sleep_timer.action.open">مؤقت النوم</string>
     <string name="sleep_timer.dialog.action.decrement">أقصر</string>
     <string name="sleep_timer.dialog.action.increment">أطول</string>
