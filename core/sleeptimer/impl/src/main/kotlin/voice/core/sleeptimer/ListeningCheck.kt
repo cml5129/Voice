@@ -4,7 +4,6 @@ import android.app.Application
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
@@ -200,28 +199,18 @@ class ListeningCheck(
     fellAsleep(awake)
   }
 
-  private suspend fun answered(): Boolean = coroutineScope {
-    val cue = launch { pulseVolume() }
-    try {
+  /**
+   * The volume drops once and stays down until it's answered. A pulsing cue (Nov 2026) jumping between quiet and loud
+   * every few seconds felt choppy, so Chris chose one steady dip on 2026-12-05.
+   */
+  private suspend fun answered(): Boolean {
+    playerController.setVolume(PROMPT_VOLUME)
+    return try {
       withTimeoutOrNull(ANSWER_TIME) {
         merge(flow { emit(shakeDetector.detect()) }, listenerActions().map {}, volumeChanges.changes).first()
       } != null
     } finally {
-      cue.cancel()
       playerController.setVolume(1F)
-    }
-  }
-
-  /**
-   * A steady quieter voice is easy to miss half asleep, as the ear gets used to it. So it drops low and keeps
-   * swelling back up for a moment, which stands out until it's answered.
-   */
-  private suspend fun pulseVolume() {
-    while (true) {
-      playerController.setVolume(PROMPT_VOLUME)
-      delay(PROMPT_LOW_TIME)
-      playerController.setVolume(PROMPT_SWELL_VOLUME)
-      delay(PROMPT_SWELL_TIME)
     }
   }
 
@@ -328,10 +317,7 @@ class ListeningCheck(
   internal companion object {
     val CHECK_INTERVAL = 10.minutes
     val ANSWER_TIME = 1.minutes
-    const val PROMPT_VOLUME = 0.15F
-    const val PROMPT_SWELL_VOLUME = 0.6F
-    val PROMPT_LOW_TIME = 2.5.seconds
-    val PROMPT_SWELL_TIME = 0.75.seconds
+    const val PROMPT_VOLUME = 0.4F
 
     /** A bit longer than the sleep timer listens for a shake after it ran out. */
     val KEEP_LISTENING_TIME = 45.seconds
