@@ -491,6 +491,9 @@
     <string name="support.unavailable.message">Google Play -laskutukseen ei juuri nyt saada yhteyttä tällä laitteella.</string>
     <string name="support.unavailable.title">Tukeminen ei ole käytettävissä</string>
     <string name="shortcut.play_current.short_label">Toista nykyinen</string>
+    <string name="sleep_mode.title">Unitila</string>
+    <string name="sleep_mode.schedule">Seuraa uniaikojasi</string>
+    <string name="sleep_mode.until">%1$s asti, sitten taas uniaikojesi mukaan</string>
     <string name="sleep_timer.action.open">Uniajastin</string>
     <string name="sleep_timer.dialog.action.decrement">Lyhennä</string>
     <string name="sleep_timer.dialog.action.increment">Pidennä</string>

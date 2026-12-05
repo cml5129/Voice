@@ -509,6 +509,9 @@
     <string name="support.unavailable.message">No se puede acceder a la facturación de Google Play en este dispositivo ahora mismo.</string>
     <string name="support.unavailable.title">El apoyo no está disponible</string>
     <string name="shortcut.play_current.short_label">Continuar</string>
+    <string name="sleep_mode.title">Modo sueño</string>
+    <string name="sleep_mode.schedule">Sigue tu horario de sueño</string>
+    <string name="sleep_mode.until">Hasta las %1$s, luego vuelve a tu horario de sueño</string>
     <string name="sleep_timer.action.open">Temporizador de apagado</string>
     <string name="sleep_timer.dialog.action.decrement">Más corto</string>
     <string name="sleep_timer.dialog.action.increment">Más largo</string>

@@ -311,11 +311,7 @@ class ListeningCheck(
     val preference = sleepTimerPreferenceStore.data.first()
     return preference.autoSleepTimerEnabled &&
       preference.listeningCheckEnabled &&
-      isTimeInRange(
-        currentTime = clock.instant().atZone(clock.zone).toLocalTime(),
-        startTime = preference.autoSleepStartTime,
-        endTime = preference.autoSleepEndTime,
-      )
+      preference.isSleepTime(clock.instant(), clock.zone)
   }
 
   private sealed interface Action {

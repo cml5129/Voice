@@ -491,6 +491,9 @@
     <string name="support.unavailable.message">Google Play makseteenus pole selles seadmes praegu kättesaadav.</string>
     <string name="support.unavailable.title">Toetamine pole saadaval</string>
     <string name="shortcut.play_current.short_label">Kuula praegust heliraamatut</string>
+    <string name="sleep_mode.title">Unerežiim</string>
+    <string name="sleep_mode.schedule">Järgib sinu uneaega</string>
+    <string name="sleep_mode.until">Kuni %1$s, siis jälle sinu uneaja järgi</string>
     <string name="sleep_timer.action.open">Unetaimer</string>
     <string name="sleep_timer.dialog.action.decrement">Lühem</string>
     <string name="sleep_timer.dialog.action.increment">Pikem</string>

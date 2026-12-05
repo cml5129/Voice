@@ -527,6 +527,9 @@
     <string name="support.unavailable.message">Nie można teraz połączyć się z płatnościami Google Play na tym urządzeniu.</string>
     <string name="support.unavailable.title">Wsparcie jest niedostępne</string>
     <string name="shortcut.play_current.short_label">Odtwórz aktualne</string>
+    <string name="sleep_mode.title">Tryb snu</string>
+    <string name="sleep_mode.schedule">Działa według twoich godzin snu</string>
+    <string name="sleep_mode.until">Do %1$s, potem znów według twoich godzin snu</string>
     <string name="sleep_timer.action.open">Wyłącznik czasowy</string>
     <string name="sleep_timer.dialog.action.decrement">Krócej</string>
     <string name="sleep_timer.dialog.action.increment">Dłużej</string>

@@ -491,6 +491,9 @@
     <string name="support.unavailable.message">Como non si podet atzèdere a sos pagamentos de Google Play in custu dispositivu.</string>
     <string name="support.unavailable.title">Su suportu no est disponìbile</string>
     <string name="shortcut.play_current.short_label">Sighi a ascurtare</string>
+    <string name="sleep_mode.title">Modalidade sonnu</string>
+    <string name="sleep_mode.schedule">Sighit sos oràrios tuos de sonnu</string>
+    <string name="sleep_mode.until">Finas a sas %1$s, a pustis torrat a sos oràrios tuos de sonnu</string>
     <string name="sleep_timer.action.open">Temporizadore de suspensione</string>
     <string name="sleep_timer.dialog.action.decrement">Prus curtzu</string>
     <string name="sleep_timer.dialog.action.increment">Prus longu</string>

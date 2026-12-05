@@ -54,6 +54,7 @@ import voice.features.playbackScreen.batteryOptimization.BatteryOptimization
 import voice.navigation.Destination
 import voice.navigation.Navigator
 import java.time.Clock
+import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -226,7 +227,7 @@ class BookPlayViewModel(
       val customTime = it.customSleepTime
       val newTime = customTime + 1
       sleepTimerPreferenceStore.updateData { preference -> preference.copy(duration = newTime.minutes) }
-      SleepTimerViewState(newTime)
+      it.copy(customSleepTime = newTime)
     }
   }
 
@@ -237,7 +238,7 @@ class BookPlayViewModel(
       sleepTimerPreferenceStore.updateData { preference ->
         preference.copy(duration = newTime.minutes)
       }
-      SleepTimerViewState(newTime)
+      it.copy(customSleepTime = newTime)
     }
   }
 
@@ -261,7 +262,7 @@ class BookPlayViewModel(
       val updated: SleepTimerViewState? = if (current is BookPlayDialogViewState.SleepTimer) {
         update(current.viewState)
       } else {
-        update(SleepTimerViewState(sleepTimerPreferenceStore.data.first().duration.inWholeMinutes.toInt()))
+        update(sleepTimerViewState(sleepTimerPreferenceStore.data.first()))
       }
       dialogState.value = updated?.let(BookPlayDialogViewState::SleepTimer)
     }
@@ -432,12 +433,45 @@ class BookPlayViewModel(
         dialogState.value = null
       } else {
         dialogState.value = BookPlayDialogViewState.SleepTimer(
-          viewState = SleepTimerViewState(
-            customSleepTime = sleepTimerPreferenceStore.data.first().duration.inWholeMinutes.toInt(),
-          ),
+          viewState = sleepTimerViewState(sleepTimerPreferenceStore.data.first()),
         )
       }
     }
+  }
+
+  /**
+   * Switching sleep mode off, like for a drive during the sleep hours, also stops a running sleep timer. Switching
+   * it on while playing starts one, as playing during the sleep hours would.
+   */
+  fun onSleepModeChange(on: Boolean) {
+    updateSleepTimeViewState { viewState ->
+      val preference = sleepTimerPreferenceStore.updateData { it.withSleepMode(on, clock.instant(), clock.zone) }
+      if (!on) {
+        if (sleepTimer.state.value.enabled) sleepTimer.disable()
+      } else if (preference.autoSleepTimerEnabled &&
+        !sleepTimer.state.value.enabled &&
+        playStateManager.playState == PlayStateManager.PlayState.Playing
+      ) {
+        sleepTimer.enable(SleepTimerMode.TimedWithDefault)
+      }
+      viewState.copy(sleepMode = sleepModeViewState(preference))
+    }
+  }
+
+  private fun sleepTimerViewState(preference: SleepTimerPreference) = SleepTimerViewState(
+    customSleepTime = preference.duration.inWholeMinutes.toInt(),
+    sleepMode = sleepModeViewState(preference),
+  )
+
+  private fun sleepModeViewState(preference: SleepTimerPreference): SleepModeViewState? {
+    if (!preference.autoSleepTimerEnabled) return null
+    val now = clock.instant()
+    return SleepModeViewState(
+      on = preference.isSleepTime(now, clock.zone),
+      until = preference.sleepModeOverride
+        ?.takeIf { now.toEpochMilli() < it.untilEpochMillis }
+        ?.let { Instant.ofEpochMilli(it.untilEpochMillis) },
+    )
   }
 
   fun onBatteryOptimizationRequested() {
