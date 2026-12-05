@@ -38,18 +38,28 @@ data class SleepTimerPreference(
    * where the listener was awake. Follows the sleep hours unless the listener switched it for a while, like for a
    * drive or a walk during them.
    */
-  fun isSleepTime(now: Instant, zone: ZoneId): Boolean {
+  fun isSleepTime(
+    now: Instant,
+    zone: ZoneId,
+  ): Boolean {
     val override = sleepModeOverride?.takeIf { now.toEpochMilli() < it.untilEpochMillis }
     return override?.on ?: isInSleepHours(now, zone)
   }
 
-  fun isInSleepHours(now: Instant, zone: ZoneId): Boolean = isTimeInRange(
+  fun isInSleepHours(
+    now: Instant,
+    zone: ZoneId,
+  ): Boolean = isTimeInRange(
     currentTime = now.atZone(zone).toLocalTime(),
     startTime = autoSleepStartTime,
     endTime = autoSleepEndTime,
   )
 
-  fun withSleepMode(on: Boolean, now: Instant, zone: ZoneId): SleepTimerPreference = copy(
+  fun withSleepMode(
+    on: Boolean,
+    now: Instant,
+    zone: ZoneId,
+  ): SleepTimerPreference = copy(
     sleepModeOverride = if (on == isInSleepHours(now, zone)) {
       null
     } else {
