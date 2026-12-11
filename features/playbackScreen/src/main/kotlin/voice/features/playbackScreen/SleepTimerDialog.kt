@@ -234,13 +234,14 @@ private fun SleepModeRow(
 ) {
   val context = LocalContext.current
   Surface(
-    modifier = modifier
-      .fillMaxWidth()
-      .toggleable(
-        value = sleepMode.on,
-        role = Role.Switch,
-        onValueChange = onChange,
-      ),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .toggleable(
+          value = sleepMode.on,
+          role = Role.Switch,
+          onValueChange = onChange,
+        ),
     shape = RoundedCornerShape(28.dp),
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
   ) {
@@ -254,14 +255,15 @@ private fun SleepModeRow(
           style = MaterialTheme.typography.titleMedium,
         )
         Text(
-          text = if (sleepMode.until != null) {
-            stringResource(
-              StringsR.string.sleep_mode_until,
-              DateFormat.getTimeFormat(context).format(Date.from(sleepMode.until)),
-            )
-          } else {
-            stringResource(StringsR.string.sleep_mode_schedule)
-          },
+          text =
+            if (sleepMode.until != null) {
+              stringResource(
+                StringsR.string.sleep_mode_until,
+                DateFormat.getTimeFormat(context).format(Date.from(sleepMode.until)),
+              )
+            } else {
+              stringResource(StringsR.string.sleep_mode_schedule)
+            },
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

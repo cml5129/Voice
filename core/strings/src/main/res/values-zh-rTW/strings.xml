@@ -560,6 +560,9 @@
     <string name="support.unavailable.message">這部裝置目前無法連上 Google Play 帳款服務。</string>
     <string name="support.unavailable.title">目前無法支持</string>
     <string name="shortcut.play_current.short_label">播放目前書籍</string>
+    <string name="sleep_mode.title">睡眠模式</string>
+    <string name="sleep_mode.schedule">依照你的睡眠時段</string>
+    <string name="sleep_mode.until">直到 %1$s，之後恢復你的睡眠時段</string>
     <string name="sleep_timer.action.open">睡眠定時器</string>
     <string name="sleep_timer.dialog.action.decrement">縮短</string>
     <string name="sleep_timer.dialog.action.increment">延長</string>
