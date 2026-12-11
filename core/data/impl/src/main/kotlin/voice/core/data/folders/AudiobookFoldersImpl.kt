@@ -39,28 +39,33 @@ internal constructor(
 
   private val scope = MainScope()
 
-  // allowing access to a folder that's already stored again leaves the stores unchanged, so they don't emit
+  // allowing access to a folder that's already stored again leaves the stores unchanged, so they
+  // don't emit
   private val grantsChanged = MutableStateFlow(0)
 
-  private val storedFolders: Flow<StoredFolders> = combine(
-    FolderType.entries.map { folderType -> dataStore(folderType).data.map { folderType to it } },
-  ) { it.toMap() }
-    .combine(grantsChanged) { stored, _ ->
-      StoredFolders(stored = stored, withAccess = persistedUriPermissions.persistedUris())
-    }
-    // reading the access asks the system, which the library would otherwise do on the main thread at start
-    .flowOn(Dispatchers.IO)
+  private val storedFolders: Flow<StoredFolders> =
+    combine(
+        FolderType.entries.map { folderType ->
+          dataStore(folderType).data.map { folderType to it }
+        },
+      ) {
+        it.toMap()
+      }
+      .combine(grantsChanged) { stored, _ ->
+        StoredFolders(stored = stored, withAccess = persistedUriPermissions.persistedUris())
+      }
+      // reading the access asks the system, which the library would otherwise do on the main thread
+      // at start
+      .flowOn(Dispatchers.IO)
 
   public override fun all(): Flow<Map<FolderType, List<DocumentFileWithUri>>> {
     return storedFolders.map { folders ->
       folders.stored.mapValues { (folderType, uris) ->
         uris
           .filter { it in folders.withAccess }
-          .map { uri ->
-            DocumentFileWithUri(
-              documentFile = uri.toDocumentFile(folderType),
-              uri = uri,
-            )
+          .mapNotNull { uri ->
+            val documentFile = uri.toDocumentFile(folderType) ?: return@mapNotNull null
+            DocumentFileWithUri(documentFile = documentFile, uri = uri)
           }
       }
     }
@@ -74,19 +79,25 @@ internal constructor(
     }
   }
 
-  private fun Uri.toDocumentFile(folderType: FolderType): CachedDocumentFile {
-    val uri = when (folderType) {
-      FolderType.SingleFile -> this
-      FolderType.SingleFolder,
-      FolderType.Root,
-      FolderType.Author,
-      -> {
-        DocumentsContract.buildDocumentUriUsingTree(
-          this,
-          DocumentsContract.getTreeDocumentId(this),
-        )
+  // some Samsung phones reject tree uris that look valid, see #4342
+  private fun Uri.toDocumentFile(folderType: FolderType): CachedDocumentFile? {
+    val uri =
+      when (folderType) {
+        FolderType.SingleFile -> this
+        FolderType.SingleFolder,
+        FolderType.Root,
+        FolderType.Author -> {
+          val treeDocumentId =
+            try {
+              DocumentsContract.getTreeDocumentId(this)
+            } catch (_: IllegalArgumentException) {
+              // the message has the uri, which must not reach Crashlytics
+              Logger.nonFatal(IllegalArgumentException("Invalid tree uri of a $folderType folder"))
+              return null
+            }
+          DocumentsContract.buildDocumentUriUsingTree(this, treeDocumentId)
+        }
       }
-    }
     return cachedDocumentFileFactory.create(uri)
   }
 
@@ -99,7 +110,8 @@ internal constructor(
     grantsChanged.update { it + 1 }
     scope.launch {
       dataStore(type).updateData { it + uri }
-      // a folder has one type, so adding it again with another type moves it. It's added first so a scan in
+      // a folder has one type, so adding it again with another type moves it. It's added first so a
+      // scan in
       // between never misses its books.
       FolderType.entries
         .filter { it != type }

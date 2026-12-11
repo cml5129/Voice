@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -27,10 +26,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import voice.core.strings.R as StringsR
+import voice.core.ui.R as UiR
 import voice.core.ui.ShapedIcon
 import voice.core.ui.VoiceTheme
-import voice.core.ui.icons.VoiceIcons
-import voice.core.strings.R as StringsR
 
 @Composable
 internal fun SurveyCard(
@@ -40,7 +39,7 @@ internal fun SurveyCard(
 ) {
   Surface(
     modifier = modifier.fillMaxWidth(),
-    shape = RoundedCornerShape(32.dp),
+    shape = MaterialTheme.shapes.extraLargeIncreased,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
   ) {
     Column(Modifier.padding(24.dp)) {
@@ -49,7 +48,7 @@ internal fun SurveyCard(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         ShapedIcon(
-          icon = VoiceIcons.Forum,
+          icon = UiR.drawable.ic_forum,
           shape = MaterialShapes.Cookie9Sided,
           containerColor = MaterialTheme.colorScheme.tertiary,
           contentColor = MaterialTheme.colorScheme.onTertiary,

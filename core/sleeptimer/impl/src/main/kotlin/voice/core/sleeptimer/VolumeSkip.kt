@@ -5,6 +5,12 @@ import android.content.Context
 import android.media.AudioManager
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
+import java.time.Clock
+import kotlin.math.abs
+import kotlin.math.sign
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -18,20 +24,15 @@ import voice.core.playback.VolumeSkipStore
 import voice.core.playback.history.PlaybackPosition
 import voice.core.playback.playstate.PlayStateManager
 import voice.core.playback.playstate.PlayStateManager.PlayState.Playing
-import java.time.Clock
-import kotlin.math.abs
-import kotlin.math.sign
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 /**
- * Pressing volume down twice in a row while playing goes back, volume up twice goes forward. During the listening
- * check's hours it goes to the last place the listener was known to be awake in that direction, see [AwakeSpots],
- * otherwise a minute. The volume then goes back to where it was before the first press.
+ * Pressing volume down twice in a row while playing goes back, volume up twice goes forward. During
+ * the listening check's hours it goes to the last place the listener was known to be awake in that
+ * direction, see [AwakeSpots], otherwise a minute. The volume then goes back to where it was before
+ * the first press.
  *
- * There's no way to see presses that don't change the volume, so at full volume going forward doesn't work, and at
- * no volume going back doesn't.
+ * There's no way to see presses that don't change the volume, so at full volume going forward
+ * doesn't work, and at no volume going back doesn't.
  */
 @ContributesIntoSet(AppScope::class)
 class VolumeSkip(
@@ -52,14 +53,19 @@ class VolumeSkip(
 
   override fun onAppStart(application: Application) {
     scope.launch {
-      // a new press cancels the skip that waits to see whether a button is held or pressed a third time
+      // a new press cancels the skip that waits to see whether a button is held or pressed a third
+      // time
       volumeChanges.steps.collectLatest { onStep(it) }
     }
   }
 
   private suspend fun onStep(step: VolumeStep) {
     val restored = restoring
-    if (restored != null && step.to == restored.to && step.atMillis - restored.atMillis <= RESTORE_TIME.inWholeMilliseconds) {
+    if (
+      restored != null &&
+        step.to == restored.to &&
+        step.atMillis - restored.atMillis <= RESTORE_TIME.inWholeMilliseconds
+    ) {
       restoring = null
       return
     }
@@ -68,13 +74,18 @@ class VolumeSkip(
       presses = emptyList()
       return
     }
-    val press = Press(step, direction, playing = playStateManager.playState == Playing)
+    val press = Press(step, direction, playing = playStateManager.playState is Playing)
     val last = presses.lastOrNull()
-    presses = if (last != null && last.direction == direction && step.atMillis - last.step.atMillis <= PRESS_GAP.inWholeMilliseconds) {
-      presses + press
-    } else {
-      listOf(press)
-    }
+    presses =
+      if (
+        last != null &&
+          last.direction == direction &&
+          step.atMillis - last.step.atMillis <= PRESS_GAP.inWholeMilliseconds
+      ) {
+        presses + press
+      } else {
+        listOf(press)
+      }
     if (presses.size != 2 || !presses.all { it.playing }) return
     if (!store.data.first()) return
     delay(HOLD_TIME)
@@ -102,8 +113,12 @@ class VolumeSkip(
     val now = PlaybackPosition(live.bookId, live.chapterId, live.positionMs)
     val awake = if (inSleepHours()) awakeSpot(now, forward, awakeBefore) else null
     val skipMs = SKIP.inWholeMilliseconds
-    val to = awake ?: now.copy(time = (if (forward) now.time + skipMs else now.time - skipMs).coerceAtLeast(0))
-    Logger.i("Volume skip ${if (forward) "forward" else "back"}, to where they were awake: ${awake != null}")
+    val to =
+      awake
+        ?: now.copy(time = (if (forward) now.time + skipMs else now.time - skipMs).coerceAtLeast(0))
+    Logger.i(
+      "Volume skip ${if (forward) "forward" else "back"}, to where they were awake: ${awake != null}",
+    )
     playerController.setPosition(
       time = to.time,
       id = to.chapterId,
@@ -115,11 +130,13 @@ class VolumeSkip(
     now: PlaybackPosition,
     forward: Boolean,
     awakeBefore: Long,
-  ): PlaybackPosition? = awakeSpots.before(awakeBefore).firstOrNull { spot ->
-    spot.bookId == now.bookId &&
-      (spot.chapterId != now.chapterId || abs(spot.time - now.time) >= MIN_JUMP.inWholeMilliseconds) &&
-      if (forward) lostTrack.isBefore(now, spot) else lostTrack.isBefore(spot, now)
-  }
+  ): PlaybackPosition? =
+    awakeSpots.before(awakeBefore).firstOrNull { spot ->
+      spot.bookId == now.bookId &&
+        (spot.chapterId != now.chapterId ||
+          abs(spot.time - now.time) >= MIN_JUMP.inWholeMilliseconds) &&
+        if (forward) lostTrack.isBefore(now, spot) else lostTrack.isBefore(spot, now)
+    }
 
   private suspend fun inSleepHours(): Boolean {
     val preference = sleepTimerPreferenceStore.data.first()
@@ -147,7 +164,10 @@ class VolumeSkip(
     val RESTORE_TIME = 1.seconds
     val SKIP = 1.minutes
 
-    /** A place they were awake closer than this is barely a jump, so the one before it is gone to instead. */
+    /**
+     * A place they were awake closer than this is barely a jump, so the one before it is gone to
+     * instead.
+     */
     val MIN_JUMP = 15.seconds
   }
 }

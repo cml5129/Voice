@@ -1,5 +1,15 @@
 package voice.core.transcript
 
+import java.io.File
+import java.nio.file.Files
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -15,36 +25,30 @@ import voice.core.server.VoiceServer
 import voice.core.server.VoiceServerConfig
 import voice.core.server.VoiceServerSettings
 import voice.core.server.VoiceServerStore
-import java.io.File
-import java.nio.file.Files
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class TranscriptDownloaderTest {
 
-  private val wasteLands = ChapterId("file:///storage/Books/The%20Waste%20Lands%20%5BB002V0QK4C%5D.m4b")
+  private val wasteLands =
+    ChapterId("file:///storage/Books/The%20Waste%20Lands%20%5BB002V0QK4C%5D.m4b")
   private val untranscribed = ChapterId("file:///storage/Books/Christine%20%5BB00AAA%5D.m4b")
   private val dir: File = Files.createTempDirectory("transcripts").toFile()
   private val files = TranscriptFiles(dir)
   private val store = MemoryDataStore(TranscriptDownloadSettings())
-  private val serverStore = MemoryDataStore(VoiceServerSettings(url = "https://example.com", key = "key"))
+  private val serverStore =
+    MemoryDataStore(VoiceServerSettings(url = "https://example.com", key = "key"))
   private val api = FakeApi()
   private val repository = TranscriptRepository(files)
-  private val downloader = TranscriptDownloader(
-    store = TranscriptDownloadStore(store),
-    serverConfig = VoiceServerConfig(VoiceServerStore(serverStore)),
-    bookRepository = MemoryBookRepository(book(listOf(chapter(wasteLands), chapter(untranscribed)))),
-    api = api,
-    files = files,
-    repository = repository,
-    clock = Clock.fixed(Instant.parse("2026-10-30T12:00:00Z"), ZoneOffset.UTC),
-  )
+  private val downloader =
+    TranscriptDownloader(
+      store = TranscriptDownloadStore(store),
+      serverConfig = VoiceServerConfig(VoiceServerStore(serverStore)),
+      bookRepository =
+        MemoryBookRepository(book(listOf(chapter(wasteLands), chapter(untranscribed)))),
+      api = api,
+      files = files,
+      repository = repository,
+      clock = Clock.fixed(Instant.parse("2026-10-30T12:00:00Z"), ZoneOffset.UTC),
+    )
 
   @Test
   fun `nothing is fetched without a server`() = runTest {
@@ -56,7 +60,8 @@ class TranscriptDownloaderTest {
 
   @Test
   fun `the transcript of a library file is downloaded and readable`() = runTest {
-    api.listing = listOf(transcript("The Waste Lands [B002V0QK4C]"), transcript("Some Other Book [B0XX]"))
+    api.listing =
+      listOf(transcript("The Waste Lands [B002V0QK4C]"), transcript("Some Other Book [B0XX]"))
 
     assertTrue(downloader.download())
 
@@ -76,7 +81,8 @@ class TranscriptDownloaderTest {
     assertEquals(1, api.downloads.size)
 
     api.text = "Newer."
-    api.listing = listOf(transcript("The Waste Lands [B002V0QK4C]", updatedAt = "2026-10-30T09:00:00.000Z"))
+    api.listing =
+      listOf(transcript("The Waste Lands [B002V0QK4C]", updatedAt = "2026-10-30T09:00:00.000Z"))
     assertTrue(downloader.download())
 
     assertEquals(2, api.downloads.size)
@@ -97,31 +103,37 @@ class TranscriptDownloaderTest {
 
   @Test
   fun `the summaries of a transcribed file are downloaded too`() = runTest {
-    api.listing = listOf(
-      transcript("The Waste Lands [B002V0QK4C]").copy(
-        summaries = "The Waste Lands [B002V0QK4C].summaries.json",
-        summariesUpdatedAt = "x",
-      ),
+    api.listing =
+      listOf(
+        transcript("The Waste Lands [B002V0QK4C]")
+          .copy(
+            summaries = "The Waste Lands [B002V0QK4C].summaries.json",
+            summariesUpdatedAt = "x",
+          ),
+      )
+
+    assertTrue(downloader.download())
+    assertTrue(downloader.download())
+
+    assertEquals(
+      listOf("The Waste Lands [B002V0QK4C].json", "The Waste Lands [B002V0QK4C].summaries.json"),
+      api.downloads,
     )
-
-    assertTrue(downloader.download())
-    assertTrue(downloader.download())
-
-    assertEquals(listOf("The Waste Lands [B002V0QK4C].json", "The Waste Lands [B002V0QK4C].summaries.json"), api.downloads)
     assertTrue(files.summariesFile(wasteLands).isFile)
   }
 
   @Test
   fun `a whole-book file without a transcript is asked for once`() = runTest {
-    val single = TranscriptDownloader(
-      store = TranscriptDownloadStore(store),
-      serverConfig = VoiceServerConfig(VoiceServerStore(serverStore)),
-      bookRepository = MemoryBookRepository(book(listOf(chapter(untranscribed)))),
-      api = api,
-      files = files,
-      repository = repository,
-      clock = Clock.fixed(Instant.parse("2026-10-30T12:00:00Z"), ZoneOffset.UTC),
-    )
+    val single =
+      TranscriptDownloader(
+        store = TranscriptDownloadStore(store),
+        serverConfig = VoiceServerConfig(VoiceServerStore(serverStore)),
+        bookRepository = MemoryBookRepository(book(listOf(chapter(untranscribed)))),
+        api = api,
+        files = files,
+        repository = repository,
+        clock = Clock.fixed(Instant.parse("2026-10-30T12:00:00Z"), ZoneOffset.UTC),
+      )
 
     assertTrue(single.download())
     assertTrue(single.download())
@@ -139,7 +151,14 @@ class TranscriptDownloaderTest {
   private fun transcript(
     name: String,
     updatedAt: String = "2026-10-29T09:00:00.000Z",
-  ) = ServerTranscript(name = name, json = "$name.json", lrc = "$name.lrc", bytes = 100, updatedAt = updatedAt)
+  ) =
+    ServerTranscript(
+      name = name,
+      json = "$name.json",
+      lrc = "$name.lrc",
+      bytes = 100,
+      updatedAt = updatedAt,
+    )
 
   private inner class FakeApi : ServerTranscriptsApi {
     var listing = emptyList<ServerTranscript>()
@@ -150,7 +169,9 @@ class TranscriptDownloaderTest {
 
     override suspend fun list(server: VoiceServer): ServerResult<List<ServerTranscript>> {
       lists++
-      failure?.let { return ServerResult.Failure(it) }
+      failure?.let {
+        return ServerResult.Failure(it)
+      }
       return ServerResult.Success(listing)
     }
 
@@ -161,7 +182,9 @@ class TranscriptDownloaderTest {
       file: String,
       to: File,
     ): ServerResult<Unit> {
-      failure?.let { return ServerResult.Failure(it) }
+      failure?.let {
+        return ServerResult.Failure(it)
+      }
       downloads += file
       to.parentFile?.mkdirs()
       to.writeText("""[{"timestamp_start":0,"timestamp_end":1000,"text":"$text"}]""")
@@ -194,9 +217,13 @@ class TranscriptDownloaderTest {
 
 private class MemoryBookRepository(private val book: Book) : BookRepository {
   override fun flow(): Flow<List<Book>> = MutableStateFlow(listOf(book))
+
   override suspend fun all(): List<Book> = listOf(book)
+
   override fun flow(id: BookId): Flow<Book?> = MutableStateFlow(book.takeIf { it.id == id })
+
   override suspend fun get(id: BookId): Book? = book.takeIf { it.id == id }
+
   override suspend fun updateBook(
     id: BookId,
     update: (BookContent) -> BookContent,
@@ -205,41 +232,44 @@ private class MemoryBookRepository(private val book: Book) : BookRepository {
 
 private fun book(chapters: List<Chapter>): Book {
   return Book(
-    content = BookContent(
-      positionInChapter = 0,
-      playbackSpeed = 1F,
-      addedAt = Instant.EPOCH,
-      chapters = chapters.map { it.id },
-      currentChapter = chapters.first().id,
-      isActive = true,
-      lastPlayedAt = Instant.EPOCH,
-      skipSilence = false,
-      id = BookId("book"),
-      gain = 0F,
-      metadata = BookMetadata(
-        name = "The Waste Lands",
-        author = "Stephen King",
-        album = null,
-        title = null,
-        genre = null,
-        narrator = null,
-        series = null,
-        part = null,
-        cover = null,
-        fileLastModified = null,
+    content =
+      BookContent(
+        positionInChapter = 0,
+        playbackSpeed = 1F,
+        addedAt = Instant.EPOCH,
+        chapters = chapters.map { it.id },
+        currentChapter = chapters.first().id,
+        isActive = true,
+        lastPlayedAt = Instant.EPOCH,
+        skipSilence = false,
+        id = BookId("book"),
+        gain = 0F,
+        metadata =
+          BookMetadata(
+            name = "The Waste Lands",
+            author = "Stephen King",
+            album = null,
+            title = null,
+            genre = null,
+            narrator = null,
+            series = null,
+            part = null,
+            cover = null,
+            fileLastModified = null,
+          ),
+        customName = null,
+        customCover = null,
       ),
-      customName = null,
-      customCover = null,
-    ),
     chapters = chapters,
   )
 }
 
-private fun chapter(id: ChapterId) = Chapter(
-  id = id,
-  name = id.value,
-  duration = 60_000,
-  fileLastModified = Instant.EPOCH,
-  markData = emptyList(),
-  fileSize = 0,
-)
+private fun chapter(id: ChapterId) =
+  Chapter(
+    id = id,
+    name = id.value,
+    duration = 60_000,
+    fileLastModified = Instant.EPOCH,
+    markData = emptyList(),
+    fileSize = 0,
+  )

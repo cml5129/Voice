@@ -1,5 +1,13 @@
 package voice.core.historyupload
 
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -18,31 +26,26 @@ import voice.core.data.repo.ListeningHistoryRepo
 import voice.core.server.VoiceServerConfig
 import voice.core.server.VoiceServerSettings
 import voice.core.server.VoiceServerStore
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class HistoryUploaderTest {
 
-  private val chapters = listOf(chapter("one", duration = 60_000), chapter("two", duration = 120_000))
+  private val chapters =
+    listOf(chapter("one", duration = 60_000), chapter("two", duration = 120_000))
   private val book = book(chapters)
   private val history = MemoryHistoryRepo()
   private val store = MemoryDataStore(HistoryUploadSettings())
-  private val serverStore = MemoryDataStore(VoiceServerSettings(url = "https://example.com", key = "key"))
+  private val serverStore =
+    MemoryDataStore(VoiceServerSettings(url = "https://example.com", key = "key"))
   private val api = RecordingApi()
-  private val uploader = HistoryUploader(
-    store = HistoryUploadStore(store),
-    serverConfig = VoiceServerConfig(VoiceServerStore(serverStore)),
-    historyRepo = history,
-    bookRepository = MemoryBookRepository(book),
-    api = api,
-    clock = Clock.fixed(Instant.parse("2026-10-28T12:00:00Z"), ZoneOffset.UTC),
-  )
+  private val uploader =
+    HistoryUploader(
+      store = HistoryUploadStore(store),
+      serverConfig = VoiceServerConfig(VoiceServerStore(serverStore)),
+      historyRepo = history,
+      bookRepository = MemoryBookRepository(book),
+      api = api,
+      clock = Clock.fixed(Instant.parse("2026-10-28T12:00:00Z"), ZoneOffset.UTC),
+    )
 
   @Test
   fun `nothing goes up without a server`() = runTest {
@@ -79,7 +82,9 @@ class HistoryUploaderTest {
   @Test
   fun `events go up once, with the book and where in it they happened`() = runTest {
     history.add(event(ListeningEvent.Type.Play, time = 1_000))
-    history.add(event(ListeningEvent.Type.Seek, time = 2_000, toChapterId = chapters[1].id, toTime = 5_000))
+    history.add(
+      event(ListeningEvent.Type.Seek, time = 2_000, toChapterId = chapters[1].id, toTime = 5_000),
+    )
 
     assertTrue(uploader.upload())
     assertTrue(uploader.upload())
@@ -149,16 +154,17 @@ class HistoryUploaderTest {
     time: Long = 0,
     toChapterId: ChapterId? = null,
     toTime: Long? = null,
-  ) = ListeningEvent(
-    bookId = book.id,
-    type = type,
-    source = ListeningEvent.Source.App,
-    atMillis = 0,
-    chapterId = chapters[0].id,
-    time = time,
-    toChapterId = toChapterId,
-    toTime = toTime,
-  )
+  ) =
+    ListeningEvent(
+      bookId = book.id,
+      type = type,
+      source = ListeningEvent.Source.App,
+      atMillis = 0,
+      chapterId = chapters[0].id,
+      time = time,
+      toChapterId = toChapterId,
+      toTime = toTime,
+    )
 }
 
 private class RecordingApi : HistoryUploadApi {
@@ -173,7 +179,9 @@ private class RecordingApi : HistoryUploadApi {
     key: String,
     batch: UploadBatch,
   ): String? {
-    error?.let { return it }
+    error?.let {
+      return it
+    }
     batches += batch
     servers += serverUrl
     keys += key
@@ -209,9 +217,13 @@ private class MemoryHistoryRepo : ListeningHistoryRepo {
 
 private class MemoryBookRepository(private val book: Book) : BookRepository {
   override fun flow(): Flow<List<Book>> = MutableStateFlow(listOf(book))
+
   override suspend fun all(): List<Book> = listOf(book)
+
   override fun flow(id: BookId): Flow<Book?> = MutableStateFlow(book.takeIf { it.id == id })
+
   override suspend fun get(id: BookId): Book? = book.takeIf { it.id == id }
+
   override suspend fun updateBook(
     id: BookId,
     update: (BookContent) -> BookContent,
@@ -220,32 +232,34 @@ private class MemoryBookRepository(private val book: Book) : BookRepository {
 
 private fun book(chapters: List<Chapter>): Book {
   return Book(
-    content = BookContent(
-      positionInChapter = 0,
-      playbackSpeed = 1F,
-      addedAt = Instant.EPOCH,
-      chapters = chapters.map { it.id },
-      currentChapter = chapters.first().id,
-      isActive = true,
-      lastPlayedAt = Instant.EPOCH,
-      skipSilence = false,
-      id = BookId("book"),
-      gain = 0F,
-      metadata = BookMetadata(
-        name = "The Waste Lands",
-        author = "Stephen King",
-        album = null,
-        title = null,
-        genre = null,
-        narrator = null,
-        series = null,
-        part = null,
-        cover = null,
-        fileLastModified = null,
+    content =
+      BookContent(
+        positionInChapter = 0,
+        playbackSpeed = 1F,
+        addedAt = Instant.EPOCH,
+        chapters = chapters.map { it.id },
+        currentChapter = chapters.first().id,
+        isActive = true,
+        lastPlayedAt = Instant.EPOCH,
+        skipSilence = false,
+        id = BookId("book"),
+        gain = 0F,
+        metadata =
+          BookMetadata(
+            name = "The Waste Lands",
+            author = "Stephen King",
+            album = null,
+            title = null,
+            genre = null,
+            narrator = null,
+            series = null,
+            part = null,
+            cover = null,
+            fileLastModified = null,
+          ),
+        customName = null,
+        customCover = null,
       ),
-      customName = null,
-      customCover = null,
-    ),
     chapters = chapters,
   )
 }
@@ -253,11 +267,12 @@ private fun book(chapters: List<Chapter>): Book {
 private fun chapter(
   name: String,
   duration: Long,
-) = Chapter(
-  id = ChapterId(name),
-  name = name,
-  duration = duration,
-  fileLastModified = Instant.EPOCH,
-  markData = emptyList(),
-  fileSize = 0,
-)
+) =
+  Chapter(
+    id = ChapterId(name),
+    name = name,
+    duration = duration,
+    fileLastModified = Instant.EPOCH,
+    markData = emptyList(),
+    fileSize = 0,
+  )

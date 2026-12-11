@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,6 +47,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -58,13 +59,12 @@ import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import voice.core.common.rootGraphAs
 import voice.core.data.BookId
-import voice.core.search.BookSearchField
+import voice.core.strings.R as StringsR
 import voice.core.ui.CenteredContent
-import voice.core.ui.icons.VoiceIcons
+import voice.core.ui.R as UiR
 import voice.features.bookOverview.di.BookOverviewGraph
 import voice.navigation.Destination
 import voice.navigation.NavEntryProvider
-import voice.core.strings.R as StringsR
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -72,19 +72,20 @@ object BookSearchProvider {
 
   @Provides
   @IntoSet
-  fun bookSearchNavEntryProvider(): NavEntryProvider<*> = NavEntryProvider<Destination.LibrarySearch> { key ->
-    NavEntry(key) {
-      BookSearchScreen()
+  fun bookSearchNavEntryProvider(): NavEntryProvider<*> =
+    NavEntryProvider<Destination.LibrarySearch> { key ->
+      NavEntry(key) {
+        BookSearchScreen()
+      }
     }
-  }
 }
 
 @Composable
 fun BookSearchScreen(modifier: Modifier = Modifier) {
-  val bookGraph = retain<BookOverviewGraph> {
-    rootGraphAs<BookOverviewGraph.Factory.Provider>()
-      .bookOverviewGraphProviderFactory.create()
-  }
+  val bookGraph =
+    retain<BookOverviewGraph> {
+      rootGraphAs<BookOverviewGraph.Factory.Provider>().bookOverviewGraphProviderFactory.create()
+    }
   val viewModel = bookGraph.bookSearchViewModel
   rememberSaveable(saver = viewModel.saver) { viewModel }
   val viewState = viewModel.state()
@@ -92,69 +93,78 @@ fun BookSearchScreen(modifier: Modifier = Modifier) {
   BookSearch(
     viewState = viewState,
     query = viewModel.query,
-    listener = object : BookSearchListener {
-      override fun onBackClick() = viewModel.onBackClick()
-      override fun onSearch() = viewModel.onSearch()
-      override fun onRecentSearchClick(recentSearch: String) = viewModel.onRecentSearchClick(recentSearch)
-      override fun onRemoveRecentSearch(recentSearch: String) = viewModel.onRemoveRecentSearch(recentSearch)
-      override fun onClearRecentSearches() = viewModel.onClearRecentSearches()
-      override fun onBrowseCategoryClick(category: BrowseCategory) = viewModel.onBrowseCategoryClick(category)
-      override fun onBrowseEntryClick(
-        category: BrowseCategory,
-        name: String,
-      ) = viewModel.onBrowseEntryClick(category, name)
+    listener =
+      object : BookSearchListener {
+        override fun onBackClick() = viewModel.onBackClick()
 
-      override fun onFilterClick(field: BookSearchField?) = viewModel.onFilterClick(field)
-      override fun onBookClick(id: BookId) = viewModel.onBookClick(id)
-      override fun onBookLongClick(id: BookId) = viewModel.onBookLongClick(id)
+        override fun onSearch() = viewModel.onSearch()
 
-      override fun onPlayClick(id: BookId) = viewModel.onPlayClick(id)
-      override fun onFoldersClick() = viewModel.onFoldersClick()
-      override fun onSearchEverythingClick() = viewModel.onSearchEverythingClick()
-    },
+        override fun onRecentSearchClick(recentSearch: String) =
+          viewModel.onRecentSearchClick(recentSearch)
+
+        override fun onRemoveRecentSearch(recentSearch: String) =
+          viewModel.onRemoveRecentSearch(recentSearch)
+
+        override fun onClearRecentSearches() = viewModel.onClearRecentSearches()
+
+        override fun onGroupClick(group: SearchGroupViewState) = viewModel.onGroupClick(group)
+
+        override fun onBookClick(id: BookId) = viewModel.onBookClick(id)
+
+        override fun onBookLongClick(id: BookId) = viewModel.onBookLongClick(id)
+
+        override fun onPlayClick(id: BookId) = viewModel.onPlayClick(id)
+
+        override fun onFoldersClick() = viewModel.onFoldersClick()
+      },
     modifier = modifier,
   )
 }
 
 internal interface BookSearchListener {
   fun onBackClick()
-  fun onSearch()
-  fun onRecentSearchClick(recentSearch: String)
-  fun onRemoveRecentSearch(recentSearch: String)
-  fun onClearRecentSearches()
-  fun onBrowseCategoryClick(category: BrowseCategory)
-  fun onBrowseEntryClick(
-    category: BrowseCategory,
-    name: String,
-  )
 
-  fun onFilterClick(field: BookSearchField?)
+  fun onSearch()
+
+  fun onRecentSearchClick(recentSearch: String)
+
+  fun onRemoveRecentSearch(recentSearch: String)
+
+  fun onClearRecentSearches()
+
+  fun onGroupClick(group: SearchGroupViewState)
+
   fun onBookClick(id: BookId)
+
   fun onBookLongClick(id: BookId)
+
   fun onPlayClick(id: BookId)
+
   fun onFoldersClick()
-  fun onSearchEverythingClick()
 
   companion object {
-    val Noop = object : BookSearchListener {
-      override fun onBackClick() {}
-      override fun onSearch() {}
-      override fun onRecentSearchClick(recentSearch: String) {}
-      override fun onRemoveRecentSearch(recentSearch: String) {}
-      override fun onClearRecentSearches() {}
-      override fun onBrowseCategoryClick(category: BrowseCategory) {}
-      override fun onBrowseEntryClick(
-        category: BrowseCategory,
-        name: String,
-      ) {}
+    val Noop =
+      object : BookSearchListener {
+        override fun onBackClick() {}
 
-      override fun onFilterClick(field: BookSearchField?) {}
-      override fun onBookClick(id: BookId) {}
-      override fun onBookLongClick(id: BookId) {}
-      override fun onPlayClick(id: BookId) {}
-      override fun onFoldersClick() {}
-      override fun onSearchEverythingClick() {}
-    }
+        override fun onSearch() {}
+
+        override fun onRecentSearchClick(recentSearch: String) {}
+
+        override fun onRemoveRecentSearch(recentSearch: String) {}
+
+        override fun onClearRecentSearches() {}
+
+        override fun onGroupClick(group: SearchGroupViewState) {}
+
+        override fun onBookClick(id: BookId) {}
+
+        override fun onBookLongClick(id: BookId) {}
+
+        override fun onPlayClick(id: BookId) {}
+
+        override fun onFoldersClick() {}
+      }
   }
 }
 
@@ -167,25 +177,24 @@ internal fun BookSearch(
 ) {
   val keyboard = LocalSoftwareKeyboardController.current
   // scrolling the results means reading them, so the keyboard makes room
-  val hideKeyboardOnScroll = remember(keyboard) {
-    object : NestedScrollConnection {
-      override fun onPreScroll(
-        available: Offset,
-        source: NestedScrollSource,
-      ): Offset {
-        if (source == NestedScrollSource.UserInput && available.y != 0F) {
-          keyboard?.hide()
+  val hideKeyboardOnScroll =
+    remember(keyboard) {
+      object : NestedScrollConnection {
+        override fun onPreScroll(
+          available: Offset,
+          source: NestedScrollSource,
+        ): Offset {
+          if (source == NestedScrollSource.UserInput && available.y != 0F) {
+            keyboard?.hide()
+          }
+          return Offset.Zero
         }
-        return Offset.Zero
       }
     }
-  }
   CenteredContent(modifier = modifier) { horizontalPadding ->
     Column(
-      modifier = Modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.surface)
-        .statusBarsPadding(),
+      modifier =
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).statusBarsPadding(),
     ) {
       SearchField(
         query = query,
@@ -194,14 +203,22 @@ internal fun BookSearch(
           listener.onSearch()
         },
         onBackClick = listener::onBackClick,
-        modifier = Modifier.padding(start = horizontalPadding, end = horizontalPadding, top = 8.dp, bottom = 16.dp),
+        modifier =
+          Modifier.padding(
+            start = horizontalPadding,
+            end = horizontalPadding,
+            top = 8.dp,
+            bottom = 16.dp,
+          ),
       )
       Surface(
-        modifier = Modifier
-          .fillMaxSize()
-          .nestedScroll(hideKeyboardOnScroll),
+        modifier = Modifier.fillMaxSize().nestedScroll(hideKeyboardOnScroll),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape =
+          MaterialTheme.shapes.extraLarge.copy(
+            bottomStart = ZeroCornerSize,
+            bottomEnd = ZeroCornerSize,
+          ),
       ) {
         val contentPadding = searchContentPadding(horizontal = horizontalPadding - 4.dp)
         AnimatedContent(
@@ -211,22 +228,24 @@ internal fun BookSearch(
           label = "searchContent",
         ) { state ->
           when (state) {
-            is BookSearchViewState.Idle -> IdleSearch(
-              viewState = state,
-              contentPadding = contentPadding,
-              listener = listener,
-            )
-            is BookSearchViewState.Results -> SearchResults(
-              viewState = state,
-              contentPadding = contentPadding,
-              listener = listener,
-            )
-            is BookSearchViewState.NoResults -> NoResults(
-              viewState = state,
-              contentPadding = contentPadding,
-              onFoldersClick = listener::onFoldersClick,
-              onSearchEverythingClick = listener::onSearchEverythingClick,
-            )
+            is BookSearchViewState.Idle ->
+              IdleSearch(
+                viewState = state,
+                contentPadding = contentPadding,
+                listener = listener,
+              )
+            is BookSearchViewState.Results ->
+              SearchResults(
+                viewState = state,
+                contentPadding = contentPadding,
+                listener = listener,
+              )
+            is BookSearchViewState.NoResults ->
+              NoResults(
+                viewState = state,
+                contentPadding = contentPadding,
+                onFoldersClick = listener::onFoldersClick,
+              )
           }
         }
       }
@@ -268,55 +287,41 @@ private fun SearchField(
     // this screen is the expanded search, so the field never collapses
     searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
     onSearch = { onSearch() },
-    modifier = modifier
-      .searchBarSharedBounds(shape)
-      .fillMaxWidth()
-      .focusRequester(focusRequester),
+    modifier = modifier.searchBarSharedBounds(shape).fillMaxWidth().focusRequester(focusRequester),
     placeholder = {
       Text(stringResource(StringsR.string.library_search_hint))
     },
     leadingIcon = {
       IconButton(onClick = onBackClick) {
         Icon(
-          imageVector = VoiceIcons.ArrowBack,
+          painter = painterResource(UiR.drawable.ic_arrow_back),
           contentDescription = stringResource(StringsR.string.common_action_back),
         )
       }
     },
-    trailingIcon = if (query.text.isNotEmpty()) {
-      {
-        IconButton(
-          onClick = {
-            query.clearText()
-            focusRequester.requestFocus()
-          },
-        ) {
-          Icon(
-            imageVector = VoiceIcons.Close,
-            contentDescription = stringResource(StringsR.string.library_search_clear),
-          )
+    trailingIcon =
+      if (query.text.isNotEmpty()) {
+        {
+          IconButton(
+            onClick = {
+              query.clearText()
+              focusRequester.requestFocus()
+            },
+          ) {
+            Icon(
+              painter = painterResource(UiR.drawable.ic_close),
+              contentDescription = stringResource(StringsR.string.library_search_clear),
+            )
+          }
         }
-      }
-    } else {
-      null
-    },
+      } else {
+        null
+      },
     shape = shape,
-    colors = SearchBarDefaults.inputFieldColors(
-      focusedContainerColor = containerColor,
-      unfocusedContainerColor = containerColor,
-    ),
-  )
-}
-
-@Composable
-internal fun BookSearchField.label(): String {
-  return stringResource(
-    when (this) {
-      BookSearchField.Title -> StringsR.string.library_search_field_titles
-      BookSearchField.Author -> StringsR.string.library_search_field_authors
-      BookSearchField.Series -> StringsR.string.library_search_field_series
-      BookSearchField.Narrator -> StringsR.string.library_search_field_narrators
-      BookSearchField.Genre -> StringsR.string.library_search_field_genres
-    },
+    colors =
+      SearchBarDefaults.inputFieldColors(
+        focusedContainerColor = containerColor,
+        unfocusedContainerColor = containerColor,
+      ),
   )
 }

@@ -28,10 +28,11 @@ class SleepTimerRewindViewModel(
 
   @Composable
   internal fun viewState(): SleepTimerRewindViewState? {
-    val rewind = remember { sleepTimerRewindStore.data }.collectAsState(initial = null).value
-      ?: return null
+    val rewind =
+      remember { sleepTimerRewindStore.data }.collectAsState(initial = null).value ?: return null
     val currentBookId = remember { currentBookStore.data }.collectAsState(initial = null).value
-    // the player only seeks within the current book, and playing another one clears the offer anyway
+    // the player only seeks within the current book, and playing another one clears the offer
+    // anyway
     if (rewind.bookId != currentBookId) return null
     return SleepTimerRewindViewState(options = rewind.rewindOptions())
   }

@@ -8,6 +8,7 @@ public interface BookContentRepo {
   public fun flow(): Flow<List<BookContent>>
 
   public suspend fun all(): List<BookContent>
+
   public fun flow(id: BookId): Flow<BookContent?>
 
   public suspend fun get(id: BookId): BookContent?
@@ -17,5 +18,5 @@ public interface BookContentRepo {
 
   public suspend fun put(content: BookContent)
 
-  public suspend fun search(wordPrefixes: List<String>): List<BookId>
+  public suspend fun put(contents: List<BookContent>)
 }

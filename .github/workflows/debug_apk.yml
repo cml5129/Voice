@@ -32,8 +32,8 @@ jobs:
           echo "$DEBUG_KEYSTORE" | base64 --decode > ~/.android/debug.keystore
           keytool -list -keystore ~/.android/debug.keystore -storepass android | grep SHA-256
       - name: Build
-        run: ./gradlew :app:assembleFreeDebug
+        run: ./gradlew :app:assembleFossDebug
       - uses: actions/upload-artifact@v7
         with:
-          name: voice-free-debug
-          path: app/build/outputs/apk/free/debug/*.apk
+          name: voice-foss-debug
+          path: app/build/outputs/apk/foss/debug/*.apk
