@@ -14,4 +14,5 @@ dependencies {
   implementation(projects.core.transcript)
   implementation(projects.core.logging.api)
   implementation(libs.androidxCore)
+  implementation(libs.lifecycle.compose)
 }
