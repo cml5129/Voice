@@ -14,6 +14,7 @@ import voice.core.data.ListeningEvent
 import voice.core.data.markForPosition
 import voice.core.data.repo.BookRepository
 import voice.core.playback.PlayerController
+import voice.core.playback.ReadAlongSpeed
 import voice.core.playback.overlay
 import voice.core.playback.playstate.PlayStateManager
 import voice.core.transcript.TranscriptCue
@@ -29,6 +30,7 @@ class ReadAlongViewModel(
   private val playStateManager: PlayStateManager,
   private val transcripts: TranscriptRepository,
   private val navigator: Navigator,
+  private val readAlongSpeed: ReadAlongSpeed,
   @Assisted private val bookId: BookId,
 ) {
 
@@ -50,6 +52,10 @@ class ReadAlongViewModel(
         }
         .value
     val position = book.content.positionInChapter
+    // until the listener picks a read-along speed, it reads at the book's own one
+    val speed =
+      remember { readAlongSpeed.speed }.collectAsState().value
+        ?: persistedBook.content.playbackSpeed
     val hasChapterNames = book.chapters.sumOf { it.chapterMarks.size } > 1
     return ReadAlongViewState(
       bookName = book.content.name,
@@ -61,6 +67,7 @@ class ReadAlongViewModel(
       chapterId = chapterId,
       cues = cues,
       currentIndex = cues?.cueIndexAt(position) ?: -1,
+      speed = speed,
       playing = live?.isPlaying ?: (managerPlayState is PlayStateManager.PlayState.Playing),
     )
   }
@@ -82,6 +89,20 @@ class ReadAlongViewModel(
 
   internal fun fastForward() {
     player.fastForward()
+  }
+
+  internal fun onSpeedChange(speed: Float) {
+    readAlongSpeed.set(speed)
+  }
+
+  /** The screen is visible, also in the floating mini window: play at the read-along speed. */
+  internal fun onVisible() {
+    readAlongSpeed.onScreenVisible()
+  }
+
+  /** The screen was left, or the phone's screen turned off: back to the book's own speed. */
+  internal fun onHidden() {
+    readAlongSpeed.onScreenHidden()
   }
 
   internal fun onCloseClick() {

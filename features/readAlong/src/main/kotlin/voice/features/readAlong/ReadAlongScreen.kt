@@ -29,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,6 +49,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.navigation3.runtime.NavEntry
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -88,6 +90,12 @@ fun ReadAlongScreen(bookId: BookId) {
     retain(bookId.value) {
       rootGraphAs<Graph>().readAlongViewModelFactory.create(bookId)
     }
+  // the read-along speed plays while the screen is in sight, in the mini window too, and not once
+  // it is left or the phone's screen turns off
+  LifecycleStartEffect(viewModel) {
+    viewModel.onVisible()
+    onStopOrDispose { viewModel.onHidden() }
+  }
   val viewState = viewModel.viewState() ?: return
   KeepScreenOn(viewState.playing)
   val inPictureInPicture = rememberInPictureInPicture()
@@ -110,6 +118,7 @@ fun ReadAlongScreen(bookId: BookId) {
         onPlayPause = viewModel::playPause,
         onRewind = viewModel::rewind,
         onFastForward = viewModel::fastForward,
+        onSpeedChange = viewModel::onSpeedChange,
       )
     }
   }
@@ -138,7 +147,16 @@ private fun ReadAlongScreen(
   onPlayPause: () -> Unit,
   onRewind: () -> Unit,
   onFastForward: () -> Unit,
+  onSpeedChange: (Float) -> Unit,
 ) {
+  var showSpeedSheet by remember { mutableStateOf(false) }
+  if (showSpeedSheet) {
+    ReadAlongSpeedSheet(
+      speed = viewState.speed,
+      onSpeedChange = onSpeedChange,
+      onDismiss = { showSpeedSheet = false },
+    )
+  }
   // follows the voice until the listener scrolls away, and again once they tap a line or "Back to
   // now"
   var following by remember(viewState.chapterId) { mutableStateOf(true) }
@@ -185,6 +203,8 @@ private fun ReadAlongScreen(
     bottomBar = {
       Controls(
         playing = viewState.playing,
+        speed = viewState.speed,
+        onSpeedClick = { showSpeedSheet = true },
         onPlayPause = onPlayPause,
         onRewind = onRewind,
         onFastForward = onFastForward,
@@ -315,6 +335,8 @@ private fun Line(
 @Composable
 private fun Controls(
   playing: Boolean,
+  speed: Float,
+  onSpeedClick: () -> Unit,
   onPlayPause: () -> Unit,
   onRewind: () -> Unit,
   onFastForward: () -> Unit,
@@ -347,6 +369,12 @@ private fun Controls(
             contentDescription = stringResource(R.string.playback_action_fast_forward),
           )
         }
+      }
+      TextButton(
+        onClick = onSpeedClick,
+        modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
+      ) {
+        Text(formatSpeed(speed), style = MaterialTheme.typography.titleMedium)
       }
     }
   }
