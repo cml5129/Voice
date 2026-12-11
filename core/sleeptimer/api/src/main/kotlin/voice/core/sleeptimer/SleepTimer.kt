@@ -1,16 +1,19 @@
 package voice.core.sleeptimer
 
-import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration
+import kotlinx.coroutines.flow.StateFlow
 
 interface SleepTimer {
   val state: StateFlow<SleepTimerState>
+
   fun enable(mode: SleepTimerMode)
+
   fun disable()
 
   /**
-   * The listener did something that shows they are still awake, like skipping or changing the volume. A running
-   * countdown then starts over at its full length, unless [SleepTimerPreference.restartWhenAwake] is turned off.
+   * The listener did something that shows they are still awake, like skipping or changing the
+   * volume. A running countdown then starts over at its full length, unless
+   * [SleepTimerPreference.restartWhenAwake] is turned off.
    */
   fun onListenerAwake()
 }
@@ -18,22 +21,25 @@ interface SleepTimer {
 sealed interface SleepTimerState {
 
   data object Disabled : SleepTimerState
+
   sealed interface Enabled : SleepTimerState {
     data object WithEndOfChapter : Enabled
 
-    @JvmInline
-    value class WithDuration(val leftDuration: Duration) : Enabled
+    @JvmInline value class WithDuration(val leftDuration: Duration) : Enabled
   }
 
   val enabled: Boolean
-    get() = when (this) {
-      Disabled -> false
-      is Enabled -> true
-    }
+    get() =
+      when (this) {
+        Disabled -> false
+        is Enabled -> true
+      }
 }
 
 sealed interface SleepTimerMode {
   data class TimedWithDuration(val duration: Duration) : SleepTimerMode
+
   data object TimedWithDefault : SleepTimerMode
+
   object EndOfChapter : SleepTimerMode
 }

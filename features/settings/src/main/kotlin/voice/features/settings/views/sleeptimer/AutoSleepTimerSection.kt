@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -18,11 +19,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -42,8 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -52,21 +53,22 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import java.time.LocalTime
+import voice.core.strings.R as StringsR
 import voice.core.ui.AuroraBackground
 import voice.core.ui.NightTheme
+import voice.core.ui.R as UiR
 import voice.core.ui.ShapedIcon
 import voice.core.ui.ThemeColorScheme
 import voice.core.ui.VoiceTheme
-import voice.core.ui.icons.VoiceIcons
 import voice.core.ui.rememberAnimationClock
 import voice.features.settings.SettingsViewState
-import voice.features.settings.views.IslandShape
 import voice.features.settings.views.IslandSwitchRow
 import voice.features.settings.views.TimePickerDialog
-import java.time.LocalTime
-import voice.core.strings.R as StringsR
 
-/** Turning it on turns the island into a night sky with twinkling stars, whatever the app's theme. */
+/**
+ * Turning it on turns the island into a night sky with twinkling stars, whatever the app's theme.
+ */
 @Composable
 internal fun AutoSleepTimerSection(
   viewState: SettingsViewState.AutoSleepTimerViewState,
@@ -82,16 +84,17 @@ internal fun AutoSleepTimerSection(
   val night = viewState.enabled
   NightTheme(themeColorScheme = themeColorScheme, night = night) {
     // read while drawing, so fading doesn't recompose everything with every frame
-    val skyAlpha = animateFloatAsState(
-      targetValue = if (night) 1F else 0F,
-      animationSpec = tween(durationMillis = 1200),
-      label = "skyAlpha",
-    )
+    val skyAlpha =
+      animateFloatAsState(
+        targetValue = if (night) 1F else 0F,
+        animationSpec = tween(durationMillis = 1200),
+        label = "skyAlpha",
+      )
     val showSky by remember { derivedStateOf { skyAlpha.value > 0F } }
     val clock = rememberAnimationClock(running = night)
     Surface(
       modifier = modifier.fillMaxWidth(),
-      shape = IslandShape,
+      shape = MaterialTheme.shapes.extraLargeIncreased,
       color = MaterialTheme.colorScheme.surfaceContainerHigh,
       contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -100,9 +103,8 @@ internal fun AutoSleepTimerSection(
           AuroraBackground(
             clock = { clock.value },
             showStars = night,
-            modifier = Modifier
-              .matchParentSize()
-              .graphicsLayer { alpha = skyAlpha.value },
+            modifier = Modifier.matchParentSize().graphicsLayer { alpha = skyAlpha.value },
+            starInsets = WindowInsets(0),
           )
         }
         Column(Modifier.padding(vertical = 12.dp)) {
@@ -114,7 +116,7 @@ internal fun AutoSleepTimerSection(
             onCheckedChange = onEnabledChange,
             leading = {
               ShapedIcon(
-                icon = VoiceIcons.Bedtime,
+                icon = UiR.drawable.ic_bedtime,
                 shape = MaterialShapes.Cookie7Sided,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -137,7 +139,7 @@ internal fun AutoSleepTimerSection(
           ) {
             TimeTile(
               modifier = Modifier.weight(1F),
-              icon = VoiceIcons.Bedtime,
+              icon = UiR.drawable.ic_bedtime,
               shape = MaterialShapes.Circle,
               iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
               iconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -148,7 +150,7 @@ internal fun AutoSleepTimerSection(
             )
             TimeTile(
               modifier = Modifier.weight(1F),
-              icon = VoiceIcons.LightMode,
+              icon = UiR.drawable.ic_light_mode,
               shape = MaterialShapes.Sunny,
               iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
               iconContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -163,25 +165,33 @@ internal fun AutoSleepTimerSection(
               ShakeHint()
               Spacer(Modifier.height(8.dp))
               IslandSwitchRow(
-                title = stringResource(StringsR.string.settings_auto_sleep_timer_listening_check_title),
+                title =
+                  stringResource(StringsR.string.settings_auto_sleep_timer_listening_check_title),
                 checked = viewState.listeningCheck,
                 onCheckedChange = onListeningCheckChange,
                 leading = {
                   ShapedIcon(
-                    icon = VoiceIcons.Headphones,
+                    icon = UiR.drawable.ic_headphones,
                     shape = MaterialShapes.Circle,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                   )
                 },
                 summary = {
-                  Text(stringResource(StringsR.string.settings_auto_sleep_timer_listening_check_summary))
+                  Text(
+                    stringResource(
+                      StringsR.string.settings_auto_sleep_timer_listening_check_summary,
+                    ),
+                  )
                 },
               )
               AnimatedVisibility(visible = viewState.listeningCheck) {
                 Column {
                   Spacer(Modifier.height(8.dp))
-                  MorningCheckRow(checked = viewState.morningCheck, onCheckedChange = onMorningCheckChange)
+                  MorningCheckRow(
+                    checked = viewState.morningCheck,
+                    onCheckedChange = onMorningCheckChange,
+                  )
                 }
               }
             }
@@ -189,19 +199,24 @@ internal fun AutoSleepTimerSection(
           Spacer(Modifier.height(8.dp))
           // applies to every timer, not only the automatic one
           IslandSwitchRow(
-            title = stringResource(StringsR.string.settings_auto_sleep_timer_restart_when_awake_title),
+            title =
+              stringResource(StringsR.string.settings_auto_sleep_timer_restart_when_awake_title),
             checked = viewState.restartWhenAwake,
             onCheckedChange = onRestartWhenAwakeChange,
             leading = {
               ShapedIcon(
-                icon = VoiceIcons.History,
+                icon = UiR.drawable.ic_history,
                 shape = MaterialShapes.Cookie9Sided,
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
               )
             },
             summary = {
-              Text(stringResource(StringsR.string.settings_auto_sleep_timer_restart_when_awake_summary))
+              Text(
+                stringResource(
+                  StringsR.string.settings_auto_sleep_timer_restart_when_awake_summary,
+                ),
+              )
             },
           )
           Spacer(Modifier.height(4.dp))
@@ -213,7 +228,7 @@ internal fun AutoSleepTimerSection(
 
 @Composable
 private fun TimeTile(
-  icon: ImageVector,
+  @DrawableRes icon: Int,
   shape: RoundedPolygon,
   iconContainerColor: Color,
   iconContentColor: Color,
@@ -224,23 +239,25 @@ private fun TimeTile(
   modifier: Modifier = Modifier,
 ) {
   var showTimePicker by remember { mutableStateOf(false) }
-  val alpha by animateFloatAsState(
-    targetValue = if (enabled) 1F else 0.5F,
-    label = "timeTileAlpha",
-  )
+  val alpha by
+    animateFloatAsState(
+      targetValue = if (enabled) 1F else 0.5F,
+      label = "timeTileAlpha",
+    )
   val timeFormatter = rememberLocalTimeFormatter()
   Column(
-    modifier = modifier
-      .graphicsLayer { this.alpha = alpha }
-      .clip(RoundedCornerShape(24.dp))
-      .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.8F))
-      .clickable(
-        enabled = enabled,
-        onClickLabel = label,
-        role = Role.Button,
-        onClick = { showTimePicker = true },
-      )
-      .padding(16.dp),
+    modifier =
+      modifier
+        .graphicsLayer { this.alpha = alpha }
+        .clip(MaterialTheme.shapes.largeIncreased)
+        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.8F))
+        .clickable(
+          enabled = enabled,
+          onClickLabel = label,
+          role = Role.Button,
+          onClick = { showTimePicker = true },
+        )
+        .padding(16.dp),
   ) {
     ShapedIcon(
       icon = icon,
@@ -283,7 +300,7 @@ private fun ShakeHint() {
   ) {
     Icon(
       modifier = Modifier.size(20.dp),
-      imageVector = VoiceIcons.Vibration,
+      painter = painterResource(UiR.drawable.ic_vibration),
       contentDescription = null,
     )
     Text(
@@ -295,7 +312,8 @@ private fun ShakeHint() {
 }
 
 /**
- * The question comes as a notification, so turning it on asks for that, and while it's missing, the row says so.
+ * The question comes as a notification, so turning it on asks for that, and while it's missing, the
+ * row says so.
  */
 @Composable
 private fun MorningCheckRow(
@@ -304,9 +322,10 @@ private fun MorningCheckRow(
 ) {
   val context = LocalContext.current
   var canNotify by remember { mutableStateOf(context.canPostNotifications()) }
-  val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-    canNotify = granted
-  }
+  val permissionLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      canNotify = granted
+    }
   LifecycleResumeEffect(Unit) {
     canNotify = context.canPostNotifications()
     onPauseOrDispose {}
@@ -325,7 +344,7 @@ private fun MorningCheckRow(
     },
     leading = {
       ShapedIcon(
-        icon = VoiceIcons.Notifications,
+        icon = UiR.drawable.ic_notifications,
         shape = MaterialShapes.Circle,
         containerColor = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -336,11 +355,12 @@ private fun MorningCheckRow(
         Text(stringResource(StringsR.string.settings_auto_sleep_timer_morning_check_summary))
         if (checked && !canNotify) {
           Text(
-            text = stringResource(StringsR.string.settings_auto_sleep_timer_morning_check_notifications_off),
+            text =
+              stringResource(
+                StringsR.string.settings_auto_sleep_timer_morning_check_notifications_off,
+              ),
             color = MaterialTheme.colorScheme.error,
-            modifier = Modifier
-              .padding(top = 4.dp)
-              .clickable(onClick = ::askForNotifications),
+            modifier = Modifier.padding(top = 4.dp).clickable(onClick = ::askForNotifications),
           )
         }
       }
@@ -350,7 +370,8 @@ private fun MorningCheckRow(
 
 private fun Context.canPostNotifications(): Boolean {
   return Build.VERSION.SDK_INT < 33 ||
-    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+      PackageManager.PERMISSION_GRANTED
 }
 
 @Composable

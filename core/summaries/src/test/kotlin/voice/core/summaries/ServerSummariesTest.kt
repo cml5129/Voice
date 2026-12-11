@@ -1,12 +1,12 @@
 package voice.core.summaries
 
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
 import voice.core.data.ChapterId
 import voice.core.data.MarkData
 import voice.core.transcript.TranscriptFiles
-import java.nio.file.Files
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class ServerSummariesTest {
 
@@ -31,7 +31,8 @@ class ServerSummariesTest {
        "chapters":[{"title":"One","startMs":0,"endMs":2400000,"summary":"Roland walks."},
                    {"title":"Two","startMs":2401200,"endMs":4200000,"summary":"Eddie carves."}],
        "halfHours":[{"startMs":0,"endMs":1800000,"summary":"The first half hour."}]}
-      """.trimIndent(),
+      """
+        .trimIndent(),
     )
 
     val result = summaries.forBook(book)
@@ -54,7 +55,8 @@ class ServerSummariesTest {
       """
       {"model":"m","chapters":[{"startMs":0,"endMs":3600000,"summary":"B."}],
        "halfHours":[{"startMs":0,"endMs":1800000,"summary":"H."}]}
-      """.trimIndent(),
+      """
+        .trimIndent(),
     )
 
     val result = summaries.forBook(book)

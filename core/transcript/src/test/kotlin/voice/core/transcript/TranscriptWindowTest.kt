@@ -5,12 +5,13 @@ import kotlin.test.assertEquals
 
 class TranscriptWindowTest {
 
-  private val cues = listOf(
-    TranscriptCue(timestampStartMs = 0, timestampEndMs = 10_000, text = "one"),
-    TranscriptCue(timestampStartMs = 10_000, timestampEndMs = 20_000, text = "two"),
-    TranscriptCue(timestampStartMs = 20_000, timestampEndMs = 30_000, text = "three"),
-    TranscriptCue(timestampStartMs = 30_000, timestampEndMs = 40_000, text = "four"),
-  )
+  private val cues =
+    listOf(
+      TranscriptCue(timestampStartMs = 0, timestampEndMs = 10_000, text = "one"),
+      TranscriptCue(timestampStartMs = 10_000, timestampEndMs = 20_000, text = "two"),
+      TranscriptCue(timestampStartMs = 20_000, timestampEndMs = 30_000, text = "three"),
+      TranscriptCue(timestampStartMs = 30_000, timestampEndMs = 40_000, text = "four"),
+    )
 
   @Test
   fun `returns only cues within the preceding window`() {

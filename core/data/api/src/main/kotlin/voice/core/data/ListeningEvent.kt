@@ -3,16 +3,16 @@ package voice.core.data
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import java.time.Instant
 import kotlin.math.absoluteValue
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /**
  * Something that happened while listening to a book. The history turns these into stretches of
  * listening, so that a lost place can be found again.
  *
- * [chapterId] and [time] are where playback was when the event happened. For
- * jumps, [toChapterId] and [toTime] are where playback went.
+ * [chapterId] and [time] are where playback was when the event happened. For jumps, [toChapterId]
+ * and [toTime] are where playback went.
  */
 @Entity(
   tableName = "listening_event",
@@ -27,8 +27,7 @@ public data class ListeningEvent(
   val time: Long,
   val toChapterId: ChapterId? = null,
   val toTime: Long? = null,
-  @PrimaryKey(autoGenerate = true)
-  val id: Long = 0,
+  @PrimaryKey(autoGenerate = true) val id: Long = 0,
 ) {
 
   public enum class Type {
@@ -55,7 +54,10 @@ public data class ListeningEvent(
     /** The listener said the morning check was right: they lost track of the book at this place. */
     MorningCheckRight,
 
-    /** The listener said the morning check was wrong: they didn't lose track of the book at this place. */
+    /**
+     * The listener said the morning check was wrong: they didn't lose track of the book at this
+     * place.
+     */
     MorningCheckWrong,
   }
 
@@ -78,7 +80,8 @@ public data class ListeningEvent(
   }
 }
 
-public val ListeningEvent.at: Instant get() = Instant.ofEpochMilli(atMillis)
+public val ListeningEvent.at: Instant
+  get() = Instant.fromEpochMilliseconds(atMillis)
 
 private val minimumJump = 30.seconds
 
@@ -92,8 +95,7 @@ public fun ListeningEvent.isUndoableJump(): Boolean {
   return when (type) {
     ListeningEvent.Type.ChapterChange,
     ListeningEvent.Type.BookmarkJump,
-    ListeningEvent.Type.FellAsleep,
-    -> true
+    ListeningEvent.Type.FellAsleep -> true
     ListeningEvent.Type.Seek -> {
       val toChapterId = toChapterId
       val toTime = toTime
@@ -108,4 +110,6 @@ public fun isBigJump(
   fromTime: Long,
   toChapterId: ChapterId,
   toTime: Long,
-): Boolean = toChapterId != fromChapterId || (toTime - fromTime).absoluteValue >= minimumJump.inWholeMilliseconds
+): Boolean =
+  toChapterId != fromChapterId ||
+    (toTime - fromTime).absoluteValue >= minimumJump.inWholeMilliseconds

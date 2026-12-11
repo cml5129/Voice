@@ -58,6 +58,7 @@
     <string name="audiobookshelf.status.needs_login">Серверот бара повторно да се најавите</string>
     <string name="audiobookshelf.status.offline">Серверот моментално не е достапен. Преземените книги сè уште може да се слушаат.</string>
     <string name="audiobookshelf.status.syncing">Се синхронизира…</string>
+    <string name="author.wikipedia">Прочитај повеќе на Википедија</string>
     <string name="book.category.action.mark_completed">Обележи како завршена</string>
     <string name="book.category.action.mark_current">Обележи како тековна</string>
     <string name="book.category.action.mark_not_started">Обележи како непочната</string>
@@ -73,10 +74,17 @@
     <string name="book.download.stop">Запри го преземањето</string>
     <string name="book.download.waiting_for_connection">Се чека врска</string>
     <string name="book.download.waiting_for_wifi">Се чека Wi-Fi</string>
+    <string name="book.edit.author.label">Автор</string>
     <string name="book.edit.cover.file">Корица од датотечен систем</string>
     <string name="book.edit.cover.internet">Корица од Интернет</string>
-    <string name="book.edit.name.label">Име</string>
-    <string name="book.edit.rename">Преименувај</string>
+    <string name="book.edit.part.label">Дел</string>
+    <string name="book.edit.series.label">Серијал</string>
+    <string name="book.edit.server.failed">Не успеавме да зачуваме на вашиот сервер. Обидете се повторно.</string>
+    <string name="book.edit.server.not_allowed">Вашата сметка на серверот нема дозвола да менува книги.</string>
+    <string name="book.edit.title.label">Наслов</string>
+    <string name="book.hide">Скриј од библиотеката</string>
+    <string name="book.select">Избери</string>
+    <string name="book.show">Прикажи во библиотеката</string>
     <string name="book.source.device">На овој уред</string>
     <string name="book.source.server_downloaded">%s · преземено</string>
     <string name="bookmark.action.add_note">Додај белешка</string>
@@ -123,7 +131,6 @@
     <string name="common.action.save">Зачувај</string>
     <string name="common.dialog.cancel">Откажи</string>
     <string name="common.dialog.confirm">Намести</string>
-    <string name="common.dialog.ok">ОК</string>
     <string name="common.error.generic.message">Настана грешка 😢</string>
     <string name="common.error.generic.retry">Пробај повторно</string>
     <string name="cover.crop.hint">Повлечете за поместување. Стиснете со два прста или повлечете агол за промена на големината.</string>
@@ -146,8 +153,14 @@
     <string name="folder.add.action.audiobookshelf">Поврзи го Audiobookshelf</string>
     <string name="folder.add.action.file">Наместо тоа, додај една датотека</string>
     <string name="folder.add.action.folder">Избери фолдер</string>
+    <string name="folder.add.help.answer.no_files">Сè уште немам аудио книги</string>
+    <string name="folder.add.help.answer.not_found">Не можам да ги најдам</string>
+    <string name="folder.add.help.answer.other_app">Во друга апликација се</string>
     <string name="folder.add.help.computer">Вашите аудио книги сè уште се на компјутерот? Прво копирајте ги на телефонот, на пример во фолдерот Audiobooks.</string>
     <string name="folder.add.help.download">Android не дозволува апликациите сами да го отвораат фолдерот Download. Изберете фолдер во него.</string>
+    <string name="folder.add.help.no_files">Voice пушта датотеки со аудио книги од вашиот телефон. На LibriVox можете бесплатно да преземете илјадници.</string>
+    <string name="folder.add.help.other_app">Книгите од апликации како Audible или Spotify се пуштаат само во тие апликации. Voice пушта датотеки со аудио книги, како MP3 или M4B.</string>
+    <string name="folder.add.help.survey">Кажи ни повеќе</string>
     <string name="folder.add.help.title">Не ги најдовте вашите аудио книги?</string>
     <string name="folder.add.no_picker.message">Voice ги отвора вашите аудио книги преку избирачот на датотеки на Android. Без него, Voice не може да ги отвори вашите фолдери и датотеки.</string>
     <string name="folder.add.no_picker.title">Овој уред нема избирач на датотеки</string>
@@ -227,7 +240,13 @@
     <string name="history.source.unplugged">Аудио уредот е откачен</string>
     <string name="history.source.watch">Часовник</string>
     <string name="history.source.widget">Виџет</string>
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d серијал</item>
+        <item quantity="other">%d серијали</item>
+    </plurals>
     <string name="library.book.downloading">Се презема</string>
+    <string name="library.book.hidden">Скриена</string>
+    <string name="library.book.hidden.message">Книгата „%1$s“ е скриена</string>
     <string name="library.book.offline">Недостапно без интернет</string>
     <string name="library.category.completed.title">Завршени</string>
     <string name="library.category.current.title">Тековни</string>
@@ -237,9 +256,14 @@
     <string name="library.empty.title">Не се пронајдени аудио книги</string>
     <string name="library.empty.message">Voice не може да најде аудио книги во вашите фолдери. Проверете дали датотеките сè уште се таму или додајте фолдер.</string>
     <string name="library.empty.action">Прикажи фолдери</string>
+    <string name="library.filter">Филтер</string>
+    <string name="library.filter.group_by">Групирај според</string>
+    <string name="library.filter.group_by.author">Автор</string>
+    <string name="library.filter.group_by.series">Серијал</string>
+    <string name="library.filter.hidden_books">Скриени книги</string>
+    <string name="library.filter.not_downloaded">Непреземени</string>
+    <string name="library.filter.show">Прикажи</string>
     <string name="library.folders.title">Фолдери со аудио книги</string>
-    <string name="library.folders.moved.dialog.title">Фолдерите со аудио книги се преместени</string>
-    <string name="library.folders.moved.dialog.message">Сега можете да управувате со фолдерите со аудио книги во Поставки.</string>
     <string name="library.folders.no_access">Нема пристап</string>
     <string name="library.folders.no_access.action">Дозволи пристап</string>
     <string name="library.folders.no_access.badge">Повторно дозволете пристап до вашите фолдери</string>
@@ -251,7 +275,12 @@
         <item quantity="one">%d книга во тек</item>
         <item quantity="other">%d книги во тек</item>
     </plurals>
-    <string name="library.search.browse.title">Прегледај</string>
+    <string name="library.header.listened_this_week">%s оваа недела</string>
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d скриена книга</item>
+        <item quantity="other">%d скриени книги</item>
+    </plurals>
+    <string name="library.no_author">Без автор</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d книга</item>
         <item quantity="other">%d книги</item>
@@ -260,28 +289,42 @@
         <item quantity="one">%d завршена</item>
         <item quantity="other">%d завршени</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d во тек</item>
-        <item quantity="other">%d во тек</item>
-    </plurals>
     <string name="library.search.clear">Исчисти го пребарувањето</string>
-    <string name="library.search.field.all">Сите</string>
-    <string name="library.search.field.authors">Автори</string>
-    <string name="library.search.field.genres">Жанрови</string>
-    <string name="library.search.field.narrators">Наратори</string>
-    <string name="library.search.field.series">Серијали</string>
-    <string name="library.search.field.titles">Наслови</string>
     <string name="library.search.hint">Пребарајте ја вашата библиотека</string>
+    <string name="library.search.match.chapter">Поглавје · %s</string>
     <string name="library.search.match.genre">Жанр · %s</string>
     <string name="library.search.match.narrator">Нарира %s</string>
     <string name="library.search.match.series">Серијал · %s</string>
     <string name="library.search.no_results.folders_hint">Не е на листата? Можеби нејзиниот фолдер сè уште не е додаден во Voice.</string>
-    <string name="library.search.no_results.message">Пребарувањето опфаќа наслови, автори, наратори, серијали и жанрови.</string>
-    <string name="library.search.no_results.search_everything">Пребарај сè</string>
+    <string name="library.search.no_results.message">Пребарувањето опфаќа наслови, автори, наратори, серијали, жанрови и поглавја.</string>
     <string name="library.search.no_results.title">Ниедна книга не одговара на „%s“</string>
     <string name="library.search.recent.clear_all">Избриши сè</string>
     <string name="library.search.recent.remove">Отстрани %s</string>
     <string name="library.search.recent.title">Скорешни</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">Авторот е поставен за %d книга</item>
+        <item quantity="other">Авторот е поставен за %d книги</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="one">%d избрана</item>
+        <item quantity="other">%d избрани</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="one">%d книга е скриена</item>
+        <item quantity="other">%d книги се скриени</item>
+    </plurals>
+    <string name="library.selection.hide">Скриј</string>
+    <string name="library.selection.select_all">Избери ги сите</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">Серијалот е поставен за %d книга</item>
+        <item quantity="other">Серијалот е поставен за %d книги</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">Не успеавме да зачуваме %d книга на вашиот сервер</item>
+        <item quantity="other">Не успеавме да зачуваме %d книги на вашиот сервер</item>
+    </plurals>
+    <string name="library.selection.show">Прикажи</string>
+    <string name="library.series.hidden.message">Серијалот „%1$s“ е скриен</string>
     <string name="library.storage_permission_bug.action">Дај дозвола</string>
     <string name="library.storage_permission_bug.message">Кај некои уреди, на една системска апликација ѝ недостасува потребната дозвола за пристап до надворешната меморија. Овој пристап му е потребен на Voice за да ги вчита вашите аудио книги.</string>
     <string name="library.storage_permission_bug.title">Потребна е дозвола</string>
@@ -289,6 +332,93 @@
     <string name="library.survey.message">Неколку кратки прашања помагаат да се одлучи што следува.</string>
     <string name="library.survey.open">Пополни ја анкетата</string>
     <string name="library.survey.title">Помогнете да се обликува Voice</string>
+    <string name="listening_stats.all_time">Вкупно</string>
+    <string name="listening_stats.books_finished">Завршени книги</string>
+    <string name="listening_stats.change.less_month">помалку од минатиот месец</string>
+    <string name="listening_stats.change.less_month_before">помалку од месецот претходно</string>
+    <string name="listening_stats.change.less_week">помалку од минатата недела</string>
+    <string name="listening_stats.change.less_week_before">помалку од неделата претходно</string>
+    <string name="listening_stats.change.less_year">помалку од минатата година</string>
+    <string name="listening_stats.change.less_year_before">помалку од годината претходно</string>
+    <string name="listening_stats.change.more_month">повеќе од минатиот месец</string>
+    <string name="listening_stats.change.more_month_before">повеќе од месецот претходно</string>
+    <string name="listening_stats.change.more_week">повеќе од минатата недела</string>
+    <string name="listening_stats.change.more_week_before">повеќе од неделата претходно</string>
+    <string name="listening_stats.change.more_year">повеќе од минатата година</string>
+    <string name="listening_stats.change.more_year_before">повеќе од годината претходно</string>
+    <string name="listening_stats.counts_since">Voice го брои слушањето од %s.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="one">во %d ден</item>
+        <item quantity="other">во %d дена</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">во %1$d од %2$d ден</item>
+        <item quantity="other">во %1$d од %2$d дена</item>
+    </plurals>
+    <string name="listening_stats.earlier">Порано</string>
+    <string name="listening_stats.empty">Сè уште нема ништо. Пуштете нешто и ова ќе се пополни.</string>
+    <string name="listening_stats.forecast.date">Со вашето темпо, ќе ја завршите на %s</string>
+    <string name="listening_stats.forecast.left">Уште %s</string>
+    <string name="listening_stats.forecast.today">Со вашето темпо, ќе ја завршите денес</string>
+    <string name="listening_stats.forecast.tomorrow">Со вашето темпо, ќе ја завршите утре</string>
+    <string name="listening_stats.forecast.weekday">Со вашето темпо, ќе ја завршите во %s</string>
+    <string name="listening_stats.later">Подоцна</string>
+    <string name="listening_stats.longest.date">на %s</string>
+    <string name="listening_stats.longest.month">во %s</string>
+    <string name="listening_stats.longest.weekday">во %s</string>
+    <string name="listening_stats.month">Месец</string>
+    <string name="listening_stats.most_listened">Најслушана</string>
+    <string name="listening_stats.name.afternoon">Слушате попладне</string>
+    <string name="listening_stats.name.afternoon_reason">%s од слушањето е попладне</string>
+    <string name="listening_stats.name.audiomaniac">Не можете без слушање</string>
+    <string name="listening_stats.name.audiomaniac_reason">%s во просечен ден</string>
+    <string name="listening_stats.name.commuter">Слушате на пат до работа</string>
+    <string name="listening_stats.name.commuter_reason">Наутро и доцна попладне во работни денови</string>
+    <string name="listening_stats.name.early_bird">Вие сте рана птица</string>
+    <string name="listening_stats.name.early_bird_reason">%s од слушањето е пред 9 часот наутро</string>
+    <string name="listening_stats.name.evening">Слушате навечер</string>
+    <string name="listening_stats.name.evening_reason">%s од слушањето е навечер</string>
+    <string name="listening_stats.name.habit">Вие сте човек на навиката</string>
+    <string name="listening_stats.name.habit_reason">Слушавте секој ден</string>
+    <string name="listening_stats.name.juggler">Жонглирате со книги</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">%d книга истовремено</item>
+        <item quantity="other">%d книги истовремено</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">Слушате маратонски</string>
+    <string name="listening_stats.name.marathon_reason">%s без пауза</string>
+    <string name="listening_stats.name.morning">Слушате наутро</string>
+    <string name="listening_stats.name.morning_reason">%s од слушањето е наутро</string>
+    <string name="listening_stats.name.night_owl">Вие сте ноќна птица</string>
+    <string name="listening_stats.name.night_owl_reason">%s од слушањето е ноќе</string>
+    <string name="listening_stats.name.speedster">Слушате со полна брзина</string>
+    <string name="listening_stats.name.speedster_reason">Слушате на %s</string>
+    <string name="listening_stats.name.weekend">Слушате за викенд</string>
+    <string name="listening_stats.name.weekend_reason">%s од слушањето е во сабота и недела</string>
+    <string name="listening_stats.part.afternoon">Попладне</string>
+    <string name="listening_stats.part.evening">Вечер</string>
+    <string name="listening_stats.part.morning">Утро</string>
+    <string name="listening_stats.part.night">Ноќ</string>
+    <string name="listening_stats.saved_at">заштедено на %s</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d ден</item>
+        <item quantity="other">%d дена</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">е вашата најдолга низа</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">по ред. Најдолгата низа: %d ден</item>
+        <item quantity="other">по ред. Најдолгата низа: %d дена</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">по ред, вашата најдолга низа</string>
+    <string name="listening_stats.stretch">без пауза</string>
+    <string name="listening_stats.this_month">Овој месец</string>
+    <string name="listening_stats.this_week">Оваа недела</string>
+    <string name="listening_stats.this_year">Оваа година</string>
+    <string name="listening_stats.title">Вашето слушање</string>
+    <string name="listening_stats.week">Недела</string>
+    <string name="listening_stats.when">Кога слушате</string>
+    <string name="listening_stats.year">Година</string>
+    <string name="listening_stats.your_day">е вашиот ден</string>
     <string name="media_session.library.recent">Скорешни</string>
     <string name="media_session.library.root">Сите аудио книги</string>
     <string name="morning_check.channel">Утринско прашање</string>
@@ -328,6 +458,12 @@
     <string name="playback.jump_back.chapter">Назад на погл. %1$d · %2$s</string>
     <string name="playback.option.skip_silence">Прескокни тишина</string>
     <string name="playback.option.volume_boost">Појачување на звук</string>
+    <string name="playback.seek_bar">Позиција</string>
+    <string name="playback.seek_bar.position">%1$s од %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d минута од %2$s</item>
+        <item quantity="other">%1$d минути од %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">Побавно</string>
     <string name="playback.speed.increase">Побрзо</string>
     <string name="playback.speed.title">Брзина на репродукција</string>
@@ -356,6 +492,21 @@
     <string name="review.prompt.stat.hours">Слушани часови</string>
     <string name="review.prompt.thanks.message">Ве носиме на Google Play…</string>
     <string name="review.prompt.thanks.title">Ви благодариме!</string>
+    <string name="series.continue">Продолжи</string>
+    <string name="series.continue_book">Продолжи со книга %s</string>
+    <string name="series.mark_completed">Обележи како завршен</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">Во %d книга ќе го изгубите местото каде што застанавте.</item>
+        <item quantity="other">Во %d книги ќе го изгубите местото каде што застанавте.</item>
+    </plurals>
+    <string name="series.mark_not_started">Обележи како непочнат</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">Во %d книга ќе го изгубите напредокот.</item>
+        <item quantity="other">Во %d книги ќе го изгубите напредокот.</item>
+    </plurals>
+    <string name="series.start">Почни</string>
+    <string name="series.start_book">Почни со книга %s</string>
+    <string name="series.up_next">Следно</string>
     <string name="settings.about.app_version.title">Верзија на апликацијата</string>
     <string name="settings.action.open">Поставки</string>
     <string name="settings.analytics_consent.description">Дозволете анонимно собирање податоци за користење за да се подобри апликацијата</string>
@@ -458,6 +609,9 @@
     <string name="support.badge.tip_jar">Тегла за бакшиш</string>
     <string name="support.badges.title">Вашата значка расте со секој месец поддршка</string>
     <string name="support.action.donate_kofi">Донирај на Ko-fi</string>
+    <string name="support.card.book.message">Voice е бесплатен и без реклами. Така останува благодарение на слушатели како вас.</string>
+    <string name="support.card.letter.action">Почасти го Paul со чај</string>
+    <string name="support.card.letter.message">Сам го правам Voice и го одржувам бесплатен и без реклами. Ако за вас вреди шолја чај, тоа ми помага да продолжам.</string>
     <string name="support.description.maintenance">Voice е бесплатен, со отворен код и го одржува еден развивач.</string>
     <string name="support.description.monthly">Месечната поддршка ми овозможува да ја планирам следната верзија, а не само следната поправка.</string>
     <string name="support.fine_print">Ова е благодарност: ништо не отклучува. Откажете во секое време на Google Play.</string>
@@ -476,6 +630,7 @@
     <string name="support.price.monthly">%1$s месечно</string>
     <string name="support.price.yearly">%1$s годишно</string>
     <string name="support.price.once">%1$s еднократно</string>
+    <string name="support.supporter.count">Повеќе од %1$d слушатели го поддржаа Voice</string>
     <string name="support.supporter.since">Поддржувач од %1$s</string>
     <string name="support.supporter.title">Го поддржувате Voice</string>
     <string name="support.thank_you.action">Назад кон слушањето</string>
@@ -495,7 +650,7 @@
     <string name="sleep_timer.dialog.action.decrement">Пократко</string>
     <string name="sleep_timer.dialog.action.increment">Подолго</string>
     <string name="sleep_timer.dialog.minutes_short">мин</string>
-    <string name="sleep_timer.dialog.shake_hint">Протресете го телефонот веднаш по истекот на тајмерот за да го рестартирате.</string>
+    <string name="sleep_timer.dialog.shake_hint">Протресете го телефонот додека звукот стивнува или притиснете Пушти веднаш потоа за да го рестартирате тајмерот.</string>
     <string name="sleep_timer.dialog.title">Тајмер за спиење</string>
     <string name="sleep_timer.end_of_chapter">Крај на поглавје</string>
     <string name="sleep_timer.rewind.dismiss">Не враќај</string>

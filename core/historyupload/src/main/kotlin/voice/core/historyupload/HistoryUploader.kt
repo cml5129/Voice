@@ -3,6 +3,9 @@ package voice.core.historyupload
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import java.time.Clock
+import java.time.ZoneId
+import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -14,13 +17,8 @@ import voice.core.data.repo.BookRepository
 import voice.core.data.repo.ListeningHistoryRepo
 import voice.core.logging.api.Logger
 import voice.core.server.VoiceServerConfig
-import java.time.Clock
-import java.time.ZoneId
-import java.util.UUID
 
-/**
- * Sends the listening history that the server doesn't have yet, in batches, oldest first.
- */
+/** Sends the listening history that the server doesn't have yet, in batches, oldest first. */
 @SingleIn(AppScope::class)
 @Inject
 public class HistoryUploader(
@@ -35,7 +33,8 @@ public class HistoryUploader(
   private val mutex = Mutex()
 
   /**
-   * False when something is still left to send because the server couldn't be reached or refused it.
+   * False when something is still left to send because the server couldn't be reached or refused
+   * it.
    */
   public suspend fun upload(): Boolean = mutex.withLock { uploadLocked() }
 
@@ -46,11 +45,12 @@ public class HistoryUploader(
     var events = historyRepo.eventsAfter(settings.uploadedUpToId(server), BATCH_SIZE)
     while (events.isNotEmpty()) {
       val books = events.map { it.bookId }.distinct().associateWith { bookRepository.get(it) }
-      val batch = UploadBatch(
-        device = device,
-        zone = ZoneId.systemDefault().id,
-        events = events.map { it.toUpload(books[it.bookId]) },
-      )
+      val batch =
+        UploadBatch(
+          device = device,
+          zone = ZoneId.systemDefault().id,
+          events = events.map { it.toUpload(books[it.bookId]) },
+        )
       val error = api.send(server.url, server.key, batch)
       if (error != null) {
         Logger.w("Listening history upload failed: $error")
@@ -75,7 +75,9 @@ public class HistoryUploader(
   }
 
   private suspend fun deviceId(settings: HistoryUploadSettings): String {
-    settings.deviceId?.let { return it }
+    settings.deviceId?.let {
+      return it
+    }
     val id = UUID.randomUUID().toString()
     return store.updateData { it.copy(deviceId = it.deviceId ?: id) }.deviceId!!
   }

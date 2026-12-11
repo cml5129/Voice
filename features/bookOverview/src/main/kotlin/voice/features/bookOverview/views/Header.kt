@@ -19,12 +19,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import voice.features.bookOverview.overview.BookOverviewCategory
 import java.text.NumberFormat
+import voice.core.data.BookCategory
+import voice.features.bookOverview.overview.nameRes
 
 @Composable
 internal fun Header(
-  category: BookOverviewCategory,
+  category: BookCategory,
   count: Int,
   modifier: Modifier = Modifier,
 ) {
@@ -38,9 +39,9 @@ internal fun Header(
     )
     Spacer(Modifier.width(10.dp))
     Text(
-      modifier = Modifier
-        .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
-        .padding(horizontal = 10.dp, vertical = 2.dp),
+      modifier =
+        Modifier.background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+          .padding(horizontal = 10.dp, vertical = 2.dp),
       // localized digits, like the counts in the other library texts
       text = remember(count) { NumberFormat.getIntegerInstance().format(count) },
       style = MaterialTheme.typography.labelLargeEmphasized,

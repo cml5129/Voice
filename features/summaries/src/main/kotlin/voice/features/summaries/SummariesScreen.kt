@@ -43,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
@@ -62,7 +63,7 @@ import voice.core.summaries.SummaryPart
 import voice.core.summaries.SummaryProvider
 import voice.core.summaries.SummarySettings
 import voice.core.ui.CoverTheme
-import voice.core.ui.icons.VoiceIcons
+import voice.core.ui.R as UiR
 import voice.navigation.Destination
 import voice.navigation.NavEntryProvider
 
@@ -77,18 +78,20 @@ object SummariesProvider {
 
   @Provides
   @IntoSet
-  fun summariesNavEntryProvider(): NavEntryProvider<*> = NavEntryProvider<Destination.Summaries> { key ->
-    NavEntry(key) {
-      SummariesScreen(bookId = key.bookId)
+  fun summariesNavEntryProvider(): NavEntryProvider<*> =
+    NavEntryProvider<Destination.Summaries> { key ->
+      NavEntry(key) {
+        SummariesScreen(bookId = key.bookId)
+      }
     }
-  }
 }
 
 @Composable
 fun SummariesScreen(bookId: BookId) {
-  val viewModel = retain(bookId.value) {
-    rootGraphAs<Graph>().summariesViewModelFactory.create(bookId)
-  }
+  val viewModel =
+    retain(bookId.value) {
+      rootGraphAs<Graph>().summariesViewModelFactory.create(bookId)
+    }
   val viewState = viewModel.viewState() ?: return
   CoverTheme(cover = viewState.cover) {
     SummariesScreen(
@@ -141,7 +144,10 @@ private fun SummariesScreen(
           },
           navigationIcon = {
             IconButton(onClick = onClose) {
-              Icon(VoiceIcons.ArrowBack, contentDescription = stringResource(R.string.common_action_back))
+              Icon(
+                painterResource(UiR.drawable.ic_arrow_back),
+                contentDescription = stringResource(R.string.common_action_back),
+              )
             }
           },
           actions = {
@@ -163,21 +169,25 @@ private fun SummariesScreen(
     },
   ) { contentPadding ->
     when {
-      !viewState.hasTranscript -> Message(stringResource(R.string.summaries_no_transcript), contentPadding)
-      !viewState.settings.configured -> Message(
-        text = stringResource(R.string.summaries_setup),
-        contentPadding = contentPadding,
-        action = stringResource(R.string.summaries_model_title) to onModelClick,
-      )
-      viewState.parts.isEmpty() -> Message(stringResource(R.string.summaries_sessions_none), contentPadding)
-      else -> PartList(
-        viewState = viewState,
-        contentPadding = contentPadding,
-        onSummarize = onSummarize,
-        onCombineClick = onCombineClick,
-        onCombineCancel = onCombineCancel,
-        onSessionPick = onSessionPick,
-      )
+      !viewState.hasTranscript ->
+        Message(stringResource(R.string.summaries_no_transcript), contentPadding)
+      !viewState.settings.configured ->
+        Message(
+          text = stringResource(R.string.summaries_setup),
+          contentPadding = contentPadding,
+          action = stringResource(R.string.summaries_model_title) to onModelClick,
+        )
+      viewState.parts.isEmpty() ->
+        Message(stringResource(R.string.summaries_sessions_none), contentPadding)
+      else ->
+        PartList(
+          viewState = viewState,
+          contentPadding = contentPadding,
+          onSummarize = onSummarize,
+          onCombineClick = onCombineClick,
+          onCombineCancel = onCombineCancel,
+          onSessionPick = onSessionPick,
+        )
     }
   }
 }
@@ -199,12 +209,13 @@ private fun PartList(
   }
   LazyColumn(
     state = listState,
-    contentPadding = PaddingValues(
-      start = 16.dp,
-      end = 16.dp,
-      top = contentPadding.calculateTopPadding() + 12.dp,
-      bottom = contentPadding.calculateBottomPadding() + 24.dp,
-    ),
+    contentPadding =
+      PaddingValues(
+        start = 16.dp,
+        end = 16.dp,
+        top = contentPadding.calculateTopPadding() + 12.dp,
+        bottom = contentPadding.calculateBottomPadding() + 24.dp,
+      ),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     if (viewState.canCombine) {
@@ -234,9 +245,11 @@ private fun CombineRow(
   ) {
     if (viewState.combining) {
       Text(
-        text = stringResource(
-          if (viewState.combineFirstPicked) R.string.summaries_combine_pick_last else R.string.summaries_combine_pick_first,
-        ),
+        text =
+          stringResource(
+            if (viewState.combineFirstPicked) R.string.summaries_combine_pick_last
+            else R.string.summaries_combine_pick_first,
+          ),
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.weight(1F),
       )
@@ -258,38 +271,52 @@ private fun PartCard(
   onSummarize: () -> Unit,
   onPick: () -> Unit,
 ) {
-  val colors = CardDefaults.cardColors(
-    containerColor = if (part.picked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-  )
+  val colors =
+    CardDefaults.cardColors(
+      containerColor =
+        if (part.picked) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceContainer,
+    )
   Card(
-    modifier = Modifier
-      .fillMaxWidth()
-      .then(if (part.pickable) Modifier.clickable(onClick = onPick) else Modifier),
+    modifier =
+      Modifier.fillMaxWidth()
+        .then(if (part.pickable) Modifier.clickable(onClick = onPick) else Modifier),
     colors = colors,
   ) {
     Column(
       modifier = Modifier.padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      val title = if (part.part.kind == SummaryKind.Combined) stringResource(R.string.summaries_combined_title) else part.title
+      val title =
+        if (part.part.kind == SummaryKind.Combined)
+          stringResource(R.string.summaries_combined_title)
+        else part.title
       if (title != null) {
         Text(title, style = MaterialTheme.typography.titleMedium)
       }
       Text(
         text = part.range,
-        style = if (title == null) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,
-        color = if (title == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        style =
+          if (title == null) MaterialTheme.typography.titleMedium
+          else MaterialTheme.typography.labelMedium,
+        color =
+          if (title == null) MaterialTheme.colorScheme.onSurface
+          else MaterialTheme.colorScheme.onSurfaceVariant,
       )
       when {
         part.summary != null -> Text(part.summary, style = MaterialTheme.typography.bodyMedium)
-        !part.heard -> Text(
-          text = stringResource(R.string.summaries_not_heard),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        !part.heard ->
+          Text(
+            text = stringResource(R.string.summaries_not_heard),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
       }
       if (part.working) {
-        Text(stringResource(R.string.summaries_working), style = MaterialTheme.typography.labelMedium)
+        Text(
+          stringResource(R.string.summaries_working),
+          style = MaterialTheme.typography.labelMedium,
+        )
         LinearProgressIndicator(Modifier.fillMaxWidth())
       }
       if (part.error != null) {
@@ -301,7 +328,12 @@ private fun PartCard(
       }
       if (part.canSummarize) {
         TextButton(onClick = onSummarize, modifier = Modifier.align(Alignment.End)) {
-          Text(stringResource(if (part.summary == null) R.string.summaries_action_summarize else R.string.summaries_action_update))
+          Text(
+            stringResource(
+              if (part.summary == null) R.string.summaries_action_summarize
+              else R.string.summaries_action_update,
+            ),
+          )
         }
       }
     }
@@ -315,13 +347,13 @@ private fun Message(
   action: Pair<String, () -> Unit>? = null,
 ) {
   Box(
-    modifier = Modifier
-      .fillMaxSize()
-      .padding(contentPadding)
-      .padding(24.dp),
+    modifier = Modifier.fillMaxSize().padding(contentPadding).padding(24.dp),
     contentAlignment = Alignment.Center,
   ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
       Text(text, style = MaterialTheme.typography.bodyLarge)
       if (action != null) {
         TextButton(onClick = action.second) {
@@ -414,10 +446,10 @@ private fun ProviderRow(
   onClick: () -> Unit,
 ) {
   Row(
-    modifier = Modifier
-      .fillMaxWidth()
-      .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-      .padding(vertical = 4.dp),
+    modifier =
+      Modifier.fillMaxWidth()
+        .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+        .padding(vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     RadioButton(selected = selected, onClick = null)
@@ -427,15 +459,18 @@ private fun ProviderRow(
 
 // product names, the same in every language
 @Composable
-private fun providerName(provider: SummaryProvider): String = when (provider) {
-  SummaryProvider.Server -> stringResource(R.string.settings_server_title)
-  SummaryProvider.Haiku -> "Claude Haiku"
-  SummaryProvider.Sonnet -> "Claude Sonnet"
-  SummaryProvider.Ollama -> "Ollama"
-}
+private fun providerName(provider: SummaryProvider): String =
+  when (provider) {
+    SummaryProvider.Server -> stringResource(R.string.settings_server_title)
+    SummaryProvider.Haiku -> "Claude Haiku"
+    SummaryProvider.Sonnet -> "Claude Sonnet"
+    SummaryProvider.Ollama -> "Ollama"
+  }
 
-private fun SummaryKind.label(): Int = when (this) {
-  SummaryKind.Chapter -> R.string.playback_chapters_title
-  SummaryKind.HalfHour -> R.string.summaries_tab_half_hours
-  SummaryKind.Session, SummaryKind.Combined -> R.string.summaries_tab_sessions
-}
+private fun SummaryKind.label(): Int =
+  when (this) {
+    SummaryKind.Chapter -> R.string.playback_chapters_title
+    SummaryKind.HalfHour -> R.string.summaries_tab_half_hours
+    SummaryKind.Session,
+    SummaryKind.Combined -> R.string.summaries_tab_sessions
+  }

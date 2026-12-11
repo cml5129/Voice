@@ -28,18 +28,22 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import voice.core.ui.icons.VoiceIcons
-import voice.features.playbackScreen.view.RollingText
 import java.text.DecimalFormat
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import voice.core.strings.R as StringsR
+import voice.core.ui.R as UiR
+import voice.features.playbackScreen.view.RollingText
 
 private const val MIN_SPEED = 0.5F
 private const val MAX_SPEED = 3.5F
@@ -54,29 +58,29 @@ internal fun SpeedSheet(
 ) {
   val speedFormat = remember { DecimalFormat("0.0#") }
   val speed = dialogState.speed
+  val speedText = speedFormat.format(speed) + "×"
+  val title = stringResource(StringsR.string.playback_speed_title)
   ModalBottomSheet(
     onDismissRequest = onDismiss,
-    sheetState = rememberBottomSheetState(
-      initialValue = Hidden,
-      enabledValues = setOf(Hidden, Expanded),
-    ),
+    sheetState =
+      rememberBottomSheetState(
+        initialValue = Hidden,
+        enabledValues = setOf(Hidden, Expanded),
+      ),
   ) {
     Column(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 24.dp)
-        .padding(bottom = 32.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
       Text(
         modifier = Modifier.fillMaxWidth(),
-        text = stringResource(StringsR.string.playback_speed_title),
+        text = title,
         style = MaterialTheme.typography.headlineSmallEmphasized,
         textAlign = TextAlign.Center,
       )
       Spacer(Modifier.height(16.dp))
       RollingText(
-        text = speedFormat.format(speed) + "×",
+        text = speedText,
         style = MaterialTheme.typography.displayLargeEmphasized,
         color = MaterialTheme.colorScheme.primary,
       )
@@ -87,14 +91,20 @@ internal fun SpeedSheet(
           shapes = IconButtonDefaults.shapes(),
           enabled = speed > MIN_SPEED,
         ) {
-          Icon(VoiceIcons.Remove, contentDescription = stringResource(StringsR.string.playback_speed_decrease))
+          Icon(
+            painterResource(UiR.drawable.ic_remove),
+            contentDescription = stringResource(StringsR.string.playback_speed_decrease),
+          )
         }
         val sliderState = rememberSliderState(value = speed, trackRange = MIN_SPEED..MAX_SPEED)
         SideEffect { sliderState.value = speed }
         Slider(
-          modifier = Modifier
-            .weight(1F)
-            .padding(horizontal = 12.dp),
+          modifier =
+            Modifier.weight(1F).padding(horizontal = 12.dp).semantics {
+              // TalkBack skips a content description that Compose moves to a child of the slider
+              text = AnnotatedString(title)
+              stateDescription = speedText
+            },
           state = sliderState,
           onValueChange = {
             val snapped = it.snapToStep()
@@ -107,7 +117,10 @@ internal fun SpeedSheet(
           shapes = IconButtonDefaults.shapes(),
           enabled = speed < MAX_SPEED,
         ) {
-          Icon(VoiceIcons.Add, contentDescription = stringResource(StringsR.string.playback_speed_increase))
+          Icon(
+            painterResource(UiR.drawable.ic_add),
+            contentDescription = stringResource(StringsR.string.playback_speed_increase),
+          )
         }
       }
       Spacer(Modifier.height(16.dp))
@@ -119,14 +132,13 @@ internal fun SpeedSheet(
           ToggleButton(
             checked = abs(speed - preset) < 0.01F,
             onCheckedChange = { onSpeedChange(preset) },
-            modifier = Modifier
-              .weight(1F)
-              .semantics { role = Role.RadioButton },
-            shapes = when (index) {
-              0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-              SPEED_PRESETS.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-              else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-            },
+            modifier = Modifier.weight(1F).semantics { role = Role.RadioButton },
+            shapes =
+              when (index) {
+                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                SPEED_PRESETS.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+              },
           ) {
             Text(speedFormat.format(preset), maxLines = 1)
           }

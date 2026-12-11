@@ -1,13 +1,15 @@
 package voice.core.search
 
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 import voice.core.data.Book
 import voice.core.data.BookContent
 import voice.core.data.BookId
 import voice.core.data.BookMetadata
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
-import java.time.Instant
-import kotlin.uuid.Uuid
+import voice.core.data.CustomMetadata
+import voice.core.data.MarkData
 
 fun book(
   chapters: List<Chapter> = listOf(chapter(), chapter()),
@@ -19,49 +21,53 @@ fun book(
   narrator: String? = "Narrator",
   series: String? = null,
   part: String? = null,
-  lastPlayedAt: Instant = Instant.EPOCH,
+  lastPlayedAt: Instant = Instant.fromEpochMilliseconds(0),
 ): Book {
+  val id = BookId(Uuid.random().toString())
   return Book(
-    content = BookContent(
-      positionInChapter = time,
-      playbackSpeed = 1F,
-      addedAt = Instant.EPOCH,
-      chapters = chapters.map { it.id },
-      currentChapter = currentChapter,
-      isActive = true,
-      lastPlayedAt = lastPlayedAt,
-      skipSilence = false,
-      id = BookId(Uuid.random().toString()),
-      gain = 0F,
-      metadata = BookMetadata(
-        name = name,
-        author = author,
-        album = null,
-        title = null,
-        genre = genre,
-        narrator = narrator,
-        series = series,
-        part = part,
-        cover = null,
-        fileLastModified = null,
+    content =
+      BookContent(
+        positionInChapter = time,
+        playbackSpeed = 1F,
+        addedAt = Instant.fromEpochMilliseconds(0),
+        chapters = chapters.map { it.id },
+        currentChapter = currentChapter,
+        isActive = true,
+        lastPlayedAt = lastPlayedAt,
+        skipSilence = false,
+        id = id,
+        gain = 0F,
+        metadata =
+          BookMetadata(
+            name = name,
+            author = author,
+            album = null,
+            title = null,
+            genre = genre,
+            narrator = narrator,
+            series = series,
+            part = part,
+            cover = null,
+            fileLastModified = null,
+          ),
       ),
-      customName = null,
-      customCover = null,
-    ),
     chapters = chapters,
+    custom = CustomMetadata(id),
   )
 }
 
 fun chapter(
   duration: Long = 10000,
   id: ChapterId = ChapterId(Uuid.random().toString()),
+  name: String? = null,
+  marks: List<MarkData> = emptyList(),
 ): Chapter {
   return Chapter(
     id = id,
-    name = Uuid.random().toString(),
+    name = name,
     duration = duration,
-    fileLastModified = Instant.EPOCH,
-    markData = emptyList(),
+    fileLastModified = Instant.fromEpochMilliseconds(0),
+    markData = marks,
     fileSize = 0,
   )
 }

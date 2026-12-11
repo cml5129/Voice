@@ -5,6 +5,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -16,22 +17,34 @@ import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import voice.core.audiobookshelf.ServerDownloads
 import voice.core.audiobookshelf.ServerLibrary
-import voice.core.common.AppInfoProvider
+import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
 import voice.core.data.Book
+import voice.core.data.BookCategory
 import voice.core.data.BookId
+import voice.core.data.category
 import voice.core.data.folders.AudiobookFolders
+import voice.core.data.folders.FolderType
+import voice.core.data.isRemote
+import voice.core.data.nextInSeries
 import voice.core.data.repo.BookRepository
 import voice.core.data.store.CurrentBookStore
-import voice.core.featureflag.FeatureFlag
+import voice.core.documentfile.nameWithoutExtension
+import voice.core.kioskmode.DemoAudiobook
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
-import voice.core.playback.ExperimentalPlaybackPersistenceFeatureFlag
+import voice.core.logging.api.Logger
 import voice.core.playback.LivePlaybackState
 import voice.core.playback.PlayerController
 import voice.core.playback.overlay
@@ -42,10 +55,23 @@ import voice.core.ui.GridCount
 import voice.core.ui.GridMode
 import voice.core.ui.GridModeStore
 import voice.features.bookOverview.di.BookOverviewScope
+import voice.features.bookOverview.editBook.nameSuggestions
+import voice.features.bookOverview.hideBook.BookHider
+import voice.features.bookOverview.hideBook.HiddenBooks
+import voice.features.bookOverview.select.BookField
+import voice.features.bookOverview.select.BookSelectionRequests
+import voice.features.bookOverview.select.BooksEdited
+import voice.features.bookOverview.select.SelectedBooksEditor
+import voice.features.bookOverview.select.SelectionEditViewState
+import voice.features.bookOverview.select.SelectionViewState
+import voice.features.bookOverview.select.of
+import voice.features.bookOverview.stats.WeekListening
+import voice.features.bookOverview.support.SupportCard
+import voice.features.bookOverview.support.SupportCardLook
+import voice.features.bookOverview.support.SupportCardOffer
 import voice.features.bookOverview.survey.Survey
 import voice.navigation.Destination
 import voice.navigation.Navigator
-import kotlin.time.Instant
 
 @SingleIn(BookOverviewScope::class)
 @Inject
@@ -55,24 +81,43 @@ class BookOverviewViewModel(
   private val playStateManager: PlayStateManager,
   private val playerController: PlayerController,
   private val currentBookStoreDataStore: CurrentBookStore,
-  private val folderPickerMovedDialogShownStore: FolderPickerMovedDialogShownStore,
   private val gridModeStore: GridModeStore,
   private val gridCount: GridCount,
   private val navigator: Navigator,
-  private val appInfoProvider: AppInfoProvider,
   private val deviceHasStoragePermissionBug: DeviceHasStoragePermissionBug,
-  private val folderPickerInSettingsFeatureFlag: FolderPickerInSettingsFeatureFlag,
-  private val experimentalPlaybackPersistenceFeatureFlag: ExperimentalPlaybackPersistenceFeatureFlag,
   private val kioskModeFeatureFlag: KioskModeFeatureFlag,
-  dispatcherProvider: DispatcherProvider,
+  private val dispatcherProvider: DispatcherProvider,
   private val serverLibrary: ServerLibrary,
+  private val serverDownloads: ServerDownloads,
   private val audiobookFolders: AudiobookFolders,
   private val emptyLibraryTracker: EmptyLibraryTracker,
   private val survey: Survey,
+  private val showHiddenBooksStore: ShowHiddenBooksStore,
+  private val libraryGroupingStore: LibraryGroupingStore,
+  private val showNotDownloadedBooksStore: ShowNotDownloadedBooksStore,
+  private val hiddenSourcesStore: HiddenSourcesStore,
+  private val bookHider: BookHider,
+  private val bookSelectionRequests: BookSelectionRequests,
+  private val selectedBooksEditor: SelectedBooksEditor,
+  private val weekListening: WeekListening,
+  private val supportCard: SupportCard,
 ) {
 
   private val scope = MainScope(dispatcherProvider)
-  private var dialog by mutableStateOf<BookOverviewViewState.Dialog?>(null)
+  private var selection by mutableStateOf<Set<BookId>?>(null)
+  private var selectionEdit by mutableStateOf<SelectionEditViewState?>(null)
+
+  // the books on screen, so Select all takes what the listener sees
+  private var shownBookIds: Set<BookId> = emptySet()
+
+  internal val hiddenBooks: Flow<HiddenBooks>
+    get() = bookHider.hidden
+
+  internal val selectionRequests: Flow<List<BookId>>
+    get() = bookSelectionRequests.requests
+
+  internal val booksEdited: SharedFlow<BooksEdited>
+    field = MutableSharedFlow<BooksEdited>(extraBufferCapacity = 1)
 
   fun attach() {
     mediaScanner.scan()
@@ -84,124 +129,300 @@ class BookOverviewViewModel(
     val kioskMode = remember { kioskModeFeatureFlag.get() }
     if (kioskMode) return kioskModeState()
 
-    val playState = remember { playStateManager.playStateFlow }
-      .collectAsState(initial = PlayStateManager.PlayState.Paused).value
-    val hasStoragePermissionBug = remember { deviceHasStoragePermissionBug.hasBug }
-      .collectAsState().value
+    val playState = remember {
+      playStateManager.playStateFlow
+    }
+      .collectAsState(initial = PlayStateManager.PlayState.Paused)
+      .value
+    val hasStoragePermissionBug = remember {
+      deviceHasStoragePermissionBug.hasBug
+    }
+      .collectAsState()
+      .value
     // Everything shown on the first frame stays loading until known, so the library never shows a
     // half loaded state (e.g. no hero card, or top bar icons that disappear again).
-    val books = remember { repo.flow() }
-      .collectAsState(initial = null).value
-    val currentBook = remember { currentBookStoreDataStore.data.map(::CurrentBook) }
-      .collectAsState(initial = null).value
-    val scanning = remember { mediaScanner.scannerActive }
-      .collectAsState(initial = false).value
+    val library = remember { library() }.collectAsState(initial = null).value
+    val currentBook = remember {
+      currentBookStoreDataStore.data.map(::CurrentBook)
+    }
+      .collectAsState(initial = null)
+      .value
+    val scanning = remember { mediaScanner.scannerActive }.collectAsState(initial = false).value
     val syncing = remember { serverLibrary.syncing }.collectAsState(initial = false).value
     val scannerActive = scanning || syncing
-    val unavailableBooks = remember { serverLibrary.unavailableBooks }
-      .collectAsState(initial = emptySet()).value
-    val downloadStates = remember { serverLibrary.downloadStates }
-      .collectAsState(initial = emptyMap()).value
-    val folderPickerMovedDialogShown = remember { folderPickerMovedDialogShownStore.data }
-      .collectAsState(initial = null).value
-    val gridMode = remember { gridModeStore.data }
-      .collectAsState(initial = null).value
+    val serverStates = rememberServerBookStates(serverLibrary, serverDownloads)
+    val downloadStates = serverStates.downloads
+    val gridMode = remember { gridModeStore.data }.collectAsState(initial = null).value
     val hasFoldersWithoutAccess = remember {
       audiobookFolders.withoutAccess().map { folders -> folders.values.any { it.isNotEmpty() } }
-    }.collectAsState(initial = null).value
-    val hasSurvey = remember { survey.url().map { it != null } }.collectAsState(initial = null).value
-    if (books == null ||
-      currentBook == null ||
-      folderPickerMovedDialogShown == null ||
-      gridMode == null ||
-      hasFoldersWithoutAccess == null ||
-      hasSurvey == null
+    }
+      .collectAsState(initial = null)
+      .value
+    val hasSurvey = remember {
+      survey.url().map { it != null }
+    }
+      .collectAsState(initial = null)
+      .value
+    val supportCardOffer = remember {
+      supportCard.offer()
+    }
+      .collectAsState(initial = null)
+      .value
+    val showHiddenBooks = remember {
+      showHiddenBooksStore.data
+    }
+      .collectAsState(initial = null)
+      .value
+    val showNotDownloadedBooks = remember {
+      showNotDownloadedBooksStore.data
+    }
+      .collectAsState(initial = null)
+      .value
+    val grouping = remember { libraryGroupingStore.data }.collectAsState(initial = null).value
+    // not loaded yet shows like no time, so the library doesn't wait for it
+    val listenedThisWeek = remember {
+      weekListening.listened()
+    }
+      .collectAsState(initial = null)
+      .value
+    if (
+      library == null ||
+        currentBook == null ||
+        gridMode == null ||
+        hasFoldersWithoutAccess == null ||
+        hasSurvey == null ||
+        supportCardOffer == null ||
+        showHiddenBooks == null ||
+        showNotDownloadedBooks == null ||
+        grouping == null ||
+        // server books would pop in and out of the library while their downloads load
+        (downloadStates == null && library.books.any { it.id.isRemote })
     ) {
       return BookOverviewViewState.Loading
     }
+    // the current book stays, so the library keeps its controls while it plays
+    fun Book.notDownloaded() =
+      id.isRemote &&
+        id != currentBook.id &&
+        downloadStates?.get(id) !is BookDownloadState.Downloaded
+    fun Book.passesHiddenFilter() = showHiddenBooks || !custom.hidden
+    fun Book.passesNotDownloadedFilter() = showNotDownloadedBooks || !notDownloaded()
+    // each count is what its switch changes, with the other switch as it is
+    val hiddenBookCount =
+      library.shownBooks.count { it.custom.hidden && it.passesNotDownloadedFilter() }
+    val notDownloadedBookCount =
+      library.shownBooks.count { it.notDownloaded() && it.passesHiddenFilter() }
+    val books =
+      remember(
+        library,
+        downloadStates,
+        currentBook,
+        showHiddenBooks,
+        showNotDownloadedBooks,
+      ) {
+        library.shownBooks.filter { it.passesHiddenFilter() && it.passesNotDownloadedFilter() }
+      }
     // a deleted book can stay the current one
     val currentBookId = currentBook.id?.takeIf { id -> books.any { it.id == id } }
+    val bookIds = remember(books) { books.mapTo(mutableSetOf()) { it.id } }
+    SideEffect { shownBookIds = bookIds }
+    // books that leave the library, like hidden ones, leave the selection too, so they don't come
+    // back selected
+    val selected = selection?.intersect(bookIds)?.takeIf { it.isNotEmpty() }
+    LaunchedEffect(bookIds, selection) {
+      selection = selection?.intersect(bookIds)?.takeIf { it.isNotEmpty() }
+    }
 
-    val showEmptyLibrary = !hasStoragePermissionBug && !scannerActive && books.isEmpty()
+    // with every book hidden, the folders still have books, so there's nothing to add
+    val showEmptyLibrary = !hasStoragePermissionBug && !scannerActive && library.books.isEmpty()
     LaunchedEffect(showEmptyLibrary) {
       if (showEmptyLibrary) emptyLibraryTracker.track()
     }
 
-    val layoutMode = when (gridMode) {
-      GridMode.LIST -> BookOverviewLayoutMode.List
-      GridMode.GRID -> BookOverviewLayoutMode.Grid
-      GridMode.FOLLOW_DEVICE -> if (gridCount.useGridAsDefault()) {
-        BookOverviewLayoutMode.Grid
-      } else {
-        BookOverviewLayoutMode.List
+    // adding books comes first
+    val showSurveyCard = hasSurvey && !showEmptyLibrary
+    val supportCardNow =
+      (supportCardOffer as? SupportCardOffer.Now)?.takeIf { !showEmptyLibrary && !showSurveyCard }
+    val supportCardState =
+      when (supportCardNow?.look) {
+        SupportCardLook.Letter ->
+          SupportCardViewState.Letter(supportCardNow.listened.inWholeHours.toInt())
+        // a hidden book stays hidden
+        SupportCardLook.Book ->
+          books
+            .firstOrNull { it.id == supportCardNow.finishedBook }
+            ?.let { SupportCardViewState.Book(it.name, it.coverUrl) }
+        SupportCardLook.None,
+        null -> null
+      }
+    val supportCardHeldBack = supportCardNow?.look == SupportCardLook.None
+    LaunchedEffect(supportCardState != null, supportCardHeldBack) {
+      when {
+        supportCardState != null -> supportCard.shown()
+        supportCardHeldBack -> supportCard.heldBack()
       }
     }
 
-    val experimentalPlaybackPersistence = experimentalPlaybackPersistenceFeatureFlag.get()
-    val livePlaybackState: State<LivePlaybackState?> = if (experimentalPlaybackPersistence && currentBookId != null) {
-      remember(currentBookId) {
-        playerController.livePlaybackStateFlow(currentBookId)
-      }.collectAsState(null)
-    } else {
-      remember { mutableStateOf(null) }
-    }
+    val layoutMode =
+      when (gridMode) {
+        GridMode.LIST -> BookOverviewLayoutMode.List
+        GridMode.GRID -> BookOverviewLayoutMode.Grid
+        GridMode.FOLLOW_DEVICE ->
+          if (gridCount.useGridAsDefault()) {
+            BookOverviewLayoutMode.Grid
+          } else {
+            BookOverviewLayoutMode.List
+          }
+      }
 
+    val livePlaybackState: State<LivePlaybackState?> =
+      if (currentBookId != null) {
+        remember(currentBookId) {
+            playerController.livePlaybackStateFlow(currentBookId)
+          }
+          .collectAsState(null)
+      } else {
+        remember { mutableStateOf(null) }
+      }
+
+    @Composable
+    fun Book.itemState() =
+      itemViewState(
+        currentBookId = currentBookId,
+        livePlaybackState = { livePlaybackState.value },
+        unavailable = id in serverStates.unavailable,
+        download = downloadStates?.get(id).badge(),
+      )
+
+    val currentBookItem = currentBookId?.let { id -> books.find { it.id == id } }
+    // from all books, so the library offers the same book as the player, also once the completed
+    // book is hidden
+    val upNext =
+      remember(library.books, currentBook.id, playState) {
+        library.books
+          .find { it.id == currentBook.id }
+          ?.takeIf {
+            // a book counts as completed in its last seconds, and a pause there would rewind it
+            it.category == BookCategory.FINISHED &&
+              playState != PlayStateManager.PlayState.Playing(it.id)
+          }
+          ?.let(library.books::nextInSeries)
+      }
+    val heroBook = upNext ?: currentBookItem
+    val entries =
+      remember(books, library.books, heroBook?.id) {
+        // the Continue listening card shows it
+        libraryEntries(books, library.books).mapValues { (_, entries) ->
+          entries.filterNot { it is LibraryEntry.Single && it.book.id == heroBook?.id }
+        }
+      }
+    val authors =
+      remember(entries, grouping) {
+        if (grouping == LibraryGrouping.Author) entries.groupedByAuthor() else emptyMap()
+      }
+    val inProgressCount = remember(books) { books.count { it.category == BookCategory.CURRENT } }
     return BookOverviewViewState(
       layoutMode = layoutMode,
-      books = books
-        .groupBy {
-          it.category
-        }
-        .mapValues { (category, books) ->
-          books
-            .sortedWith(category.comparator)
-            .associate { book ->
-              book.id to book.itemViewState(
-                currentBookId = currentBookId,
-                livePlaybackState = { livePlaybackState.value },
-                unavailable = book.id in unavailableBooks,
-                download = downloadStates[book.id].badge(),
-              )
-            }
-        }
-        .toSortedMap(),
+      sections =
+        entries
+          .mapValues { (category, entries) ->
+            authors[category]?.map { LibraryItem.Author(it.toEntryViewState(category)) }
+              ?: entries.map { entry ->
+                when (entry) {
+                  is LibraryEntry.Single -> LibraryItem.Book(entry.book.id, entry.book.itemState())
+                  is LibraryEntry.Stack -> LibraryItem.Series(entry.series.toStackViewState())
+                }
+              }
+          }
+          .filterValues { it.isNotEmpty() },
+      hero = heroBook?.itemState(),
+      upNext = upNext != null,
+      inProgressCount = inProgressCount,
       currentBookId = currentBookId,
-      playButtonState = if (playState == PlayStateManager.PlayState.Playing) {
-        BookOverviewViewState.PlayButtonState.Playing
-      } else {
-        BookOverviewViewState.PlayButtonState.Paused
-      }.takeIf { currentBookId != null },
+      playButtonState =
+        if (playState is PlayStateManager.PlayState.Playing) {
+            BookOverviewViewState.PlayButtonState.Playing
+          } else {
+            BookOverviewViewState.PlayButtonState.Paused
+          }
+          .takeIf { heroBook != null },
       showEmptyLibrary = showEmptyLibrary,
-      showSearchIcon = books.isNotEmpty(),
+      showSearchIcon = library.books.isNotEmpty(),
+      showFilterIcon = library.books.isNotEmpty(),
       isLoading = scannerActive,
       showStoragePermissionBugCard = hasStoragePermissionBug,
-      // adding books comes first
-      showSurveyCard = hasSurvey && !showEmptyLibrary,
+      showSurveyCard = showSurveyCard,
       showFolderAccessBadge = hasFoldersWithoutAccess,
-      showFolderPickerIcon = !folderPickerInSettingsFeatureFlag.get() &&
-        !folderPickerMovedDialogShown &&
-        appInfoProvider.installTime < FolderPickerMigrationInstallTimeCutoff,
-      dialog = dialog,
+      hiddenBookCount = hiddenBookCount,
+      showHiddenBooks = showHiddenBooks,
+      notDownloadedBookCount = notDownloadedBookCount,
+      showNotDownloadedBooks = showNotDownloadedBooks,
+      sources = library.sources,
+      grouping = grouping,
+      selection =
+        selected?.let { ids ->
+          SelectionViewState(
+            ids = ids,
+            allSelected = ids.size == bookIds.size,
+            allHidden = books.all { it.id !in ids || it.custom.hidden },
+          )
+        },
+      selectionEdit = selectionEdit,
+      listenedThisWeek = listenedThisWeek,
+      supportCard = supportCardState,
     )
+  }
+
+  private fun library(): Flow<SourcedLibrary> {
+    return combine(repo.flow(), sources(), hiddenSourcesStore.data) { books, sources, storedHidden
+        ->
+        if (sources.size < 2) return@combine SourcedLibrary(books, books, emptyList())
+        val folders = sources.mapNotNull { (source) ->
+          (source as? LibrarySource.Folder)?.uri?.toUri()
+        }
+        val sourceOf = books.associate { it.id to it.source(folders) }
+        // a book whose source has no chip, like one from a removed library, always shows
+        val hidden =
+          sources.map { (source) -> source }.filterTo(mutableSetOf()) { it in storedHidden }
+        SourcedLibrary(
+          books = books,
+          shownBooks = books.filter { sourceOf[it.id] !in hidden },
+          sources =
+            sources.map { (source, name) ->
+              LibrarySourceViewState(
+                source = source,
+                name = name,
+                shown = source !in hidden,
+              )
+            },
+        )
+      }
+      .flowOn(dispatcherProvider.io)
+  }
+
+  private fun sources(): Flow<List<Pair<LibrarySource, String>>> {
+    return combine(audiobookFolders.all(), serverLibrary.libraries) { folders, libraries ->
+      // a book that is a folder or a file of its own can be hidden on its own
+      val sourceFolders = folders[FolderType.Root].orEmpty() + folders[FolderType.Author].orEmpty()
+      sourceFolders
+        .map { LibrarySource.Folder(it.uri.toString()) to it.documentFile.nameWithoutExtension() }
+        .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.second }) +
+        libraries.map { LibrarySource.ServerLibrary(it.id) to it.name }
+    }
   }
 
   private fun kioskModeState(): BookOverviewViewState {
     return BookOverviewViewState(
       layoutMode = BookOverviewLayoutMode.List,
-      books = mapOf(
-        BookOverviewCategory.CURRENT to KioskModeDemoData.demoAudiobooks.associate { book ->
-          book.id to mutableStateOf(
-            BookOverviewItemViewState(
-              name = book.title,
-              author = book.author,
-              cover = book.coverUrl,
-              progress = book.progress / 100F,
-              id = book.id,
-              remainingTime = book.remaining,
-            ),
-          )
-        },
-      ),
+      sections =
+        mapOf(
+          BookCategory.CURRENT to
+            KioskModeDemoData.demoAudiobooks
+              .filter { it.id != KioskModeDemoData.currentlyPlaying.id }
+              .map { book -> LibraryItem.Book(book.id, mutableStateOf(book.toItemViewState())) },
+        ),
+      hero = mutableStateOf(KioskModeDemoData.currentlyPlaying.toItemViewState()),
+      inProgressCount = KioskModeDemoData.demoAudiobooks.size,
       currentBookId = KioskModeDemoData.currentlyPlaying.id,
       playButtonState = BookOverviewViewState.PlayButtonState.Paused,
       showEmptyLibrary = false,
@@ -210,13 +431,15 @@ class BookOverviewViewModel(
       showStoragePermissionBugCard = false,
       showSurveyCard = false,
       showFolderAccessBadge = false,
-      showFolderPickerIcon = false,
-      dialog = null,
     )
   }
 
   fun onSettingsClick() {
     navigator.goTo(Destination.Settings)
+  }
+
+  fun onListeningClick() {
+    navigator.goTo(Destination.ListeningStats)
   }
 
   fun onSearchClick() {
@@ -231,19 +454,150 @@ class BookOverviewViewModel(
     navigator.goTo(Destination.BookActions(id))
   }
 
-  fun onBookFolderClick() {
-    dialog = BookOverviewViewState.Dialog.FolderPickerMovedToSettings
+  fun onSeriesClick(name: String) {
+    navigator.goTo(Destination.Series(name))
   }
 
-  fun onFolderPickerMovedDialogDismiss() {
-    dialog = null
+  fun onSeriesLongClick(name: String) {
+    navigator.goTo(Destination.SeriesActions(name))
+  }
+
+  fun onAuthorClick(name: String?) {
+    navigator.goTo(Destination.Author(name))
+  }
+
+  fun onAuthorLongClick(author: AuthorEntryViewState) {
+    navigator.goTo(Destination.AuthorActions(author.name, author.bookIds))
+  }
+
+  fun onGroupingChange(grouping: LibraryGrouping) {
     scope.launch {
-      folderPickerMovedDialogShownStore.updateData { true }
+      libraryGroupingStore.updateData { grouping }
     }
   }
 
-  fun playPause() {
-    playerController.playPause()
+  fun onShowHiddenBooksChange(show: Boolean) {
+    scope.launch {
+      showHiddenBooksStore.updateData { show }
+    }
+  }
+
+  fun onShowNotDownloadedBooksChange(show: Boolean) {
+    scope.launch {
+      showNotDownloadedBooksStore.updateData { show }
+    }
+  }
+
+  fun onSourceChange(
+    source: LibrarySource,
+    show: Boolean,
+  ) {
+    scope.launch {
+      hiddenSourcesStore.updateData { hidden -> if (show) hidden - source else hidden + source }
+    }
+  }
+
+  internal fun onUndoHide(ids: List<BookId>) {
+    scope.launch {
+      bookHider.show(ids)
+    }
+  }
+
+  internal fun onSelectionStart(ids: List<BookId>) {
+    selection = ids.toSet()
+  }
+
+  internal fun onSelectionToggle(ids: List<BookId>) {
+    val selected = selectedIds()
+    val toggled = if (selected.containsAll(ids)) selected - ids.toSet() else selected + ids
+    selection = toggled.takeIf { it.isNotEmpty() }
+  }
+
+  internal fun onSelectAll() {
+    // the top bar still takes taps while it fades out
+    if (selection != null) selection = shownBookIds
+  }
+
+  internal fun onSelectionClose() {
+    selection = null
+  }
+
+  internal fun onSelectionHide() {
+    val ids = selectedIds().toList()
+    selection = null
+    scope.launch {
+      bookHider.hide(ids)
+    }
+  }
+
+  internal fun onSelectionShow() {
+    val ids = selectedIds().toList()
+    selection = null
+    scope.launch {
+      bookHider.show(ids)
+    }
+  }
+
+  internal fun onSelectionEdit(field: BookField) {
+    scope.launch {
+      val books = repo.all()
+      // while the books load, a second tap or an action that ends selecting can come in
+      val ids = selectedIds()
+      if (ids.isEmpty() || selectionEdit != null) return@launch
+      val selectedBooks = books.filter { it.id in ids }
+      selectionEdit =
+        SelectionEditViewState(
+          field = field,
+          ids = selectedBooks.mapTo(mutableSetOf()) { it.id },
+          // a value all of them share is likely what the listener wants to fix
+          value = selectedBooks.map { field.of(it) }.distinct().singleOrNull().orEmpty(),
+          suggestions = books.nameSuggestions { field.of(it) },
+        )
+    }
+  }
+
+  internal fun onSelectionEditSave(value: String) {
+    val edit = selectionEdit?.takeUnless { it.saving || it.saved } ?: return
+    selectionEdit = edit.copy(saving = true)
+    scope.launch {
+      val edited = selectedBooksEditor.set(edit.field, edit.ids, value)
+      // the books that failed stay selected, so the listener can try again
+      selection = edited.failed.takeIf { it.isNotEmpty() }
+      selectionEdit = selectionEdit?.copy(saving = false, saved = true)
+      Logger.d("Set the ${edit.field} of ${edited.count} books, ${edited.failed.size} failed")
+      booksEdited.emit(edited)
+    }
+  }
+
+  internal fun onSelectionEditDismiss() {
+    selectionEdit = null
+  }
+
+  internal fun onUndoEdit(edited: BooksEdited) {
+    scope.launch {
+      val undone = selectedBooksEditor.undo(edited)
+      if (undone.failed.isNotEmpty()) {
+        Logger.d("Undo of the ${edited.field} failed for ${undone.failed.size} books")
+        // like after a failed edit, so the listener sees which books kept the new value
+        selection = selection.orEmpty() + undone.failed
+        // an undo of the undo would go in circles
+        booksEdited.emit(undone.copy(count = 0, undo = emptyMap()))
+      }
+    }
+  }
+
+  private fun selectedIds(): Set<BookId> = selection.orEmpty() intersect shownBookIds
+
+  internal fun onPlayClick(id: BookId) {
+    scope.launch {
+      if (currentBookStoreDataStore.data.first() == id) {
+        playerController.playPause()
+      } else {
+        playerController.pauseIfCurrentBookDifferentFrom(id)
+        currentBookStoreDataStore.updateData { id }
+        playerController.play()
+      }
+    }
   }
 
   fun onShowFoldersClick() {
@@ -264,6 +618,19 @@ class BookOverviewViewModel(
     }
   }
 
+  fun onSupportCardClick() {
+    scope.launch {
+      supportCard.open()
+    }
+    navigator.goTo(Destination.SupportVoice)
+  }
+
+  fun onSupportCardDismiss() {
+    scope.launch {
+      supportCard.dismiss()
+    }
+  }
+
   fun onPermissionBugCardClick() {
     if (Build.VERSION.SDK_INT >= 30) {
       navigator.goTo(
@@ -275,8 +642,6 @@ class BookOverviewViewModel(
     }
   }
 }
-
-private val FolderPickerMigrationInstallTimeCutoff = Instant.parse("2026-06-17T00:00:00Z")
 
 @Composable
 private fun Book.itemViewState(
@@ -293,13 +658,30 @@ private fun Book.itemViewState(
     derivedStateOf {
       val livePlayback = currentPlaybackState()
       if (livePlayback != null) {
-        overlay(livePlayback)
-      } else {
-        this
-      }.toItemViewState(unavailable, download)
+          overlay(livePlayback)
+        } else {
+          this
+        }
+        .toItemViewState(unavailable, download)
     }
   }
 }
 
+private fun DemoAudiobook.toItemViewState() =
+  BookOverviewItemViewState(
+    name = title,
+    author = author,
+    cover = coverUrl,
+    progress = progress / 100F,
+    id = id,
+    remainingTime = remaining,
+  )
+
+private class SourcedLibrary(
+  val books: List<Book>,
+  val shownBooks: List<Book>,
+  val sources: List<LibrarySourceViewState>,
+)
+
 /** Distinguishes "no current book" from "not loaded yet". */
-private data class CurrentBook(val id: BookId?)
+internal data class CurrentBook(val id: BookId?)

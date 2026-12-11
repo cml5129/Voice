@@ -3,7 +3,7 @@ package voice.core.data
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import java.time.Instant
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Entity(tableName = "bookmark2")
@@ -13,10 +13,8 @@ public data class Bookmark(
   val title: String?,
   val time: Long,
   val addedAt: Instant,
-  @PrimaryKey
-  val id: Id,
-  @ColumnInfo(defaultValue = "Note")
-  val kind: Kind = Kind.Note,
+  @PrimaryKey val id: Id,
+  @ColumnInfo(defaultValue = "Note") val kind: Kind = Kind.Note,
 ) {
 
   public data class Id(val value: Uuid) {

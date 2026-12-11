@@ -12,6 +12,9 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import java.io.IOException
+import java.time.Duration
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -25,9 +28,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.coroutines.executeAsync
-import java.io.IOException
-import java.time.Duration
-import java.util.concurrent.TimeUnit
 
 /** Writes text from instructions, with whichever model the listener picked. */
 public interface SummaryModel {
@@ -62,27 +62,30 @@ public class DefaultSummaryModels : SummaryModels {
   private val lock = Mutex()
   private var claude: Pair<String, AnthropicClient>? = null
 
-  private val http = OkHttpClient.Builder()
-    .connectTimeout(15, TimeUnit.SECONDS)
-    // a local model takes its time on a long transcript
-    .readTimeout(5, TimeUnit.MINUTES)
-    .build()
+  private val http =
+    OkHttpClient.Builder()
+      .connectTimeout(15, TimeUnit.SECONDS)
+      // a local model takes its time on a long transcript
+      .readTimeout(5, TimeUnit.MINUTES)
+      .build()
 
   override suspend fun model(settings: SummarySettings): SummaryModel {
     if (!settings.configured) throw SummaryException("Pick a model for summaries first")
     return when (settings.provider) {
       SummaryProvider.Server -> throw SummaryException("The server writes its summaries itself")
-      SummaryProvider.Haiku, SummaryProvider.Sonnet -> ClaudeSummaryModel(claudeClient(settings.claudeKey.trim()), settings.modelName)
-      SummaryProvider.Ollama -> OllamaSummaryModel(http, settings.ollamaUrl.trim().trimEnd('/'), settings.modelName)
+      SummaryProvider.Haiku,
+      SummaryProvider.Sonnet ->
+        ClaudeSummaryModel(claudeClient(settings.claudeKey.trim()), settings.modelName)
+      SummaryProvider.Ollama ->
+        OllamaSummaryModel(http, settings.ollamaUrl.trim().trimEnd('/'), settings.modelName)
     }
   }
 
   private suspend fun claudeClient(key: String): AnthropicClient = lock.withLock {
-    claude?.takeIf { it.first == key }?.second ?: AnthropicOkHttpClient.builder()
-      .apiKey(key)
-      .timeout(Duration.ofMinutes(5))
-      .build()
-      .also { claude = key to it }
+    claude?.takeIf { it.first == key }?.second
+      ?: AnthropicOkHttpClient.builder().apiKey(key).timeout(Duration.ofMinutes(5)).build().also {
+        claude = key to it
+      }
   }
 }
 
@@ -97,32 +100,40 @@ internal class ClaudeSummaryModel(
   override suspend fun complete(
     system: String,
     prompt: String,
-  ): String = withContext(Dispatchers.IO) {
-    val params = MessageCreateParams.builder()
-      .model(model)
-      .maxTokens(MAX_TOKENS)
-      .system(system)
-      .addUserMessage(prompt)
-      .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
-      .build()
-    val message = try {
-      client.messages().create(params)
-    } catch (e: UnauthorizedException) {
-      throw SummaryException("Claude didn't accept the API key", e)
-    } catch (e: AnthropicServiceException) {
-      throw SummaryException("Claude couldn't answer (error ${e.statusCode()})", e)
-    } catch (e: AnthropicException) {
-      throw SummaryException("Couldn't reach Claude", e)
+  ): String =
+    withContext(Dispatchers.IO) {
+      val params =
+        MessageCreateParams.builder()
+          .model(model)
+          .maxTokens(MAX_TOKENS)
+          .system(system)
+          .addUserMessage(prompt)
+          .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
+          .build()
+      val message =
+        try {
+          client.messages().create(params)
+        } catch (e: UnauthorizedException) {
+          throw SummaryException("Claude didn't accept the API key", e)
+        } catch (e: AnthropicServiceException) {
+          throw SummaryException("Claude couldn't answer (error ${e.statusCode()})", e)
+        } catch (e: AnthropicException) {
+          throw SummaryException("Couldn't reach Claude", e)
+        }
+      when (message.stopReason().orElse(null)) {
+        StopReason.REFUSAL -> throw SummaryException("Claude declined to summarize this part")
+        StopReason.MAX_TOKENS -> throw SummaryException("Claude's summary got cut off")
+        else -> Unit
+      }
+      val text =
+        message
+          .content()
+          .mapNotNull { block -> block.text().orElse(null)?.text() }
+          .joinToString("")
+          .trim()
+      if (text.isEmpty()) throw SummaryException("Claude returned no summary")
+      text
     }
-    when (message.stopReason().orElse(null)) {
-      StopReason.REFUSAL -> throw SummaryException("Claude declined to summarize this part")
-      StopReason.MAX_TOKENS -> throw SummaryException("Claude's summary got cut off")
-      else -> Unit
-    }
-    val text = message.content().mapNotNull { block -> block.text().orElse(null)?.text() }.joinToString("").trim()
-    if (text.isEmpty()) throw SummaryException("Claude returned no summary")
-    text
-  }
 
   private companion object {
     // the summary is short, the rest leaves room for thinking
@@ -149,30 +160,39 @@ internal class OllamaSummaryModel(
     system: String,
     prompt: String,
   ): String {
-    val endpoint = "$url/api/chat".toHttpUrlOrNull() ?: throw SummaryException("The Ollama address isn't valid")
-    val body = OllamaChatRequest(
-      model = model,
-      messages = listOf(OllamaMessage("system", system), OllamaMessage("user", prompt)),
-      options = OllamaOptions(numCtx = CONTEXT_TOKENS),
-    )
-    val request = Request.Builder()
-      .url(endpoint)
-      .post(json.encodeToString(OllamaChatRequest.serializer(), body).toRequestBody("application/json".toMediaType()))
-      .build()
-    val answer = try {
-      client.newCall(request).executeAsync().use { response ->
-        val text = withContext(Dispatchers.IO) { response.body.string() }
-        when {
-          response.code == 404 -> throw SummaryException("Ollama doesn't have the model $model")
-          !response.isSuccessful -> throw SummaryException("Ollama couldn't answer (error ${response.code})")
-          else -> json.decodeFromString(OllamaChatResponse.serializer(), text).message.content
+    val endpoint =
+      "$url/api/chat".toHttpUrlOrNull() ?: throw SummaryException("The Ollama address isn't valid")
+    val body =
+      OllamaChatRequest(
+        model = model,
+        messages = listOf(OllamaMessage("system", system), OllamaMessage("user", prompt)),
+        options = OllamaOptions(numCtx = CONTEXT_TOKENS),
+      )
+    val request =
+      Request.Builder()
+        .url(endpoint)
+        .post(
+          json
+            .encodeToString(OllamaChatRequest.serializer(), body)
+            .toRequestBody("application/json".toMediaType()),
+        )
+        .build()
+    val answer =
+      try {
+        client.newCall(request).executeAsync().use { response ->
+          val text = withContext(Dispatchers.IO) { response.body.string() }
+          when {
+            response.code == 404 -> throw SummaryException("Ollama doesn't have the model $model")
+            !response.isSuccessful ->
+              throw SummaryException("Ollama couldn't answer (error ${response.code})")
+            else -> json.decodeFromString(OllamaChatResponse.serializer(), text).message.content
+          }
         }
+      } catch (e: IOException) {
+        throw SummaryException("Couldn't reach Ollama at $url", e)
+      } catch (e: IllegalArgumentException) {
+        throw SummaryException("Ollama sent an answer the app doesn't understand", e)
       }
-    } catch (e: IOException) {
-      throw SummaryException("Couldn't reach Ollama at $url", e)
-    } catch (e: IllegalArgumentException) {
-      throw SummaryException("Ollama sent an answer the app doesn't understand", e)
-    }
     // models that think anyway put it in front of the answer
     val text = answer.replace(THINKING, "").trim()
     if (text.isEmpty()) throw SummaryException("Ollama returned no summary")
@@ -202,9 +222,7 @@ internal data class OllamaMessage(
 
 @Serializable
 internal data class OllamaOptions(
-  @SerialName("num_ctx")
-  val numCtx: Int,
+  @SerialName("num_ctx") val numCtx: Int,
 )
 
-@Serializable
-internal data class OllamaChatResponse(val message: OllamaMessage)
+@Serializable internal data class OllamaChatResponse(val message: OllamaMessage)

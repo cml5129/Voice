@@ -38,7 +38,7 @@ import voice.features.bookOverview.bottomSheet.BottomSheetItem
 import voice.features.bookOverview.bottomSheet.markAsItem
 import voice.features.bookOverview.deleteBook.DeleteBookSheet
 import voice.features.bookOverview.di.BookActionsGraph
-import voice.features.bookOverview.editTitle.RenameBookSheet
+import voice.features.bookOverview.editBook.EditBookSheet
 import voice.navigation.Destination
 import voice.navigation.NavEntryProvider
 import voice.navigation.OverlayNav
@@ -49,32 +49,35 @@ object BookActionsProvider {
 
   @Provides
   @IntoSet
-  fun bookActionsNavEntryProvider(): NavEntryProvider<*> = NavEntryProvider<Destination.BookActions> { key ->
-    NavEntry(key, metadata = OverlayNav.overlay()) {
-      BookActionsScreen(key.bookId)
+  fun bookActionsNavEntryProvider(): NavEntryProvider<*> =
+    NavEntryProvider<Destination.BookActions> { key ->
+      NavEntry(key, metadata = OverlayNav.overlay()) {
+        BookActionsScreen(key.bookId)
+      }
     }
-  }
 }
 
 @Composable
 private fun BookActionsScreen(bookId: BookId) {
-  val bookGraph = retain<BookActionsGraph>(bookId) {
-    rootGraphAs<BookActionsGraph.Factory.Provider>()
-      .bookActionsGraphProviderFactory.createBookActionsGraph(bookId)
-  }
+  val bookGraph =
+    retain<BookActionsGraph>(bookId) {
+      rootGraphAs<BookActionsGraph.Factory.Provider>()
+        .bookActionsGraphProviderFactory
+        .createBookActionsGraph(bookId)
+    }
   BookActions(bookId, bookGraph)
 }
 
 /**
- * The menu of a book and the sheets its items lead to. It closes once its last sheet is gone, so it is still around to
- * show the rename and delete sheets and to receive the picked cover.
+ * The menu of a book and the sheets its items lead to. It closes once its last sheet is gone, so it
+ * is still around to show the rename and delete sheets and to receive the picked cover.
  */
 @Composable
 private fun BookActions(
   bookId: BookId,
   bookGraph: BookActionsGraph,
 ) {
-  val editBookTitleViewModel = bookGraph.editBookTitleViewModel
+  val editBookViewModel = bookGraph.editBookViewModel
   val bottomSheetViewModel = bookGraph.bottomSheetViewModel
   val deleteBookViewModel = bookGraph.deleteBookViewModel
   val fileCoverViewModel = bookGraph.fileCoverViewModel
@@ -83,10 +86,11 @@ private fun BookActions(
   var showMenu by rememberSaveable { mutableStateOf(true) }
   var pickingCover by rememberSaveable { mutableStateOf(false) }
   fun closeIfDone() {
-    if (!showMenu &&
-      !pickingCover &&
-      editBookTitleViewModel.state.value == null &&
-      deleteBookViewModel.state.value == null
+    if (
+      !showMenu &&
+        !pickingCover &&
+        editBookViewModel.state.value == null &&
+        deleteBookViewModel.state.value == null
     ) {
       bottomSheetViewModel.onClose()
     }
@@ -96,22 +100,24 @@ private fun BookActions(
     closeIfDone()
   }
 
-  val getContentLauncher = rememberLauncherForActivityResult(
-    contract = ActivityResultContracts.GetContent(),
-    onResult = { uri ->
-      pickingCover = false
-      if (uri != null) {
-        fileCoverViewModel.onImagePicked(bookId, uri)
-      }
-      closeIfDone()
-    },
-  )
+  val getContentLauncher =
+    rememberLauncherForActivityResult(
+      contract = ActivityResultContracts.GetContent(),
+      onResult = { uri ->
+        pickingCover = false
+        if (uri != null) {
+          fileCoverViewModel.onImagePicked(bookId, uri)
+        }
+        closeIfDone()
+      },
+    )
 
   // the download shows its progress in a notification, which needs the permission since Android 13
-  val notificationPermissionLauncher = rememberLauncherForActivityResult(
-    contract = ActivityResultContracts.RequestPermission(),
-    onResult = {},
-  )
+  val notificationPermissionLauncher =
+    rememberLauncherForActivityResult(
+      contract = ActivityResultContracts.RequestPermission(),
+      onResult = {},
+    )
   val context = LocalContext.current
 
   val deleteBookViewState = deleteBookViewModel.state.value
@@ -131,18 +137,21 @@ private fun BookActions(
       )
     }
   }
-  val editBookTitleState = editBookTitleViewModel.state.value
-  if (editBookTitleState != null) {
-    CoverTheme(cover = editBookTitleState.cover) {
-      RenameBookSheet(
-        viewState = editBookTitleState,
-        onTitleChange = editBookTitleViewModel::onUpdateEditTitle,
+  val editBookState = editBookViewModel.state.value
+  if (editBookState != null) {
+    CoverTheme(cover = editBookState.cover) {
+      EditBookSheet(
+        viewState = editBookState,
+        onTitleChange = editBookViewModel::onTitleChange,
+        onAuthorChange = editBookViewModel::onAuthorChange,
+        onSeriesChange = editBookViewModel::onSeriesChange,
+        onPartChange = editBookViewModel::onPartChange,
         onConfirm = {
-          editBookTitleViewModel.onConfirmEditTitle()
+          editBookViewModel.onConfirm()
           closeIfDone()
         },
         onDismiss = {
-          editBookTitleViewModel.onDismissEditTitle()
+          editBookViewModel.onDismiss()
           closeIfDone()
         },
       )
@@ -153,10 +162,11 @@ private fun BookActions(
   // shown once the book is loaded, so the sheet rises at its full height
   if (showMenu && state != null) {
     CoverTheme(cover = state.book.cover) {
-      val sheetState = rememberBottomSheetState(
-        initialValue = Hidden,
-        enabledValues = setOf(Hidden, Expanded),
-      )
+      val sheetState =
+        rememberBottomSheetState(
+          initialValue = Hidden,
+          enabledValues = setOf(Hidden, Expanded),
+        )
       var pendingStatusChange by remember { mutableStateOf<Job?>(null) }
       // the first choice wins, so taps while the sheet slides away can't add a second action
       var closing by remember { mutableStateOf(false) }
@@ -164,10 +174,13 @@ private fun BookActions(
         if (closing) return
         closing = true
         scope.launch {
-          sheetState.hide()
-          bottomSheetViewModel.onItemClick(item)
-          showMenu = false
-          closeIfDone()
+          try {
+            sheetState.hide()
+          } finally {
+            bottomSheetViewModel.onItemClick(item)
+            showMenu = false
+            closeIfDone()
+          }
         }
       }
       ModalBottomSheet(
@@ -193,7 +206,11 @@ private fun BookActions(
                 pickingCover = true
                 getContentLauncher.launch("image/*")
               }
-              if (item == BottomSheetItem.Download && state.askForNotifications && !context.canPostNotifications()) {
+              if (
+                item == BottomSheetItem.Download &&
+                  state.askForNotifications &&
+                  !context.canPostNotifications()
+              ) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 bottomSheetViewModel.onAskedForNotifications()
               }
@@ -219,5 +236,6 @@ private fun BookActions(
 
 private fun Context.canPostNotifications(): Boolean {
   return Build.VERSION.SDK_INT < 33 ||
-    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+      PackageManager.PERMISSION_GRANTED
 }

@@ -9,11 +9,12 @@ import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import voice.core.audiobookshelf.Audiobookshelf
 import voice.core.audiobookshelf.AudiobookshelfServer
 import voice.core.audiobookshelf.FindServerResult
 import voice.core.audiobookshelf.LoginResult
 import voice.core.audiobookshelf.PendingLogin
+import voice.core.audiobookshelf.ServerAccount
+import voice.core.audiobookshelf.ServerLogin
 import voice.core.common.DispatcherProvider
 import voice.core.common.MainScope
 import voice.navigation.Destination
@@ -22,13 +23,12 @@ import voice.navigation.Origin
 
 @AssistedInject
 class AudiobookshelfLoginViewModel(
-  private val audiobookshelf: Audiobookshelf,
+  private val serverLogin: ServerLogin,
+  private val serverAccount: ServerAccount,
   private val navigator: Navigator,
   dispatcherProvider: DispatcherProvider,
-  @Assisted
-  private val origin: Origin,
-  @Assisted
-  private val renew: Boolean,
+  @Assisted private val origin: Origin,
+  @Assisted private val renew: Boolean,
 ) {
 
   private val scope = MainScope(dispatcherProvider)
@@ -37,16 +37,18 @@ class AudiobookshelfLoginViewModel(
   private var login: PendingLogin? = null
   private var knownUsername = ""
 
-  // the request of the step on screen. Going back cancels it, so its answer can't take over another step.
+  // the request of the step on screen. Going back cancels it, so its answer can't take over another
+  // step.
   private var request: Job? = null
 
-  internal var state: AudiobookshelfLoginViewState by mutableStateOf(AudiobookshelfLoginViewState.Address())
+  internal var state: AudiobookshelfLoginViewState by
+    mutableStateOf(AudiobookshelfLoginViewState.Address())
     private set
 
   init {
     if (renew) {
       scope.launch {
-        val connection = audiobookshelf.connection.first() ?: return@launch
+        val connection = serverAccount.connection.first() ?: return@launch
         knownUsername = connection.username
         state = AudiobookshelfLoginViewState.Address(address = connection.serverName)
         onFindServer()
@@ -64,19 +66,22 @@ class AudiobookshelfLoginViewModel(
     if (current.busy || current.address.isBlank()) return
     state = current.copy(busy = true, error = null)
     request = scope.launch {
-      when (val result = audiobookshelf.findServer(current.address)) {
+      when (val result = serverLogin.findServer(current.address)) {
         is FindServerResult.Found -> {
           server = result.server
-          state = AudiobookshelfLoginViewState.Credentials(
-            serverName = current.address.trim().removeSuffix("/"),
-            username = knownUsername,
-            passwordLogin = result.server.passwordLogin,
-          )
+          state =
+            AudiobookshelfLoginViewState.Credentials(
+              serverName = current.address.trim().removeSuffix("/"),
+              username = knownUsername,
+              passwordLogin = result.server.passwordLogin,
+            )
         }
         FindServerResult.NotFound -> state = current.copy(error = AddressError.NotFound)
-        FindServerResult.CertificateNotTrusted -> state = current.copy(error = AddressError.CertificateNotTrusted)
+        FindServerResult.CertificateNotTrusted ->
+          state = current.copy(error = AddressError.CertificateNotTrusted)
         FindServerResult.NotSetUp -> state = current.copy(error = AddressError.NotSetUp)
-        is FindServerResult.TooOld -> state = current.copy(error = AddressError.TooOld(result.version))
+        is FindServerResult.TooOld ->
+          state = current.copy(error = AddressError.TooOld(result.version))
       }
     }
   }
@@ -97,11 +102,11 @@ class AudiobookshelfLoginViewModel(
     if (current.busy || current.username.isBlank()) return
     state = current.copy(busy = true, error = null)
     request = scope.launch {
-      when (val result = audiobookshelf.login(server, current.username, current.password)) {
+      when (val result = serverLogin.login(server, current.username, current.password)) {
         is LoginResult.Success -> {
           login = result.login
           if (renew) {
-            if (audiobookshelf.renewLogin(result.login)) {
+            if (serverLogin.renewLogin(result.login)) {
               navigator.goBack()
             } else {
               state = current.copy(error = CredentialsError.OtherAccount)
@@ -110,7 +115,8 @@ class AudiobookshelfLoginViewModel(
             showLibraries(result.login, current.serverName)
           }
         }
-        LoginResult.WrongCredentials -> state = current.copy(error = CredentialsError.WrongCredentials)
+        LoginResult.WrongCredentials ->
+          state = current.copy(error = CredentialsError.WrongCredentials)
         LoginResult.Unreachable -> state = current.copy(error = CredentialsError.Unreachable)
         LoginResult.Failed -> state = current.copy(error = CredentialsError.Failed)
       }
@@ -122,21 +128,23 @@ class AudiobookshelfLoginViewModel(
     serverName: String,
   ) {
     state = AudiobookshelfLoginViewState.Libraries(serverName = serverName, loading = true)
-    val preview = audiobookshelf.preview(login)
-    state = AudiobookshelfLoginViewState.Libraries(
-      serverName = serverName,
-      loading = false,
-      failed = preview == null,
-      libraries = preview?.libraries.orEmpty().map { library ->
-        LibraryViewState(
-          id = library.id,
-          name = library.name,
-          bookCount = library.bookCount,
-          selected = true,
-        )
-      },
-      covers = preview?.covers.orEmpty(),
-    )
+    val preview = serverLogin.preview(login)
+    state =
+      AudiobookshelfLoginViewState.Libraries(
+        serverName = serverName,
+        loading = false,
+        failed = preview == null,
+        libraries =
+          preview?.libraries.orEmpty().map { library ->
+            LibraryViewState(
+              id = library.id,
+              name = library.name,
+              bookCount = library.bookCount,
+              selected = true,
+            )
+          },
+        covers = preview?.covers.orEmpty(),
+      )
   }
 
   internal fun onRetryLibraries() {
@@ -149,11 +157,13 @@ class AudiobookshelfLoginViewModel(
 
   internal fun onLibraryToggle(id: String) {
     val current = state as? AudiobookshelfLoginViewState.Libraries ?: return
-    state = current.copy(
-      libraries = current.libraries.map {
-        if (it.id == id) it.copy(selected = !it.selected) else it
-      },
-    )
+    state =
+      current.copy(
+        libraries =
+          current.libraries.map {
+            if (it.id == id) it.copy(selected = !it.selected) else it
+          },
+      )
   }
 
   internal fun onConnect() {
@@ -162,7 +172,7 @@ class AudiobookshelfLoginViewModel(
     if (current.busy) return
     state = current.copy(busy = true)
     scope.launch {
-      audiobookshelf.connect(login, current.libraries.filter { it.selected }.map { it.id })
+      serverLogin.connect(login, current.libraries.filter { it.selected }.map { it.id })
       when (origin) {
         Origin.Default -> navigator.setRoot(Destination.BookOverview)
         Origin.Onboarding -> navigator.goTo(Destination.OnboardingCompletion)
@@ -172,17 +182,20 @@ class AudiobookshelfLoginViewModel(
 
   internal fun onBack() {
     request?.cancel()
-    state = when (val current = state) {
-      is AudiobookshelfLoginViewState.Address -> {
-        navigator.goBack()
-        return
+    state =
+      when (val current = state) {
+        is AudiobookshelfLoginViewState.Address -> {
+          navigator.goBack()
+          return
+        }
+        is AudiobookshelfLoginViewState.Credentials ->
+          AudiobookshelfLoginViewState.Address(address = current.serverName)
+        is AudiobookshelfLoginViewState.Libraries ->
+          AudiobookshelfLoginViewState.Credentials(
+            serverName = current.serverName,
+            passwordLogin = server?.passwordLogin ?: true,
+          )
       }
-      is AudiobookshelfLoginViewState.Credentials -> AudiobookshelfLoginViewState.Address(address = current.serverName)
-      is AudiobookshelfLoginViewState.Libraries -> AudiobookshelfLoginViewState.Credentials(
-        serverName = current.serverName,
-        passwordLogin = server?.passwordLogin ?: true,
-      )
-    }
   }
 
   @AssistedFactory

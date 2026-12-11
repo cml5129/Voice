@@ -43,5 +43,6 @@ internal data class SummaryPartViewState(
   val picked: Boolean,
 ) {
 
-  val canSummarize: Boolean get() = heard && !working && (summary == null || outdated)
+  val canSummarize: Boolean
+    get() = heard && !working && (summary == null || outdated)
 }

@@ -1,5 +1,11 @@
 package voice.features.playbackScreen.sleepTimerRewind
 
+import java.time.Instant
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.uuid.Uuid
 import voice.core.data.Book
 import voice.core.data.BookContent
 import voice.core.data.BookId
@@ -7,12 +13,6 @@ import voice.core.data.BookMetadata
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
 import voice.core.sleeptimer.SleepTimerRewind
-import java.time.Instant
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
-import kotlin.uuid.Uuid
 
 class SleepTimerRewindOptionsTest {
 
@@ -53,9 +53,10 @@ class SleepTimerRewindOptionsTest {
   @Test
   fun `positions count forward from the timer start at playback speed`() {
     val start = 60.minutes.inWholeMilliseconds
-    val options = rewind(timerDuration = 30.minutes, startPositionInBookMs = start, playbackSpeed = 1.5F)
-      .rewindOptions()
-      .associate { it.amount to it.positionInBookMs }
+    val options =
+      rewind(timerDuration = 30.minutes, startPositionInBookMs = start, playbackSpeed = 1.5F)
+        .rewindOptions()
+        .associate { it.amount to it.positionInBookMs }
 
     assertEquals(expected = start, actual = options[30.minutes])
     // 20 timer minutes at 1.5x are 30 minutes of the book
@@ -89,12 +90,13 @@ class SleepTimerRewindOptionsTest {
     timerDuration: Duration,
     startPositionInBookMs: Long = 0,
     playbackSpeed: Float = 1F,
-  ) = SleepTimerRewind(
-    bookId = BookId("book"),
-    startPositionInBookMs = startPositionInBookMs,
-    timerDuration = timerDuration,
-    playbackSpeed = playbackSpeed,
-  )
+  ) =
+    SleepTimerRewind(
+      bookId = BookId("book"),
+      startPositionInBookMs = startPositionInBookMs,
+      timerDuration = timerDuration,
+      playbackSpeed = playbackSpeed,
+    )
 
   private fun book(chapterDurations: List<Duration>): Book {
     val chapters = chapterDurations.map { duration ->
@@ -108,32 +110,34 @@ class SleepTimerRewindOptionsTest {
       )
     }
     return Book(
-      content = BookContent(
-        positionInChapter = 0,
-        playbackSpeed = 1F,
-        addedAt = Instant.EPOCH,
-        chapters = chapters.map { it.id },
-        currentChapter = chapters.first().id,
-        isActive = true,
-        lastPlayedAt = Instant.EPOCH,
-        skipSilence = false,
-        id = BookId(Uuid.random().toString()),
-        gain = 0F,
-        metadata = BookMetadata(
-          name = "book",
-          author = null,
-          album = null,
-          title = null,
-          genre = null,
-          narrator = null,
-          series = null,
-          part = null,
-          cover = null,
-          fileLastModified = null,
+      content =
+        BookContent(
+          positionInChapter = 0,
+          playbackSpeed = 1F,
+          addedAt = Instant.EPOCH,
+          chapters = chapters.map { it.id },
+          currentChapter = chapters.first().id,
+          isActive = true,
+          lastPlayedAt = Instant.EPOCH,
+          skipSilence = false,
+          id = BookId(Uuid.random().toString()),
+          gain = 0F,
+          metadata =
+            BookMetadata(
+              name = "book",
+              author = null,
+              album = null,
+              title = null,
+              genre = null,
+              narrator = null,
+              series = null,
+              part = null,
+              cover = null,
+              fileLastModified = null,
+            ),
+          customName = null,
+          customCover = null,
         ),
-        customName = null,
-        customCover = null,
-      ),
       chapters = chapters,
     )
   }

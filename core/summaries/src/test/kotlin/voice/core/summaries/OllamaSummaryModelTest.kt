@@ -1,15 +1,15 @@
 package voice.core.summaries
 
-import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
-import mockwebserver3.MockWebServer
-import okhttp3.OkHttpClient
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import okhttp3.OkHttpClient
 
 class OllamaSummaryModelTest {
 
@@ -25,11 +25,13 @@ class OllamaSummaryModelTest {
     web.close()
   }
 
-  private fun model() = OllamaSummaryModel(OkHttpClient(), web.url("/").toString().trimEnd('/'), "qwen3:14b")
+  private fun model() =
+    OllamaSummaryModel(OkHttpClient(), web.url("/").toString().trimEnd('/'), "qwen3:14b")
 
   @Test
   fun `asks for one whole answer without thinking`() = runTest {
-    val reply = """{"model":"qwen3:14b","message":{"role":"assistant","content":"<think>hm</think> Roland walks."},"done":true}"""
+    val reply =
+      """{"model":"qwen3:14b","message":{"role":"assistant","content":"<think>hm</think> Roland walks."},"done":true}"""
     web.enqueue(MockResponse(body = reply))
 
     val answer = model().complete(system = "Summarize.", prompt = "Transcript")
@@ -48,7 +50,10 @@ class OllamaSummaryModelTest {
   fun `a missing model says so`() = runTest {
     web.enqueue(MockResponse(code = 404, body = """{"error":"model not found"}"""))
 
-    val error = assertFailsWith<SummaryException> { model().complete(system = "Summarize.", prompt = "Transcript") }
+    val error =
+      assertFailsWith<SummaryException> {
+        model().complete(system = "Summarize.", prompt = "Transcript")
+      }
 
     assertEquals("Ollama doesn't have the model qwen3:14b", error.message)
   }

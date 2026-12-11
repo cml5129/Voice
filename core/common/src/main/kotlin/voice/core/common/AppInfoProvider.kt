@@ -5,9 +5,9 @@ import kotlin.time.Instant
 interface AppInfoProvider {
   val versionName: String
 
-  val analyticsIncluded: Boolean
+  val variant: AppVariant
 
-  val supportDevelopmentIncluded: Boolean
+  val analyticsIncluded: Boolean
 
   val installTime: Instant
 

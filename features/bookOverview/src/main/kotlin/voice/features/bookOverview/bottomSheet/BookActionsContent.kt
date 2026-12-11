@@ -3,6 +3,7 @@
 package voice.features.bookOverview.bottomSheet
 
 import android.text.format.Formatter
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -27,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -48,9 +48,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.ColorPainter
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -64,39 +64,48 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
+import java.text.NumberFormat
 import kotlinx.coroutines.launch
 import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.audiobookshelf.download.WaitingFor
+import voice.core.data.BookCategory
+import voice.core.strings.R as StringsR
 import voice.core.ui.MorphShape
+import voice.core.ui.R as UiR
 import voice.core.ui.ShapedIcon
 import voice.core.ui.bookText
 import voice.core.ui.drawConfetti
 import voice.core.ui.entrance
-import voice.core.ui.icons.VoiceIcons
 import voice.core.ui.rememberConfettiState
 import voice.core.ui.rememberCoverThumbnailRequest
 import voice.core.ui.rememberEntranceState
 import voice.core.ui.segmentedShape
-import voice.features.bookOverview.overview.BookOverviewCategory
 import voice.features.bookOverview.overview.BookOverviewItemViewState
+import voice.features.bookOverview.overview.nameRes
 import voice.features.bookOverview.views.CoverShape
-import java.text.NumberFormat
-import voice.core.strings.R as StringsR
-import voice.core.ui.R as UiR
 
-private val EditItems = listOf(
-  BottomSheetItem.Download,
-  BottomSheetItem.StopDownload,
-  BottomSheetItem.RetryDownload,
-  BottomSheetItem.RemoveDownload,
-  BottomSheetItem.Title,
-  BottomSheetItem.InternetCover,
-  BottomSheetItem.FileCover,
-)
+private val EditItems =
+  listOf(
+    BottomSheetItem.Download,
+    BottomSheetItem.StopDownload,
+    BottomSheetItem.RetryDownload,
+    BottomSheetItem.RemoveDownload,
+    BottomSheetItem.Select,
+    BottomSheetItem.Edit,
+    BottomSheetItem.InternetCover,
+    BottomSheetItem.FileCover,
+    BottomSheetItem.Hide,
+    BottomSheetItem.Show,
+  )
 
 /** The order a book moves through, so the picker reads like a timeline. */
-private val StatusOrder = listOf(BookOverviewCategory.NOT_STARTED, BookOverviewCategory.CURRENT, BookOverviewCategory.FINISHED)
+private val StatusOrder =
+  listOf(
+    BookCategory.NOT_STARTED,
+    BookCategory.CURRENT,
+    BookCategory.FINISHED,
+  )
 
 @Composable
 internal fun BookActionsContent(
@@ -104,26 +113,25 @@ internal fun BookActionsContent(
   source: BookSource?,
   download: BookDownloadState?,
   bookSize: Long,
-  category: BookOverviewCategory,
+  category: BookCategory,
   items: List<BottomSheetItem>,
   onItemClick: (BottomSheetItem) -> Unit,
-  onStatusChange: (BookOverviewCategory) -> Unit,
+  onStatusChange: (BookCategory) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val entrance = rememberEntranceState()
   Column(
-    modifier = modifier
-      .fillMaxWidth()
-      .verticalScroll(rememberScrollState())
-      .padding(horizontal = 16.dp)
-      .padding(bottom = 24.dp),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .verticalScroll(rememberScrollState())
+        .padding(horizontal = 16.dp)
+        .padding(bottom = 24.dp),
   ) {
     BookHeader(
       book = book,
       source = source,
-      modifier = Modifier
-        .entrance(entrance, 0)
-        .padding(horizontal = 8.dp),
+      modifier = Modifier.entrance(entrance, 0).padding(horizontal = 8.dp),
     )
     Spacer(Modifier.height(24.dp))
     StatusPicker(
@@ -143,7 +151,10 @@ internal fun BookActionsContent(
             onClick = { onItemClick(item) },
             modifier = Modifier.entrance(entrance, 2 + index),
             supportingText = item.supportingText(download, bookSize),
-            progress = (download as? BookDownloadState.Downloading)?.progress?.takeIf { item == BottomSheetItem.StopDownload },
+            progress =
+              (download as? BookDownloadState.Downloading)?.progress?.takeIf {
+                item == BottomSheetItem.StopDownload
+              },
           )
         }
       }
@@ -153,7 +164,7 @@ internal fun BookActionsContent(
       ActionRow(
         item = BottomSheetItem.DeleteBook,
         style = BottomSheetItem.DeleteBook.style(),
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.largeIncreased,
         onClick = { onItemClick(BottomSheetItem.DeleteBook) },
         modifier = Modifier.entrance(entrance, 2 + edits.size),
         titleColor = MaterialTheme.colorScheme.error,
@@ -175,9 +186,7 @@ private fun BookHeader(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     AsyncImage(
-      modifier = Modifier
-        .size(88.dp)
-        .clip(CoverShape),
+      modifier = Modifier.size(88.dp).clip(CoverShape),
       model = rememberCoverThumbnailRequest(book.cover),
       placeholder = ColorPainter(colors.surfaceContainerHighest),
       error = painterResource(id = UiR.drawable.album_art),
@@ -217,7 +226,11 @@ private fun BookHeader(
       Row {
         Text(
           modifier = Modifier.weight(1F),
-          text = stringResource(StringsR.string.playback_book_progress_read, percentFormat.format(book.progress.toDouble())),
+          text =
+            stringResource(
+              StringsR.string.playback_book_progress_read,
+              percentFormat.format(book.progress.toDouble()),
+            ),
           style = MaterialTheme.typography.labelMediumEmphasized,
           color = colors.primary,
           maxLines = 1,
@@ -225,7 +238,8 @@ private fun BookHeader(
         )
         Spacer(Modifier.width(8.dp))
         Text(
-          text = stringResource(StringsR.string.playback_book_progress_remaining, book.remainingTime),
+          text =
+            stringResource(StringsR.string.playback_book_progress_remaining, book.remainingTime),
           style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
           color = colors.onSurfaceVariant,
           maxLines = 1,
@@ -239,16 +253,21 @@ private fun BookHeader(
 
 @Composable
 private fun SourceLine(source: BookSource) {
-  val (icon, text) = when (source) {
-    BookSource.Device -> VoiceIcons.Smartphone to stringResource(StringsR.string.book_source_device)
-    is BookSource.Server -> VoiceIcons.Dns to when (source.download) {
-      BookSource.Download.None -> source.name
-      BookSource.Download.Done -> stringResource(StringsR.string.book_source_server_downloaded, source.name)
+  val (icon, text) =
+    when (source) {
+      BookSource.Device ->
+        UiR.drawable.ic_smartphone to stringResource(StringsR.string.book_source_device)
+      is BookSource.Server ->
+        UiR.drawable.ic_dns to
+          when (source.download) {
+            BookSource.Download.None -> source.name
+            BookSource.Download.Done ->
+              stringResource(StringsR.string.book_source_server_downloaded, source.name)
+          }
     }
-  }
   Row(verticalAlignment = Alignment.CenterVertically) {
     Icon(
-      imageVector = icon,
+      painter = painterResource(icon),
       contentDescription = null,
       tint = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.size(16.dp),
@@ -265,7 +284,7 @@ private fun SourceLine(source: BookSource) {
 }
 
 private class StatusStyle(
-  val icon: ImageVector,
+  @DrawableRes val icon: Int,
   val shape: RoundedPolygon,
   val tile: Color,
   val blob: Color,
@@ -273,46 +292,46 @@ private class StatusStyle(
 )
 
 @Composable
-private fun BookOverviewCategory.style(): StatusStyle {
+private fun BookCategory.style(): StatusStyle {
   val colors = MaterialTheme.colorScheme
   return when (this) {
-    BookOverviewCategory.NOT_STARTED -> StatusStyle(
-      icon = VoiceIcons.HourglassEmpty,
-      shape = MaterialShapes.Cookie6Sided,
-      tile = colors.secondaryContainer,
-      blob = colors.secondary,
-      onBlob = colors.onSecondary,
-    )
-    BookOverviewCategory.CURRENT -> StatusStyle(
-      icon = VoiceIcons.Headphones,
-      shape = MaterialShapes.Sunny,
-      tile = colors.primaryContainer,
-      blob = colors.primary,
-      onBlob = colors.onPrimary,
-    )
-    BookOverviewCategory.FINISHED -> StatusStyle(
-      icon = VoiceIcons.Check,
-      shape = MaterialShapes.SoftBurst,
-      tile = colors.tertiaryContainer,
-      blob = colors.tertiary,
-      onBlob = colors.onTertiary,
-    )
+    BookCategory.NOT_STARTED ->
+      StatusStyle(
+        icon = UiR.drawable.ic_hourglass_empty,
+        shape = MaterialShapes.Cookie6Sided,
+        tile = colors.secondaryContainer,
+        blob = colors.secondary,
+        onBlob = colors.onSecondary,
+      )
+    BookCategory.CURRENT ->
+      StatusStyle(
+        icon = UiR.drawable.ic_headphones,
+        shape = MaterialShapes.Sunny,
+        tile = colors.primaryContainer,
+        blob = colors.primary,
+        onBlob = colors.onPrimary,
+      )
+    BookCategory.FINISHED ->
+      StatusStyle(
+        icon = UiR.drawable.ic_check,
+        shape = MaterialShapes.SoftBurst,
+        tile = colors.tertiaryContainer,
+        blob = colors.tertiary,
+        onBlob = colors.onTertiary,
+      )
   }
 }
 
 @Composable
 private fun StatusPicker(
-  current: BookOverviewCategory,
-  onSelect: (BookOverviewCategory) -> Unit,
+  current: BookCategory,
+  onSelect: (BookCategory) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   var selected by remember(current) { mutableStateOf(current) }
   val haptics = LocalHapticFeedback.current
   Row(
-    modifier = modifier
-      .fillMaxWidth()
-      .height(IntrinsicSize.Min)
-      .selectableGroup(),
+    modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     StatusOrder.forEach { category ->
@@ -326,9 +345,7 @@ private fun StatusPicker(
             onSelect(category)
           }
         },
-        modifier = Modifier
-          .weight(1F)
-          .fillMaxHeight(),
+        modifier = Modifier.weight(1F).fillMaxHeight(),
       )
     }
   }
@@ -336,7 +353,7 @@ private fun StatusPicker(
 
 @Composable
 private fun StatusTile(
-  category: BookOverviewCategory,
+  category: BookCategory,
   selected: Boolean,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
@@ -344,54 +361,70 @@ private fun StatusTile(
   val colors = MaterialTheme.colorScheme
   val style = category.style()
   val morph = remember(style.shape) { Morph(MaterialShapes.Circle, style.shape) }
-  val progress by animateFloatAsState(
-    targetValue = if (selected) 1F else 0F,
-    animationSpec = spring(dampingRatio = 0.5F, stiffness = Spring.StiffnessMediumLow),
-    label = "statusMorph",
-  )
-  val tileColor by animateColorAsState(if (selected) style.tile else colors.surfaceContainerHigh, label = "statusTile")
-  val blobColor by animateColorAsState(if (selected) style.blob else colors.surfaceContainerHighest, label = "statusBlob")
-  val iconColor by animateColorAsState(if (selected) style.onBlob else colors.onSurfaceVariant, label = "statusIcon")
+  val progress by
+    animateFloatAsState(
+      targetValue = if (selected) 1F else 0F,
+      animationSpec = spring(dampingRatio = 0.5F, stiffness = Spring.StiffnessMediumLow),
+      label = "statusMorph",
+    )
+  val tileColor by
+    animateColorAsState(
+      if (selected) style.tile else colors.surfaceContainerHigh,
+      label = "statusTile",
+    )
+  val blobColor by
+    animateColorAsState(
+      if (selected) style.blob else colors.surfaceContainerHighest,
+      label = "statusBlob",
+    )
+  val iconColor by
+    animateColorAsState(
+      if (selected) style.onBlob else colors.onSurfaceVariant,
+      label = "statusIcon",
+    )
   val confetti = rememberConfettiState()
-  val confettiColors = listOf(colors.primary, colors.secondary, colors.tertiary, colors.tertiaryContainer)
+  val confettiColors =
+    listOf(colors.primary, colors.secondary, colors.tertiary, colors.tertiaryContainer)
   val squish = remember { Animatable(1F) }
   val scope = rememberCoroutineScope()
   val interactionSource = remember { MutableInteractionSource() }
   val pressed by interactionSource.collectIsPressedAsState()
-  val pressScale by animateFloatAsState(
-    targetValue = if (pressed) 0.94F else 1F,
-    animationSpec = spring(dampingRatio = 0.5F, stiffness = Spring.StiffnessMedium),
-    label = "statusPress",
-  )
+  val pressScale by
+    animateFloatAsState(
+      targetValue = if (pressed) 0.94F else 1F,
+      animationSpec = spring(dampingRatio = 0.5F, stiffness = Spring.StiffnessMedium),
+      label = "statusPress",
+    )
   Column(
-    modifier = modifier
-      .graphicsLayer {
-        scaleX = pressScale * squish.value
-        scaleY = pressScale * squish.value
-      }
-      .background(tileColor, RoundedCornerShape(24.dp))
-      // unclipped, so the confetti of a finished book can fly beyond the tile. The squish is the feedback.
-      .selectable(
-        selected = selected,
-        interactionSource = interactionSource,
-        indication = null,
-        role = Role.RadioButton,
-        onClick = {
-          onClick()
-          if (category == BookOverviewCategory.FINISHED) confetti.burst()
-          scope.launch {
-            squish.snapTo(0.9F)
-            squish.animateTo(1F, spring(dampingRatio = 0.3F, stiffness = Spring.StiffnessMedium))
-          }
-        },
-      )
-      .padding(horizontal = 8.dp, vertical = 14.dp),
+    modifier =
+      modifier
+        .graphicsLayer {
+          scaleX = pressScale * squish.value
+          scaleY = pressScale * squish.value
+        }
+        .background(tileColor, MaterialTheme.shapes.largeIncreased)
+        // unclipped, so the confetti of a finished book can fly beyond the tile. The squish is the
+        // feedback.
+        .selectable(
+          selected = selected,
+          interactionSource = interactionSource,
+          indication = null,
+          role = Role.RadioButton,
+          onClick = {
+            onClick()
+            if (category == BookCategory.FINISHED) confetti.burst()
+            scope.launch {
+              squish.snapTo(0.9F)
+              squish.animateTo(1F, spring(dampingRatio = 0.3F, stiffness = Spring.StiffnessMedium))
+            }
+          },
+        )
+        .padding(horizontal = 8.dp, vertical = 14.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     Box(
-      modifier = Modifier
-        .size(52.dp)
-        .drawWithContent {
+      modifier =
+        Modifier.size(52.dp).drawWithContent {
           drawContent()
           drawConfetti(
             state = confetti,
@@ -403,13 +436,12 @@ private fun StatusTile(
       contentAlignment = Alignment.Center,
     ) {
       Box(
-        Modifier
-          .matchParentSize()
+        Modifier.matchParentSize()
           .graphicsLayer { rotationZ = progress * 30F }
           .background(blobColor, MorphShape(morph, progress)),
       )
       Icon(
-        imageVector = style.icon,
+        painter = painterResource(style.icon),
         contentDescription = null,
         tint = iconColor,
         modifier = Modifier.size(24.dp),
@@ -418,7 +450,9 @@ private fun StatusTile(
     Spacer(Modifier.height(8.dp))
     Text(
       text = stringResource(category.nameRes),
-      style = if (selected) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
+      style =
+        if (selected) MaterialTheme.typography.labelLargeEmphasized
+        else MaterialTheme.typography.labelLarge,
       color = if (selected) colors.onSurface else colors.onSurfaceVariant,
       textAlign = TextAlign.Center,
       maxLines = 2,
@@ -428,50 +462,69 @@ private fun StatusTile(
   }
 }
 
-private class ActionStyle(
+internal class ActionStyle(
   val shape: RoundedPolygon,
   val container: Color,
   val content: Color,
 )
 
 @Composable
-private fun BottomSheetItem.style(): ActionStyle {
+internal fun BottomSheetItem.style(): ActionStyle {
   val colors = MaterialTheme.colorScheme
   return when (this) {
-    BottomSheetItem.Title -> ActionStyle(MaterialShapes.Pentagon, colors.secondaryContainer, colors.onSecondaryContainer)
-    BottomSheetItem.InternetCover -> ActionStyle(MaterialShapes.Clover4Leaf, colors.tertiaryContainer, colors.onTertiaryContainer)
-    BottomSheetItem.FileCover -> ActionStyle(MaterialShapes.Cookie4Sided, colors.primaryContainer, colors.onPrimaryContainer)
-    BottomSheetItem.DeleteBook -> ActionStyle(MaterialShapes.Cookie9Sided, colors.errorContainer, colors.onErrorContainer)
+    BottomSheetItem.Edit ->
+      ActionStyle(MaterialShapes.Pentagon, colors.secondaryContainer, colors.onSecondaryContainer)
+    BottomSheetItem.InternetCover ->
+      ActionStyle(MaterialShapes.Clover4Leaf, colors.tertiaryContainer, colors.onTertiaryContainer)
+    BottomSheetItem.FileCover ->
+      ActionStyle(MaterialShapes.Cookie4Sided, colors.primaryContainer, colors.onPrimaryContainer)
+    BottomSheetItem.Hide,
+    BottomSheetItem.Show ->
+      ActionStyle(MaterialShapes.Ghostish, colors.secondaryContainer, colors.onSecondaryContainer)
+    BottomSheetItem.Select ->
+      ActionStyle(MaterialShapes.Clover8Leaf, colors.primaryContainer, colors.onPrimaryContainer)
+    BottomSheetItem.DeleteBook ->
+      ActionStyle(MaterialShapes.Cookie9Sided, colors.errorContainer, colors.onErrorContainer)
     BottomSheetItem.Download,
     BottomSheetItem.StopDownload,
-    BottomSheetItem.RetryDownload,
-    -> ActionStyle(MaterialShapes.Sunny, colors.primaryContainer, colors.onPrimaryContainer)
-    BottomSheetItem.RemoveDownload -> ActionStyle(MaterialShapes.Sunny, colors.surfaceContainerHighest, colors.onSurfaceVariant)
-    BottomSheetItem.BookCategoryMarkAsNotStarted,
-    BottomSheetItem.BookCategoryMarkAsCurrent,
-    BottomSheetItem.BookCategoryMarkAsCompleted,
-    -> ActionStyle(MaterialShapes.Circle, colors.surfaceContainerHighest, colors.onSurfaceVariant)
+    BottomSheetItem.RetryDownload ->
+      ActionStyle(MaterialShapes.Sunny, colors.primaryContainer, colors.onPrimaryContainer)
+    BottomSheetItem.RemoveDownload ->
+      ActionStyle(MaterialShapes.Sunny, colors.surfaceContainerHighest, colors.onSurfaceVariant)
+    // the shapes and colors of the status picker
+    BottomSheetItem.BookCategoryMarkAsNotStarted ->
+      ActionStyle(
+        MaterialShapes.Cookie6Sided,
+        colors.secondaryContainer,
+        colors.onSecondaryContainer,
+      )
+    BottomSheetItem.BookCategoryMarkAsCurrent ->
+      ActionStyle(MaterialShapes.Sunny, colors.primaryContainer, colors.onPrimaryContainer)
+    BottomSheetItem.BookCategoryMarkAsCompleted ->
+      ActionStyle(MaterialShapes.SoftBurst, colors.tertiaryContainer, colors.onTertiaryContainer)
   }
 }
 
 @Composable
-private fun ActionRow(
+internal fun ActionRow(
   item: BottomSheetItem,
   style: ActionStyle,
-  shape: RoundedCornerShape,
+  shape: Shape,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
+  title: String = stringResource(item.titleRes),
   titleColor: Color = MaterialTheme.colorScheme.onSurface,
   supportingText: String? = null,
   progress: Float? = null,
 ) {
   val interactionSource = remember { MutableInteractionSource() }
   val pressed by interactionSource.collectIsPressedAsState()
-  val rotation by animateFloatAsState(
-    targetValue = if (pressed) 45F else 0F,
-    animationSpec = spring(dampingRatio = 0.4F, stiffness = Spring.StiffnessMediumLow),
-    label = "actionIconRotation",
-  )
+  val rotation by
+    animateFloatAsState(
+      targetValue = if (pressed) 45F else 0F,
+      animationSpec = spring(dampingRatio = 0.4F, stiffness = Spring.StiffnessMediumLow),
+      label = "actionIconRotation",
+    )
   Surface(
     onClick = onClick,
     modifier = modifier.fillMaxWidth(),
@@ -480,9 +533,7 @@ private fun ActionRow(
     interactionSource = interactionSource,
   ) {
     Row(
-      modifier = Modifier
-        .heightIn(min = 68.dp)
-        .padding(horizontal = 12.dp, vertical = 10.dp),
+      modifier = Modifier.heightIn(min = 68.dp).padding(horizontal = 12.dp, vertical = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Box(contentAlignment = Alignment.Center) {
@@ -506,7 +557,7 @@ private fun ActionRow(
       Spacer(Modifier.width(16.dp))
       Column(Modifier.weight(1F)) {
         Text(
-          text = stringResource(item.titleRes),
+          text = title,
           style = MaterialTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto),
           color = titleColor,
         )
@@ -520,7 +571,7 @@ private fun ActionRow(
       }
       Spacer(Modifier.width(8.dp))
       Icon(
-        imageVector = VoiceIcons.ChevronRight,
+        painter = painterResource(UiR.drawable.ic_chevron_right),
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -535,27 +586,34 @@ private fun BottomSheetItem.supportingText(
 ): String? {
   val context = LocalContext.current
   return when (this) {
-    BottomSheetItem.Download -> bookSize.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) }
+    BottomSheetItem.Download ->
+      bookSize.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) }
     BottomSheetItem.StopDownload -> {
       val downloading = download as? BookDownloadState.Downloading ?: return null
       when (downloading.waitingFor) {
         WaitingFor.Wifi -> stringResource(StringsR.string.book_download_waiting_for_wifi)
-        WaitingFor.Connection -> stringResource(StringsR.string.book_download_waiting_for_connection)
-        null -> if (downloading.totalBytes > 0) {
-          stringResource(
-            StringsR.string.book_download_progress,
-            Formatter.formatShortFileSize(context, downloading.downloadedBytes),
-            Formatter.formatShortFileSize(context, downloading.totalBytes),
-          )
-        } else {
-          NumberFormat.getPercentInstance().format(downloading.progress)
-        }
+        WaitingFor.Connection ->
+          stringResource(StringsR.string.book_download_waiting_for_connection)
+        null ->
+          if (downloading.totalBytes > 0) {
+            stringResource(
+              StringsR.string.book_download_progress,
+              Formatter.formatShortFileSize(context, downloading.downloadedBytes),
+              Formatter.formatShortFileSize(context, downloading.totalBytes),
+            )
+          } else {
+            NumberFormat.getPercentInstance().format(downloading.progress)
+          }
       }
     }
     BottomSheetItem.RetryDownload -> stringResource(StringsR.string.book_download_failed)
-    BottomSheetItem.RemoveDownload -> (download as? BookDownloadState.Downloaded)?.let {
-      stringResource(StringsR.string.audiobookshelf_settings_downloads_used, Formatter.formatShortFileSize(context, it.bytes))
-    }
+    BottomSheetItem.RemoveDownload ->
+      (download as? BookDownloadState.Downloaded)?.let {
+        stringResource(
+          StringsR.string.audiobookshelf_settings_downloads_used,
+          Formatter.formatShortFileSize(context, it.bytes),
+        )
+      }
     else -> null
   }
 }

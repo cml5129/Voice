@@ -2,15 +2,11 @@
 
 package voice.features.bookOverview.views
 
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -18,16 +14,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import voice.core.data.BookId
 import voice.core.ui.VoiceTheme
 import voice.core.ui.bookText
 import voice.features.bookOverview.overview.BookOverviewItemViewState
-import kotlin.math.roundToInt
 
 @Composable
 internal fun GridBook(
@@ -36,15 +31,13 @@ internal fun GridBook(
   onBookLongClick: (BookId) -> Unit,
   modifier: Modifier = Modifier,
   finished: Boolean = false,
+  selected: Boolean? = null,
 ) {
-  Column(
-    modifier = modifier
-      .clip(RoundedCornerShape(24.dp))
-      .combinedClickable(
-        onClick = { onBookClick(book.id) },
-        onLongClick = { onBookLongClick(book.id) },
-      )
-      .padding(6.dp),
+  LibraryTile(
+    selected = selected,
+    onClick = { onBookClick(book.id) },
+    onLongClick = { onBookLongClick(book.id) },
+    modifier = modifier,
   ) {
     BookCover(
       bookId = book.id,
@@ -52,9 +45,9 @@ internal fun GridBook(
       finished = finished,
       unavailable = book.unavailable,
       download = book.download,
-      modifier = Modifier
-        .fillMaxWidth()
-        .aspectRatio(1F),
+      hidden = book.hidden,
+      selected = selected,
+      modifier = Modifier.fillMaxWidth().aspectRatio(1F),
     )
     // right under the cover, so the bars in a row line up however long the titles are
     if (!finished && book.progress > 0F) {
@@ -62,6 +55,7 @@ internal fun GridBook(
       LinearProgressIndicator(
         progress = { book.progress },
         modifier = Modifier.fillMaxWidth(),
+        trackColor = progressTrackColor(selected),
         gapSize = 0.dp,
         drawStopIndicator = {},
       )
@@ -110,7 +104,26 @@ private fun GridBookPreviewWithProgress() {
 private fun GridBookPreviewFinished() {
   VoiceTheme {
     Surface {
-      GridBook(BookOverviewPreviewParameterProvider().book().copy(progress = 1f), {}, {}, finished = true)
+      GridBook(
+        BookOverviewPreviewParameterProvider().book().copy(progress = 1f),
+        {},
+        {},
+        finished = true,
+      )
+    }
+  }
+}
+
+@Composable
+@Preview(widthDp = 200)
+private fun GridBookPreviewHidden() {
+  VoiceTheme {
+    Surface {
+      GridBook(
+        BookOverviewPreviewParameterProvider().book().copy(progress = 0.3f, hidden = true),
+        {},
+        {},
+      )
     }
   }
 }

@@ -7,8 +7,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import voice.app.BuildConfig
 import voice.app.MainActivity
-import voice.core.audiobookshelf.Audiobookshelf
-import voice.core.data.BookId
+import voice.core.audiobookshelf.ServerAccount
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.store.CurrentBookStore
 import voice.core.playback.PlayerController
@@ -21,12 +20,14 @@ class StartDestinationProvider(
   private val audiobookFolders: AudiobookFolders,
   private val currentBookStore: CurrentBookStore,
   private val playerController: PlayerController,
-  private val audiobookshelf: Audiobookshelf,
+  private val serverAccount: ServerAccount,
   private val json: Json,
 ) {
 
   operator fun invoke(intent: Intent): List<Destination.Compose> {
-    debugBackStack(intent)?.let { return it }
+    debugBackStack(intent)?.let {
+      return it
+    }
 
     val showOnboarding = runBlocking { showOnboarding() }
     if (showOnboarding) {
@@ -51,7 +52,8 @@ class StartDestinationProvider(
     return listOf(Destination.BookOverview)
   }
 
-  // Lets debug builds start on any screen, see the emulator skill. Release builds ignore it, since the activity is exported.
+  // Lets debug builds start on any screen, see the emulator skill. Release builds ignore it, since
+  // the activity is exported.
   private fun debugBackStack(intent: Intent): List<Destination.Compose>? {
     if (!BuildConfig.DEBUG) return null
     val backStack = intent.getStringExtra(MainActivity.DEBUG_BACK_STACK) ?: return null
@@ -62,7 +64,7 @@ class StartDestinationProvider(
     return when {
       onboardingCompletedStore.data.first() -> false
       audiobookFolders.hasAnyFolders() -> false
-      audiobookshelf.isConnected() -> false
+      serverAccount.isConnected() -> false
       else -> true
     }
   }

@@ -3,7 +3,9 @@ package voice.core.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import coil.request.ImageRequest
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import coil3.request.placeholder
 
 private const val THUMBNAIL_SIZE_PX = 480
 
@@ -28,8 +30,8 @@ fun rememberCoverThumbnailRequest(cover: String?): ImageRequest {
 }
 
 /**
- * Image model for a large cover. While it loads, the already decoded thumbnail is shown, so a shared
- * element transition from a list never flashes the empty placeholder.
+ * Image model for a large cover. While it loads, the already decoded thumbnail is shown, so a
+ * shared element transition from a list never flashes the empty placeholder.
  */
 @Composable
 fun rememberFullSizeCoverRequest(cover: String?): ImageRequest {
