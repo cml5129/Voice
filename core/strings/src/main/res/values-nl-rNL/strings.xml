@@ -646,6 +646,9 @@
     <string name="support.unavailable.message">Google Play-facturering is nu niet bereikbaar op dit apparaat.</string>
     <string name="support.unavailable.title">Steunen is niet beschikbaar</string>
     <string name="shortcut.play_current.short_label">Huidig boek afspelen</string>
+    <string name="sleep_mode.title">Slaapmodus</string>
+    <string name="sleep_mode.schedule">Volgt je slaaptijden</string>
+    <string name="sleep_mode.until">Tot %1$s, daarna weer volgens je slaaptijden</string>
     <string name="sleep_timer.action.open">Slaaptimer</string>
     <string name="sleep_timer.dialog.action.decrement">Korter</string>
     <string name="sleep_timer.dialog.action.increment">Langer</string>

@@ -646,6 +646,9 @@
     <string name="support.unavailable.message">Die Google Play-Abrechnung ist auf diesem Gerät gerade nicht erreichbar.</string>
     <string name="support.unavailable.title">Unterstützung nicht verfügbar</string>
     <string name="shortcut.play_current.short_label">Jetzt abspielen</string>
+    <string name="sleep_mode.title">Schlafmodus</string>
+    <string name="sleep_mode.schedule">Richtet sich nach Deinen Schlafenszeiten</string>
+    <string name="sleep_mode.until">Bis %1$s, dann wieder nach Deinen Schlafenszeiten</string>
     <string name="sleep_timer.action.open">Einschlaf-Timer</string>
     <string name="sleep_timer.dialog.action.decrement">Kürzer</string>
     <string name="sleep_timer.dialog.action.increment">Länger</string>

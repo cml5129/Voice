@@ -646,6 +646,9 @@
     <string name="support.unavailable.message">Η χρέωση του Google Play δεν είναι προσβάσιμη σε αυτή τη συσκευή αυτήν τη στιγμή.</string>
     <string name="support.unavailable.title">Η υποστήριξη δεν είναι διαθέσιμη</string>
     <string name="shortcut.play_current.short_label">Αναπαραγωγή τρέχοντος</string>
+    <string name="sleep_mode.title">Λειτουργία ύπνου</string>
+    <string name="sleep_mode.schedule">Ακολουθεί τις ώρες ύπνου σας</string>
+    <string name="sleep_mode.until">Έως τις %1$s, μετά επιστρέφει στις ώρες ύπνου σας</string>
     <string name="sleep_timer.action.open">Χρονοδιακόπτης ύπνου</string>
     <string name="sleep_timer.dialog.action.decrement">Λιγότερο</string>
     <string name="sleep_timer.dialog.action.increment">Περισσότερο</string>

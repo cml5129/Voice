@@ -646,6 +646,9 @@
     <string name="support.unavailable.message">پرداخت Google Play در حال حاضر در این دستگاه در دسترس نیست.</string>
     <string name="support.unavailable.title">حمایت در دسترس نیست</string>
     <string name="shortcut.play_current.short_label">پخش فایل جاری</string>
+    <string name="sleep_mode.title">حالت خواب</string>
+    <string name="sleep_mode.schedule">از ساعت‌های خواب شما پیروی می‌کند</string>
+    <string name="sleep_mode.until">تا %1$s، سپس دوباره طبق ساعت‌های خواب شما</string>
     <string name="sleep_timer.action.open">تایمر خواب</string>
     <string name="sleep_timer.dialog.action.decrement">کوتاه تر</string>
     <string name="sleep_timer.dialog.action.increment">طولانی تر</string>

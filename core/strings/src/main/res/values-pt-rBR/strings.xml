@@ -678,6 +678,9 @@
     <string name="support.unavailable.message">Não foi possível acessar os pagamentos do Google Play neste dispositivo agora.</string>
     <string name="support.unavailable.title">O apoio não está disponível</string>
     <string name="shortcut.play_current.short_label">Continuar</string>
+    <string name="sleep_mode.title">Modo sono</string>
+    <string name="sleep_mode.schedule">Segue seus horários de sono</string>
+    <string name="sleep_mode.until">Até %1$s, depois volta aos seus horários de sono</string>
     <string name="sleep_timer.action.open">Desligamento automático</string>
     <string name="sleep_timer.dialog.action.decrement">Mais curto</string>
     <string name="sleep_timer.dialog.action.increment">Mais longo</string>

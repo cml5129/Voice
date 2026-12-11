@@ -646,6 +646,9 @@
     <string name="support.unavailable.message">Google Play-fakturering kan ikke nås på denne enhed lige nu.</string>
     <string name="support.unavailable.title">Støtte er ikke tilgængelig</string>
     <string name="shortcut.play_current.short_label">Lyt videre</string>
+    <string name="sleep_mode.title">Sovetilstand</string>
+    <string name="sleep_mode.schedule">Følger dine sovetider</string>
+    <string name="sleep_mode.until">Indtil %1$s, derefter tilbage til dine sovetider</string>
     <string name="sleep_timer.action.open">Sleep-timer</string>
     <string name="sleep_timer.dialog.action.decrement">Kortere</string>
     <string name="sleep_timer.dialog.action.increment">Længere</string>

@@ -614,6 +614,9 @@
     <string name="support.unavailable.message">此设备目前无法连接 Google Play 结算服务。</string>
     <string name="support.unavailable.title">支持功能暂不可用</string>
     <string name="shortcut.play_current.short_label">播放当前有声书</string>
+    <string name="sleep_mode.title">睡眠模式</string>
+    <string name="sleep_mode.schedule">按您的睡眠时段</string>
+    <string name="sleep_mode.until">直到 %1$s，之后恢复按您的睡眠时段</string>
     <string name="sleep_timer.action.open">睡眠定时器</string>
     <string name="sleep_timer.dialog.action.decrement">缩短</string>
     <string name="sleep_timer.dialog.action.increment">延长</string>

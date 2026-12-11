@@ -9,12 +9,15 @@ import androidx.compose.runtime.remember
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import java.time.Instant
+import java.time.ZoneId
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.toJavaInstant
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
@@ -58,6 +61,7 @@ import voice.core.playback.withDefaultSpeed
 import voice.core.sleeptimer.SleepTimer
 import voice.core.sleeptimer.SleepTimerMode
 import voice.core.sleeptimer.SleepTimerMode.TimedWithDuration
+import voice.core.sleeptimer.SleepTimerPreference
 import voice.core.sleeptimer.SleepTimerPreferenceStore
 import voice.core.sleeptimer.SleepTimerState
 import voice.core.transcript.TranscriptRepository
@@ -268,7 +272,7 @@ class BookPlayViewModel(
       sleepTimerPreferenceStore.updateData { preference ->
         preference.copy(duration = newTime, autoSleepDuration = newTime)
       }
-      SleepTimerViewState(newTime)
+      it.copy(customSleepTime = newTime)
     }
   }
 
@@ -278,7 +282,7 @@ class BookPlayViewModel(
       sleepTimerPreferenceStore.updateData { preference ->
         preference.copy(duration = newTime, autoSleepDuration = newTime)
       }
-      SleepTimerViewState(newTime)
+      it.copy(customSleepTime = newTime)
     }
   }
 
@@ -306,7 +310,7 @@ class BookPlayViewModel(
         if (current is BookPlayDialogViewState.SleepTimer) {
           update(current.viewState)
         } else {
-          update(SleepTimerViewState(sleepTimerPreferenceStore.data.first().duration))
+          update(sleepTimerViewState(sleepTimerPreferenceStore.data.first()))
         }
       dialogState.value = updated?.let(BookPlayDialogViewState::SleepTimer)
     }
@@ -506,13 +510,51 @@ class BookPlayViewModel(
       } else {
         dialogState.value =
           BookPlayDialogViewState.SleepTimer(
-            viewState =
-              SleepTimerViewState(
-                customSleepTime = sleepTimerPreferenceStore.data.first().duration,
-              ),
+            viewState = sleepTimerViewState(sleepTimerPreferenceStore.data.first()),
           )
       }
     }
+  }
+
+  /**
+   * Switching sleep mode off, like for a drive during the sleep hours, also stops a running sleep timer. Switching
+   * it on while playing starts one, as playing during the sleep hours would.
+   */
+  fun onSleepModeChange(on: Boolean) {
+    updateSleepTimeViewState { viewState ->
+      val preference =
+        sleepTimerPreferenceStore.updateData {
+          it.withSleepMode(on, clock.now().toJavaInstant(), ZoneId.systemDefault())
+        }
+      if (!on) {
+        if (sleepTimer.state.value.enabled) sleepTimer.disable()
+      } else if (
+        preference.autoSleepTimerEnabled &&
+          !sleepTimer.state.value.enabled &&
+          playStateManager.playState is PlayStateManager.PlayState.Playing
+      ) {
+        sleepTimer.enable(SleepTimerMode.TimedWithDefault)
+      }
+      viewState.copy(sleepMode = sleepModeViewState(preference))
+    }
+  }
+
+  private fun sleepTimerViewState(preference: SleepTimerPreference) =
+    SleepTimerViewState(
+      customSleepTime = preference.duration,
+      sleepMode = sleepModeViewState(preference),
+    )
+
+  private fun sleepModeViewState(preference: SleepTimerPreference): SleepModeViewState? {
+    if (!preference.autoSleepTimerEnabled) return null
+    val now = clock.now().toJavaInstant()
+    return SleepModeViewState(
+      on = preference.isSleepTime(now, ZoneId.systemDefault()),
+      until =
+        preference.sleepModeOverride
+          ?.takeIf { now.toEpochMilli() < it.untilEpochMillis }
+          ?.let { Instant.ofEpochMilli(it.untilEpochMillis) },
+    )
   }
 
   fun onBatteryOptimizationRequested() {

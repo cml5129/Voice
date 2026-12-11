@@ -710,6 +710,9 @@
     <string name="support.unavailable.message">Platby cez Google Play sú teraz na tomto zariadení nedostupné.</string>
     <string name="support.unavailable.title">Podpora nie je dostupná</string>
     <string name="shortcut.play_current.short_label">Prehrať aktuálnu</string>
+    <string name="sleep_mode.title">Režim spánku</string>
+    <string name="sleep_mode.schedule">Riadi sa vašimi hodinami spánku</string>
+    <string name="sleep_mode.until">Do %1$s, potom znova podľa vašich hodín spánku</string>
     <string name="sleep_timer.action.open">Časovač spánku</string>
     <string name="sleep_timer.dialog.action.decrement">Kratšie</string>
     <string name="sleep_timer.dialog.action.increment">Dlhšie</string>

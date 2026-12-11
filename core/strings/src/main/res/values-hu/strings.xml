@@ -646,6 +646,9 @@
     <string name="support.unavailable.message">A Google Play számlázás jelenleg nem érhető el ezen az eszközön.</string>
     <string name="support.unavailable.title">A támogatás nem érhető el</string>
     <string name="shortcut.play_current.short_label">Jelenlegi lejátszása</string>
+    <string name="sleep_mode.title">Alvó mód</string>
+    <string name="sleep_mode.schedule">Az alvási időszakát követi</string>
+    <string name="sleep_mode.until">%1$s-ig, utána újra az alvási időszakát követi</string>
     <string name="sleep_timer.action.open">Alvásidőzítő</string>
     <string name="sleep_timer.dialog.action.decrement">Rövidebb</string>
     <string name="sleep_timer.dialog.action.increment">Hosszabb</string>

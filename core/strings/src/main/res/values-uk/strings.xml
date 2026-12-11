@@ -710,6 +710,9 @@
     <string name="support.unavailable.message">Зараз на цьому пристрої немає доступу до оплати через Google Play.</string>
     <string name="support.unavailable.title">Підтримка недоступна</string>
     <string name="shortcut.play_current.short_label">Відтворити поточну</string>
+    <string name="sleep_mode.title">Режим сну</string>
+    <string name="sleep_mode.schedule">Дотримується ваших годин сну</string>
+    <string name="sleep_mode.until">До %1$s, потім знову за вашими годинами сну</string>
     <string name="sleep_timer.action.open">Таймер сну</string>
     <string name="sleep_timer.dialog.action.decrement">Коротше</string>
     <string name="sleep_timer.dialog.action.increment">Довше</string>

@@ -678,6 +678,9 @@
     <string name="support.unavailable.message">אין כרגע גישה לחיוב של Google Play במכשיר הזה.</string>
     <string name="support.unavailable.title">אי אפשר לתמוך כרגע</string>
     <string name="shortcut.play_current.short_label">המשך האזנה</string>
+    <string name="sleep_mode.title">מצב שינה</string>
+    <string name="sleep_mode.schedule">לפי שעות השינה שלכם</string>
+    <string name="sleep_mode.until">עד %1$s, ואז שוב לפי שעות השינה שלכם</string>
     <string name="sleep_timer.action.open">טיימר-שינה</string>
     <string name="sleep_timer.dialog.action.decrement">קצר יותר</string>
     <string name="sleep_timer.dialog.action.increment">ארוך יותר</string>

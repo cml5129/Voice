@@ -614,6 +614,9 @@
     <string name="support.unavailable.message">現在、この端末では Google Play の課金に接続できません。</string>
     <string name="support.unavailable.title">応援を利用できません</string>
     <string name="shortcut.play_current.short_label">続きを聴く</string>
+    <string name="sleep_mode.title">おやすみモード</string>
+    <string name="sleep_mode.schedule">いつもの就寝時間に合わせます</string>
+    <string name="sleep_mode.until">%1$s まで。その後は就寝時間に戻ります</string>
     <string name="sleep_timer.action.open">スリープタイマー</string>
     <string name="sleep_timer.dialog.action.decrement">短くする</string>
     <string name="sleep_timer.dialog.action.increment">長くする</string>

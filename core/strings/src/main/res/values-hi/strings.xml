@@ -646,6 +646,9 @@
     <string name="support.unavailable.message">इस डिवाइस पर अभी Google Play बिलिंग से संपर्क नहीं हो पा रहा है।</string>
     <string name="support.unavailable.title">समर्थन उपलब्ध नहीं है</string>
     <string name="shortcut.play_current.short_label">सुनना जारी रखें</string>
+    <string name="sleep_mode.title">स्लीप मोड</string>
+    <string name="sleep_mode.schedule">आपके सोने के समय के अनुसार</string>
+    <string name="sleep_mode.until">%1$s तक, फिर से आपके सोने के समय के अनुसार</string>
     <string name="sleep_timer.action.open">स्लीप-टाइमर</string>
     <string name="sleep_timer.dialog.action.decrement">समय घटाएँ</string>
     <string name="sleep_timer.dialog.action.increment">समय बढ़ाएँ</string>
