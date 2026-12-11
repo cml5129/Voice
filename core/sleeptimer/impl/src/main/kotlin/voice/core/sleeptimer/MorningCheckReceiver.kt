@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -12,11 +13,8 @@ import voice.core.common.rootGraphAs
 import voice.core.data.BookId
 import voice.core.data.ChapterId
 import voice.core.playback.history.PlaybackPosition
-import kotlin.time.Duration.Companion.seconds
 
-/**
- * Shows the [MorningCheck] when its time comes, and takes the answer from its buttons.
- */
+/** Shows the [MorningCheck] when its time comes, and takes the answer from its buttons. */
 class MorningCheckReceiver : BroadcastReceiver() {
 
   private val scope = MainScope()
@@ -33,8 +31,10 @@ class MorningCheckReceiver : BroadcastReceiver() {
         withTimeout(20.seconds) {
           when (intent.action) {
             ACTION_ASK -> morningCheck.ask(bookId)
-            ACTION_RIGHT, ACTION_WRONG -> {
-              val chapterId = intent.getStringExtra(EXTRA_CHAPTER_ID)?.let { ChapterId(it) } ?: return@withTimeout
+            ACTION_RIGHT,
+            ACTION_WRONG -> {
+              val chapterId =
+                intent.getStringExtra(EXTRA_CHAPTER_ID)?.let { ChapterId(it) } ?: return@withTimeout
               val spot = PlaybackPosition(bookId, chapterId, intent.getLongExtra(EXTRA_TIME, 0))
               morningCheck.onAnswer(spot, right = intent.action == ACTION_RIGHT)
             }

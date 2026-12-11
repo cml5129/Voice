@@ -12,8 +12,8 @@ import voice.core.playback.playstate.PlayStateManager
 import voice.core.playback.playstate.PlayStateManager.PlayState.Playing
 
 /**
- * Once playback continues, from the headset, the notification or a shake, the listener picked up where they wanted
- * to, so the offer to rewind is no longer needed.
+ * Once playback continues, from the headset, the notification or a shake, the listener picked up
+ * where they wanted to, so the offer to rewind is no longer needed.
  */
 @ContributesIntoSet(AppScope::class)
 class ClearSleepTimerRewindOnPlayback(
@@ -24,7 +24,7 @@ class ClearSleepTimerRewindOnPlayback(
 
   override fun onAppStart(application: Application) {
     playStateManager.playStateFlow
-      .filter { it == Playing }
+      .filter { it is Playing }
       .onEach { sleepTimerRewindStore.updateData { null } }
       .launchIn(scope)
   }

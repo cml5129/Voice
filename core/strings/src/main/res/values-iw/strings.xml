@@ -61,6 +61,7 @@
     <string name="audiobookshelf.status.needs_login">השרת מבקש שתיכנסו שוב</string>
     <string name="audiobookshelf.status.offline">אין כרגע חיבור לשרת. ספרים שהורדו ממשיכים להתנגן.</string>
     <string name="audiobookshelf.status.syncing">סנכרון…</string>
+    <string name="author.wikipedia">קריאה נוספת בוויקיפדיה</string>
     <string name="book.category.action.mark_completed">סימון כהושלם</string>
     <string name="book.category.action.mark_current">סימון כ\"בהאזנה\"</string>
     <string name="book.category.action.mark_not_started">סימון כ\"טרם הותחל\"</string>
@@ -76,10 +77,17 @@
     <string name="book.download.stop">עצירת ההורדה</string>
     <string name="book.download.waiting_for_connection">בהמתנה לחיבור</string>
     <string name="book.download.waiting_for_wifi">בהמתנה ל-Wi-Fi</string>
+    <string name="book.edit.author.label">מחבר</string>
     <string name="book.edit.cover.file">עטיפות מקובץ קיים</string>
     <string name="book.edit.cover.internet">עטיפות מהאינטרנט</string>
-    <string name="book.edit.name.label">שם</string>
-    <string name="book.edit.rename">שינוי שם</string>
+    <string name="book.edit.part.label">חלק</string>
+    <string name="book.edit.series.label">סדרה</string>
+    <string name="book.edit.server.failed">השמירה בשרת נכשלה. נסו שוב.</string>
+    <string name="book.edit.server.not_allowed">לחשבון שלכם בשרת אין הרשאה לשנות ספרים.</string>
+    <string name="book.edit.title.label">כותר</string>
+    <string name="book.hide">הסתרה מהספרייה</string>
+    <string name="book.select">בחירה</string>
+    <string name="book.show">הצגה בספרייה</string>
     <string name="book.source.device">במכשיר הזה</string>
     <string name="book.source.server_downloaded">%s · ההורדה הושלמה</string>
     <string name="bookmark.action.add_note">הוספת הערה</string>
@@ -126,7 +134,6 @@
     <string name="common.action.save">שמירה</string>
     <string name="common.dialog.cancel">ביטול</string>
     <string name="common.dialog.confirm">אישור</string>
-    <string name="common.dialog.ok">אישור</string>
     <string name="common.error.generic.message">משהו השתבש 😢</string>
     <string name="common.error.generic.retry">ניסיון חוזר</string>
     <string name="cover.crop.hint">גררו כדי להזיז; צבטו או גררו פינה כדי לשנות את הגודל.</string>
@@ -151,8 +158,14 @@
     <string name="folder.add.action.audiobookshelf">חיבור ל-Audiobookshelf</string>
     <string name="folder.add.action.file">הוספת קובץ בודד במקום זאת</string>
     <string name="folder.add.action.folder">בחירת תיקייה</string>
+    <string name="folder.add.help.answer.no_files">עדיין אין לי קולספרים</string>
+    <string name="folder.add.help.answer.not_found">לא מצאתי אותם</string>
+    <string name="folder.add.help.answer.other_app">הם באפליקציה אחרת</string>
     <string name="folder.add.help.computer">הקולספרים עדיין במחשב? העתיקו אותם לטלפון קודם, למשל לתיקיית Audiobooks.</string>
     <string name="folder.add.help.download">ב-Android, אפליקציות לא יכולות לפתוח את תיקיית Download עצמה. בחרו תיקייה שבתוכה.</string>
+    <string name="folder.add.help.no_files">עם Voice אפשר להאזין לקבצי קולספר שבטלפון שלכם. ב-LibriVox יש אלפי קולספרים להורדה בחינם.</string>
+    <string name="folder.add.help.other_app">ספרים מאפליקציות כמו Audible או Spotify מתנגנים רק באפליקציות האלה. Voice משמיעה קבצי קולספר, כמו MP3 או M4B.</string>
+    <string name="folder.add.help.survey">ספרו לנו עוד</string>
     <string name="folder.add.help.title">לא נמצאו הקולספרים שלכם?</string>
     <string name="folder.add.no_picker.message">הגישה של Voice לקולספרים שלכם עוברת דרך בוחר הקבצים של Android. בלעדיו, אי אפשר לפתוח ב-Voice תיקיות או קבצים.</string>
     <string name="folder.add.no_picker.title">אין במכשיר הזה בוחר קבצים</string>
@@ -240,7 +253,14 @@
     <string name="history.source.unplugged">השמע נותק</string>
     <string name="history.source.watch">שעון</string>
     <string name="history.source.widget">ווידג׳ט</string>
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d סדרה</item>
+        <item quantity="two">%d סדרות</item>
+        <item quantity="other">%d סדרות</item>
+    </plurals>
     <string name="library.book.downloading">בהורדה</string>
+    <string name="library.book.hidden">מוסתר</string>
+    <string name="library.book.hidden.message">הספר %1$s הוסתר</string>
     <string name="library.book.offline">לא זמין אופליין</string>
     <string name="library.category.completed.title">הושלמו</string>
     <string name="library.category.current.title">בהאזנה</string>
@@ -250,9 +270,14 @@
     <string name="library.empty.title">לא נמצאו קולספרים</string>
     <string name="library.empty.message">בתיקיות שלכם לא נמצאו קולספרים. בדקו שהקבצים עדיין במקומם, או הוסיפו תיקייה.</string>
     <string name="library.empty.action">הצגת התיקיות</string>
+    <string name="library.filter">סינון</string>
+    <string name="library.filter.group_by">קיבוץ לפי</string>
+    <string name="library.filter.group_by.author">מחבר</string>
+    <string name="library.filter.group_by.series">סדרה</string>
+    <string name="library.filter.hidden_books">ספרים מוסתרים</string>
+    <string name="library.filter.not_downloaded">לא הורדו</string>
+    <string name="library.filter.show">הצגה</string>
     <string name="library.folders.title">תיקיות קולספרים</string>
-    <string name="library.folders.moved.dialog.title">תיקיות הקולספרים הועברו</string>
-    <string name="library.folders.moved.dialog.message">כעת ניתן לנהל את תיקיות הקולספרים בהגדרות.</string>
     <string name="library.folders.no_access">אין גישה</string>
     <string name="library.folders.no_access.action">מתן גישה</string>
     <string name="library.folders.no_access.badge">אפשרו שוב גישה לתיקיות שלכם</string>
@@ -265,7 +290,13 @@
         <item quantity="two">%d ספרים בהאזנה</item>
         <item quantity="other">%d ספרים בהאזנה</item>
     </plurals>
-    <string name="library.search.browse.title">עיון</string>
+    <string name="library.header.listened_this_week">%s השבוע</string>
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d ספר מוסתר</item>
+        <item quantity="two">%d ספרים מוסתרים</item>
+        <item quantity="other">%d ספרים מוסתרים</item>
+    </plurals>
+    <string name="library.no_author">ללא מחבר</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d ספר</item>
         <item quantity="two">%d ספרים</item>
@@ -276,29 +307,47 @@
         <item quantity="two">%d הושלמו</item>
         <item quantity="other">%d הושלמו</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d בהאזנה</item>
-        <item quantity="two">%d בהאזנה</item>
-        <item quantity="other">%d בהאזנה</item>
-    </plurals>
     <string name="library.search.clear">ניקוי החיפוש</string>
-    <string name="library.search.field.all">הכול</string>
-    <string name="library.search.field.authors">מחברים</string>
-    <string name="library.search.field.genres">ז׳אנרים</string>
-    <string name="library.search.field.narrators">קריינים</string>
-    <string name="library.search.field.series">סדרות</string>
-    <string name="library.search.field.titles">כותרים</string>
     <string name="library.search.hint">חיפוש בספרייה שלכם</string>
+    <string name="library.search.match.chapter">פרק · %s</string>
     <string name="library.search.match.genre">ז׳אנר · %s</string>
     <string name="library.search.match.narrator">בקריינות %s</string>
     <string name="library.search.match.series">סדרה · %s</string>
     <string name="library.search.no_results.folders_hint">לא מופיע ברשימה? ייתכן שהתיקייה שלו עדיין לא נוספה ל-Voice.</string>
-    <string name="library.search.no_results.message">החיפוש עובר על כותרים, מחברים, קריינים, סדרות וז׳אנרים.</string>
-    <string name="library.search.no_results.search_everything">חיפוש בהכול</string>
+    <string name="library.search.no_results.message">החיפוש עובר על כותרים, מחברים, קריינים, סדרות, ז׳אנרים ופרקים.</string>
     <string name="library.search.no_results.title">אין ספרים שתואמים ל-\"%s\"</string>
     <string name="library.search.recent.clear_all">ניקוי הכול</string>
     <string name="library.search.recent.remove">הסרת %s</string>
     <string name="library.search.recent.title">אחרונים</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">המחבר הוגדר ל-%d ספר</item>
+        <item quantity="two">המחבר הוגדר ל-%d ספרים</item>
+        <item quantity="other">המחבר הוגדר ל-%d ספרים</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="one">%d נבחר</item>
+        <item quantity="two">%d נבחרו</item>
+        <item quantity="other">%d נבחרו</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="one">%d ספר הוסתר</item>
+        <item quantity="two">%d ספרים הוסתרו</item>
+        <item quantity="other">%d ספרים הוסתרו</item>
+    </plurals>
+    <string name="library.selection.hide">הסתרה</string>
+    <string name="library.selection.select_all">בחירת הכול</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">הסדרה הוגדרה ל-%d ספר</item>
+        <item quantity="two">הסדרה הוגדרה ל-%d ספרים</item>
+        <item quantity="other">הסדרה הוגדרה ל-%d ספרים</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">שמירת %d ספר בשרת נכשלה</item>
+        <item quantity="two">שמירת %d ספרים בשרת נכשלה</item>
+        <item quantity="other">שמירת %d ספרים בשרת נכשלה</item>
+    </plurals>
+    <string name="library.selection.show">הצגה</string>
+    <string name="library.series.hidden.message">הסדרה %1$s הוסתרה</string>
     <string name="library.storage_permission_bug.action">הענקת הרשאה</string>
     <string name="library.storage_permission_bug.message">במכשירים מסוימים, לאפליקציית מערכת חסרה ההרשאה הנדרשת לגישה לאחסון החיצוני. גישה זו חיונית כדי ש-Voice יוכל לקרוא את הקולספרים שלכם.</string>
     <string name="library.storage_permission_bug.title">נדרשת הרשאה</string>
@@ -306,6 +355,98 @@
     <string name="library.survey.message">כמה שאלות קצרות יעזרו להחליט מה יבוא בהמשך.</string>
     <string name="library.survey.open">מילוי הסקר</string>
     <string name="library.survey.title">עזרו לעצב את Voice</string>
+    <string name="listening_stats.all_time">מההתחלה</string>
+    <string name="listening_stats.books_finished">ספרים שהסתיימו</string>
+    <string name="listening_stats.change.less_month">פחות מהחודש שעבר</string>
+    <string name="listening_stats.change.less_month_before">פחות מהחודש שלפניו</string>
+    <string name="listening_stats.change.less_week">פחות מהשבוע שעבר</string>
+    <string name="listening_stats.change.less_week_before">פחות מהשבוע שלפניו</string>
+    <string name="listening_stats.change.less_year">פחות מהשנה שעברה</string>
+    <string name="listening_stats.change.less_year_before">פחות מהשנה שלפניה</string>
+    <string name="listening_stats.change.more_month">יותר מהחודש שעבר</string>
+    <string name="listening_stats.change.more_month_before">יותר מהחודש שלפניו</string>
+    <string name="listening_stats.change.more_week">יותר מהשבוע שעבר</string>
+    <string name="listening_stats.change.more_week_before">יותר מהשבוע שלפניו</string>
+    <string name="listening_stats.change.more_year">יותר מהשנה שעברה</string>
+    <string name="listening_stats.change.more_year_before">יותר מהשנה שלפניה</string>
+    <string name="listening_stats.counts_since">Voice סופרת את ההאזנה מאז %s.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="one">ב-%d יום</item>
+        <item quantity="two">ב-%d ימים</item>
+        <item quantity="other">ב-%d ימים</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">ב-%1$d מתוך %2$d יום</item>
+        <item quantity="two">ב-%1$d מתוך %2$d ימים</item>
+        <item quantity="other">ב-%1$d מתוך %2$d ימים</item>
+    </plurals>
+    <string name="listening_stats.earlier">מוקדם יותר</string>
+    <string name="listening_stats.empty">אין כאן עדיין כלום. אחרי הפעלה, המקום הזה יתמלא.</string>
+    <string name="listening_stats.forecast.date">בקצב שלכם, תסיימו אותו ב-%s</string>
+    <string name="listening_stats.forecast.left">נותרו %s</string>
+    <string name="listening_stats.forecast.today">בקצב שלכם, תסיימו אותו היום</string>
+    <string name="listening_stats.forecast.tomorrow">בקצב שלכם, תסיימו אותו מחר</string>
+    <string name="listening_stats.forecast.weekday">בקצב שלכם, תסיימו אותו ב%s</string>
+    <string name="listening_stats.later">מאוחר יותר</string>
+    <string name="listening_stats.longest.date">%s</string>
+    <string name="listening_stats.longest.month">ב%s</string>
+    <string name="listening_stats.longest.weekday">ב%s</string>
+    <string name="listening_stats.month">חודש</string>
+    <string name="listening_stats.most_listened">הכי הרבה האזנה</string>
+    <string name="listening_stats.name.afternoon">אתם מאזיני אחר הצהריים</string>
+    <string name="listening_stats.name.afternoon_reason">%s מההאזנה שלכם אחר הצהריים</string>
+    <string name="listening_stats.name.audiomaniac">אתם מכורים להאזנה</string>
+    <string name="listening_stats.name.audiomaniac_reason">%s ביום ממוצע</string>
+    <string name="listening_stats.name.commuter">אתם מאזיני הדרכים</string>
+    <string name="listening_stats.name.commuter_reason">בבוקר ולקראת ערב, בימים שני עד שישי</string>
+    <string name="listening_stats.name.early_bird">אתם משכימי קום</string>
+    <string name="listening_stats.name.early_bird_reason">%s מההאזנה שלכם לפני 9 בבוקר</string>
+    <string name="listening_stats.name.evening">אתם מאזיני ערב</string>
+    <string name="listening_stats.name.evening_reason">%s מההאזנה שלכם בערב</string>
+    <string name="listening_stats.name.habit">אתם יצורים של הרגל</string>
+    <string name="listening_stats.name.habit_reason">האזנתם בכל יום</string>
+    <string name="listening_stats.name.juggler">אתם מלהטטים בספרים</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">%d ספר בו-זמנית</item>
+        <item quantity="two">%d ספרים בו-זמנית</item>
+        <item quantity="other">%d ספרים בו-זמנית</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">אתם מאזיני מרתון</string>
+    <string name="listening_stats.name.marathon_reason">%s ברצף</string>
+    <string name="listening_stats.name.morning">אתם מאזיני בוקר</string>
+    <string name="listening_stats.name.morning_reason">%s מההאזנה שלכם בבוקר</string>
+    <string name="listening_stats.name.night_owl">אתם ינשופי לילה</string>
+    <string name="listening_stats.name.night_owl_reason">%s מההאזנה שלכם בלילה</string>
+    <string name="listening_stats.name.speedster">אתם חובבי מהירות</string>
+    <string name="listening_stats.name.speedster_reason">אתם מאזינים במהירות %s</string>
+    <string name="listening_stats.name.weekend">אתם מאזיני שבת וראשון</string>
+    <string name="listening_stats.name.weekend_reason">%s מההאזנה שלכם בשבת וביום ראשון</string>
+    <string name="listening_stats.part.afternoon">אחר הצהריים</string>
+    <string name="listening_stats.part.evening">ערב</string>
+    <string name="listening_stats.part.morning">בוקר</string>
+    <string name="listening_stats.part.night">לילה</string>
+    <string name="listening_stats.saved_at">נחסכו במהירות %s</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d יום</item>
+        <item quantity="two">%d ימים</item>
+        <item quantity="other">%d ימים</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">הרצף הארוך ביותר שלכם</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">ברצף. הארוך ביותר: %d יום</item>
+        <item quantity="two">ברצף. הארוך ביותר: %d ימים</item>
+        <item quantity="other">ברצף. הארוך ביותר: %d ימים</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">ברצף, הארוך ביותר שלכם</string>
+    <string name="listening_stats.stretch">ברצף</string>
+    <string name="listening_stats.this_month">החודש</string>
+    <string name="listening_stats.this_week">השבוע</string>
+    <string name="listening_stats.this_year">השנה</string>
+    <string name="listening_stats.title">ההאזנה שלכם</string>
+    <string name="listening_stats.week">שבוע</string>
+    <string name="listening_stats.when">מתי אתם מאזינים</string>
+    <string name="listening_stats.year">שנה</string>
+    <string name="listening_stats.your_day">הוא היום שלכם</string>
     <string name="media_session.library.recent">אחרונים</string>
     <string name="media_session.library.root">כל הקולספרים</string>
     <string name="morning_check.channel">שאלת בוקר</string>
@@ -345,6 +486,13 @@
     <string name="playback.jump_back.chapter">חזרה לפרק %1$d · %2$s</string>
     <string name="playback.option.skip_silence">דילוג על קטעים שקטים</string>
     <string name="playback.option.volume_boost">הגברת עוצמה</string>
+    <string name="playback.seek_bar">מיקום</string>
+    <string name="playback.seek_bar.position">%1$s מתוך %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d דקה מתוך %2$s</item>
+        <item quantity="two">%1$d דקות מתוך %2$s</item>
+        <item quantity="other">%1$d דקות מתוך %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">לאט יותר</string>
     <string name="playback.speed.increase">מהר יותר</string>
     <string name="playback.speed.title">מהירות השמעה</string>
@@ -374,6 +522,23 @@
     <string name="review.prompt.stat.hours">שעות האזנה</string>
     <string name="review.prompt.thanks.message">עוברים ל-Google Play…</string>
     <string name="review.prompt.thanks.title">תודה!</string>
+    <string name="series.continue">המשך</string>
+    <string name="series.continue_book">המשך האזנה לספר %s</string>
+    <string name="series.mark_completed">סימון כהושלמה</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">תאבדו את המקום שבו עצרתם ב-%d ספר.</item>
+        <item quantity="two">תאבדו את המקום שבו עצרתם ב-%d ספרים.</item>
+        <item quantity="other">תאבדו את המקום שבו עצרתם ב-%d ספרים.</item>
+    </plurals>
+    <string name="series.mark_not_started">סימון כ\"טרם הותחלה\"</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">תאבדו את ההתקדמות שלכם ב-%d ספר.</item>
+        <item quantity="two">תאבדו את ההתקדמות שלכם ב-%d ספרים.</item>
+        <item quantity="other">תאבדו את ההתקדמות שלכם ב-%d ספרים.</item>
+    </plurals>
+    <string name="series.start">התחלה</string>
+    <string name="series.start_book">התחלת ספר %s</string>
+    <string name="series.up_next">הבא בתור</string>
     <string name="settings.about.app_version.title">גרסת יישום</string>
     <string name="settings.action.open">הגדרות</string>
     <string name="settings.analytics_consent.description">אפשרו איסוף נתוני שימוש אנונימיים כדי לעזור לשפר את האפליקציה</string>
@@ -476,6 +641,9 @@
     <string name="support.badge.tip_jar">צנצנת טיפים</string>
     <string name="support.badges.title">התג שלכם גדל בכל חודש של תמיכה</string>
     <string name="support.action.donate_kofi">לתרום ב-Ko-fi</string>
+    <string name="support.card.book.message">Voice חינמית וללא פרסומות. היא נשארת כזו בזכות מאזינים כמוכם.</string>
+    <string name="support.card.letter.action">כוס תה ל-Paul</string>
+    <string name="support.card.letter.message">אני מפתח את Voice לבד ושומר עליה חינמית וללא פרסומות. אם היא שווה לכם כוס תה, זה עוזר לי להמשיך.</string>
     <string name="support.description.maintenance">Voice חינמית, בקוד פתוח, ומתוחזקת בידי מפתח אחד.</string>
     <string name="support.description.monthly">תמיכה חודשית היא מה שמאפשר לי לתכנן את הגרסה הבאה, ולא רק את התיקון הבא.</string>
     <string name="support.fine_print">זו תודה בלבד: לא פותחת שום תכונה. אפשר לבטל בכל עת ב-Google Play.</string>
@@ -494,6 +662,7 @@
     <string name="support.price.monthly">%1$s לחודש</string>
     <string name="support.price.yearly">%1$s לשנה</string>
     <string name="support.price.once">%1$s פעם אחת</string>
+    <string name="support.supporter.count">יותר מ-%1$d מאזינים כבר תמכו ב-Voice</string>
     <string name="support.supporter.since">בין התומכים מאז %1$s</string>
     <string name="support.supporter.title">אתם בין התומכים</string>
     <string name="support.thank_you.action">חזרה להאזנה</string>
@@ -516,7 +685,7 @@
     <string name="sleep_timer.dialog.action.decrement">קצר יותר</string>
     <string name="sleep_timer.dialog.action.increment">ארוך יותר</string>
     <string name="sleep_timer.dialog.minutes_short">דק׳</string>
-    <string name="sleep_timer.dialog.shake_hint">נערו את הטלפון מיד אחרי שהטיימר מסתיים כדי להפעיל אותו מחדש.</string>
+    <string name="sleep_timer.dialog.shake_hint">נערו את הטלפון בזמן שהצליל דועך, או המשיכו את ההשמעה מיד אחר כך, כדי להפעיל את הטיימר מחדש.</string>
     <string name="sleep_timer.dialog.title">טיימר-שינה</string>
     <string name="sleep_timer.end_of_chapter">סוף פרק</string>
     <string name="sleep_timer.rewind.dismiss">בלי חזרה אחורה</string>

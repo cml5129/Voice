@@ -4,6 +4,9 @@ import android.app.Application
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -14,13 +17,11 @@ import kotlinx.coroutines.launch
 import voice.core.data.repo.BookRepository
 import voice.core.initializer.AppInitializer
 import voice.core.server.VoiceServerConfig
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 /**
- * Looks for new transcripts when the app starts, when the server or the library changes, and every few hours while
- * the app runs, because the server finishes a book every hour or so while it works through the list.
+ * Looks for new transcripts when the app starts, when the server or the library changes, and every
+ * few hours while the app runs, because the server finishes a book every hour or so while it works
+ * through the list.
  */
 @ContributesIntoSet(AppScope::class)
 @Inject
@@ -33,9 +34,11 @@ public class TranscriptDownloadInitializer(
 
   override fun onAppStart(application: Application) {
     scope.launch {
-      val chapters = bookRepository.flow()
-        .map { books -> books.flatMap { book -> book.chapters.map { it.id } }.toSet() }
-        .distinctUntilChanged()
+      val chapters =
+        bookRepository
+          .flow()
+          .map { books -> books.flatMap { book -> book.chapters.map { it.id } }.toSet() }
+          .distinctUntilChanged()
       combine(chapters, serverConfig.server) { chapterIds, server -> chapterIds to server }
         .collectLatest { (_, server) ->
           if (server == null) return@collectLatest

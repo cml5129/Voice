@@ -58,6 +58,7 @@
     <string name="audiobookshelf.status.needs_login">Su serbidore ti pedit de torrare a atzèdere</string>
     <string name="audiobookshelf.status.offline">Su serbidore como non rispondet. Podes ascurtare su matessi sos libros iscarrigados.</string>
     <string name="audiobookshelf.status.syncing">Sincronizende…</string>
+    <string name="author.wikipedia">Leghe de prus in Wikipedia</string>
     <string name="book.category.action.mark_completed">Marca comente acabbadu</string>
     <string name="book.category.action.mark_current">Marca comente in cursu</string>
     <string name="book.category.action.mark_not_started">Marca comente galu no incumintzadu</string>
@@ -73,10 +74,17 @@
     <string name="book.download.stop">Firma s\'iscarrigamentu</string>
     <string name="book.download.waiting_for_connection">Isetende una connessione</string>
     <string name="book.download.waiting_for_wifi">Isetende su Wi-Fi</string>
+    <string name="book.edit.author.label">Autore</string>
     <string name="book.edit.cover.file">Cobertedda dae su sistema de archìvios</string>
     <string name="book.edit.cover.internet">Cobertedda dae ìnternet</string>
-    <string name="book.edit.name.label">Nùmene</string>
-    <string name="book.edit.rename">Càmbia su nùmene</string>
+    <string name="book.edit.part.label">Parte</string>
+    <string name="book.edit.series.label">Sèrie</string>
+    <string name="book.edit.server.failed">No est istadu possìbile sarvare in su serbidore tuo. Torra a proare.</string>
+    <string name="book.edit.server.not_allowed">Su contu tuo in su serbidore non podet cambiare libros.</string>
+    <string name="book.edit.title.label">Tìtulu</string>
+    <string name="book.hide">Cua dae sa biblioteca</string>
+    <string name="book.select">Seletziona</string>
+    <string name="book.show">Mustra in sa biblioteca</string>
     <string name="book.source.device">In custu dispositivu</string>
     <string name="book.source.server_downloaded">%s · iscarrigadu</string>
     <string name="bookmark.action.add_note">Agiunghe una nota</string>
@@ -123,7 +131,6 @@
     <string name="common.action.save">Sarva</string>
     <string name="common.dialog.cancel">Annulla</string>
     <string name="common.dialog.confirm">Cunfirma</string>
-    <string name="common.dialog.ok">AB</string>
     <string name="common.error.generic.message">B\'at àpidu carchi problema 😢</string>
     <string name="common.error.generic.retry">Torra a proare</string>
     <string name="cover.crop.hint">Trìsina pro mòere. Imprea duos pòddighes o trìsina un\'àngulu pro cambiare sa mannària.</string>
@@ -146,8 +153,14 @@
     <string name="folder.add.action.audiobookshelf">Connete Audiobookshelf</string>
     <string name="folder.add.action.file">Agiunghe imbetzes unu documentu sìngulu</string>
     <string name="folder.add.action.folder">Issèbera una cartella</string>
+    <string name="folder.add.help.answer.no_files">Galu perunu audiolibru</string>
+    <string name="folder.add.help.answer.not_found">No los agato</string>
+    <string name="folder.add.help.answer.other_app">Sunt in un\'àtera aplicatzione</string>
     <string name="folder.add.help.computer">Tenes galu audiolibros in s\'elaboradore? Còpia·los in antis in su telèfonu tuo, pro esèmpiu in sa cartella Audiobooks.</string>
     <string name="folder.add.help.download">Android non permitit a sas aplicatziones de abèrrere deretu sa cartella Download. Issèbera una cartella a intro de cussa.</string>
+    <string name="folder.add.help.no_files">Voice ti faghet ascurtare sos documentos de audiolibros de su telèfonu tuo. LibriVox nde tenet mìgias chi podes iscarrigare de badas.</string>
+    <string name="folder.add.help.other_app">Sos libros de aplicatziones comente Audible o Spotify si podent ascurtare petzi in cussas aplicatziones. Voice ti faghet ascurtare documentos de audiolibros, comente MP3 o M4B.</string>
+    <string name="folder.add.help.survey">Nàranos de prus</string>
     <string name="folder.add.help.title">No as agatadu sos audiolibros tuos?</string>
     <string name="folder.add.no_picker.message">Voice aberit sos audiolibros tuos cun su seletzionadore de documentos de Android. Chene cussu, Voice non podet abèrrere sas cartellas o sos documentos tuos.</string>
     <string name="folder.add.no_picker.title">Custu dispositivu non tenet unu seletzionadore de documentos</string>
@@ -227,7 +240,13 @@
     <string name="history.source.unplugged">Àudio disconnètidu</string>
     <string name="history.source.watch">Rellògiu</string>
     <string name="history.source.widget">Trastu</string>
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d sèrie</item>
+        <item quantity="other">%d sèries</item>
+    </plurals>
     <string name="library.book.downloading">Iscarrighende</string>
+    <string name="library.book.hidden">Cuadu</string>
+    <string name="library.book.hidden.message">As cuadu %1$s</string>
     <string name="library.book.offline">No a disponimentu chene connessione</string>
     <string name="library.category.completed.title">Acabbadu</string>
     <string name="library.category.current.title">In cursu</string>
@@ -237,9 +256,14 @@
     <string name="library.empty.title">Perunu audiolibru agatadu</string>
     <string name="library.empty.message">Voice non agatat perunu audiolibru in sas cartellas tuas. Controlla si sos documentos bi sunt galu o agiunghe una cartella.</string>
     <string name="library.empty.action">Mustra sas cartellas</string>
+    <string name="library.filter">Filtra</string>
+    <string name="library.filter.group_by">Agrupa pro</string>
+    <string name="library.filter.group_by.author">Autore</string>
+    <string name="library.filter.group_by.series">Sèrie</string>
+    <string name="library.filter.hidden_books">Libros cuados</string>
+    <string name="library.filter.not_downloaded">No iscarrigados</string>
+    <string name="library.filter.show">Mustra</string>
     <string name="library.folders.title">Cartellas de sos audiolibros</string>
-    <string name="library.folders.moved.dialog.title">Cartellas de audiolibros tramudadas</string>
-    <string name="library.folders.moved.dialog.message">Como podes manigiare sas cartellas de audiolibros in sas Impostatziones.</string>
     <string name="library.folders.no_access">Chene atzessu</string>
     <string name="library.folders.no_access.action">Permite s\'atzessu</string>
     <string name="library.folders.no_access.badge">Torra a permìtere s\'atzessu a sas cartellas tuas</string>
@@ -251,7 +275,12 @@
         <item quantity="one">%d libru in cursu</item>
         <item quantity="other">%d libros in cursu</item>
     </plurals>
-    <string name="library.search.browse.title">Esplora</string>
+    <string name="library.header.listened_this_week">%s custa chida</string>
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d libru cuadu</item>
+        <item quantity="other">%d libros cuados</item>
+    </plurals>
+    <string name="library.no_author">Chene autore</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d libru</item>
         <item quantity="other">%d libros</item>
@@ -260,28 +289,42 @@
         <item quantity="one">%d acabbadu</item>
         <item quantity="other">%d acabbados</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d in cursu</item>
-        <item quantity="other">%d in cursu</item>
-    </plurals>
     <string name="library.search.clear">Isbòida sa chirca</string>
-    <string name="library.search.field.all">Totu</string>
-    <string name="library.search.field.authors">Autores</string>
-    <string name="library.search.field.genres">Gèneres</string>
-    <string name="library.search.field.narrators">Narradores</string>
-    <string name="library.search.field.series">Sèries</string>
-    <string name="library.search.field.titles">Tìtulos</string>
     <string name="library.search.hint">Chirca in sa biblioteca tua</string>
+    <string name="library.search.match.chapter">Capìtulu · %s</string>
     <string name="library.search.match.genre">Gènere · %s</string>
     <string name="library.search.match.narrator">Lèghidu dae %s</string>
     <string name="library.search.match.series">Sèrie · %s</string>
     <string name="library.search.no_results.folders_hint">No est in sa lista? Fortzis sa cartella sua no est galu agiunta a Voice.</string>
-    <string name="library.search.no_results.message">Sa chirca cumprendet tìtulos, autores, narradores, sèries e gèneres.</string>
-    <string name="library.search.no_results.search_everything">Chirca in totue</string>
+    <string name="library.search.no_results.message">Sa chirca cumprendet tìtulos, autores, narradores, sèries, gèneres e capìtulos.</string>
     <string name="library.search.no_results.title">Perunu libru currispondet a “%s”</string>
     <string name="library.search.recent.clear_all">Isbòida totu</string>
     <string name="library.search.recent.remove">Boga %s</string>
     <string name="library.search.recent.title">Reghentes</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">Autore impostadu pro %d libru</item>
+        <item quantity="other">Autore impostadu pro %d libros</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="one">%d seletzionadu</item>
+        <item quantity="other">%d seletzionados</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="one">As cuadu %d libru</item>
+        <item quantity="other">As cuadu %d libros</item>
+    </plurals>
+    <string name="library.selection.hide">Cua</string>
+    <string name="library.selection.select_all">Seletziona totu</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">Sèrie impostada pro %d libru</item>
+        <item quantity="other">Sèrie impostada pro %d libros</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">No est istadu possìbile sarvare %d libru in su serbidore tuo</item>
+        <item quantity="other">No est istadu possìbile sarvare %d libros in su serbidore tuo</item>
+    </plurals>
+    <string name="library.selection.show">Mustra</string>
+    <string name="library.series.hidden.message">As cuadu %1$s</string>
     <string name="library.storage_permission_bug.action">Dae su permissu</string>
     <string name="library.storage_permission_bug.message">Pro unos cantos dispositivos, un\'aplicatzione de sistema non tenet s\'autorizatzione netzessària pro atzèdere a sa memòria esterna. Bisòngiat a tènnere custu atzessu pro chi Voice potzat lèghere sos audiolibros tuos.</string>
     <string name="library.storage_permission_bug.title">Permissu netzessàriu</string>
@@ -289,6 +332,93 @@
     <string name="library.survey.message">Unas cantas preguntas lestras agiudant a detzìdere ite fàghere a pustis.</string>
     <string name="library.survey.open">Faghe su sondàgiu</string>
     <string name="library.survey.title">Agiuda a dare forma a Voice</string>
+    <string name="listening_stats.all_time">Totale</string>
+    <string name="listening_stats.books_finished">Libros acabbados</string>
+    <string name="listening_stats.change.less_month">prus pagu de su mese coladu</string>
+    <string name="listening_stats.change.less_month_before">prus pagu de su mese in antis</string>
+    <string name="listening_stats.change.less_week">prus pagu de sa chida colada</string>
+    <string name="listening_stats.change.less_week_before">prus pagu de sa chida in antis</string>
+    <string name="listening_stats.change.less_year">prus pagu de s\'annu coladu</string>
+    <string name="listening_stats.change.less_year_before">prus pagu de s\'annu in antis</string>
+    <string name="listening_stats.change.more_month">prus de su mese coladu</string>
+    <string name="listening_stats.change.more_month_before">prus de su mese in antis</string>
+    <string name="listening_stats.change.more_week">prus de sa chida colada</string>
+    <string name="listening_stats.change.more_week_before">prus de sa chida in antis</string>
+    <string name="listening_stats.change.more_year">prus de s\'annu coladu</string>
+    <string name="listening_stats.change.more_year_before">prus de s\'annu in antis</string>
+    <string name="listening_stats.counts_since">Voice contat dae su %s.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="one">in %d die</item>
+        <item quantity="other">in %d dies</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">in %1$d de %2$d die</item>
+        <item quantity="other">in %1$d de %2$d dies</item>
+    </plurals>
+    <string name="listening_stats.earlier">In antis</string>
+    <string name="listening_stats.empty">Galu nudda inoghe. Cando ascurtas, custu s\'at a prenare.</string>
+    <string name="listening_stats.forecast.date">A su ritmu tuo, l\'acabbas su %s</string>
+    <string name="listening_stats.forecast.left">Mancant %s</string>
+    <string name="listening_stats.forecast.today">A su ritmu tuo, l\'acabbas oe</string>
+    <string name="listening_stats.forecast.tomorrow">A su ritmu tuo, l\'acabbas cras</string>
+    <string name="listening_stats.forecast.weekday">A su ritmu tuo, l\'acabbas %s</string>
+    <string name="listening_stats.later">A pustis</string>
+    <string name="listening_stats.longest.date">%s</string>
+    <string name="listening_stats.longest.month">in %s</string>
+    <string name="listening_stats.longest.weekday">%s</string>
+    <string name="listening_stats.month">Mese</string>
+    <string name="listening_stats.most_listened">Su prus ascurtadu</string>
+    <string name="listening_stats.name.afternoon">Ascurtas a merie</string>
+    <string name="listening_stats.name.afternoon_reason">%s de s\'ascurtu tuo est a merie</string>
+    <string name="listening_stats.name.audiomaniac">Non ti nde istracas de ascurtare</string>
+    <string name="listening_stats.name.audiomaniac_reason">%s in una die mèdia</string>
+    <string name="listening_stats.name.commuter">Ascurtas andende a traballare</string>
+    <string name="listening_stats.name.commuter_reason">A mangianu e a merie tardu, in sas dies de traballu</string>
+    <string name="listening_stats.name.early_bird">Ti nde pesas chitzo</string>
+    <string name="listening_stats.name.early_bird_reason">%s de s\'ascurtu tuo est in antis de sas 9 de mangianu</string>
+    <string name="listening_stats.name.evening">Ascurtas a sero</string>
+    <string name="listening_stats.name.evening_reason">%s de s\'ascurtu tuo est a sero</string>
+    <string name="listening_stats.name.habit">Tenes sos avesos tuos</string>
+    <string name="listening_stats.name.habit_reason">As ascurtadu cada die</string>
+    <string name="listening_stats.name.juggler">Ascurtas prus libros paris</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">%d libru in su matessi tempus</item>
+        <item quantity="other">%d libros in su matessi tempus</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">Ascurtas a longu</string>
+    <string name="listening_stats.name.marathon_reason">%s chene pàusa</string>
+    <string name="listening_stats.name.morning">Ascurtas a mangianu</string>
+    <string name="listening_stats.name.morning_reason">%s de s\'ascurtu tuo est a mangianu</string>
+    <string name="listening_stats.name.night_owl">Ses unu pugione de note</string>
+    <string name="listening_stats.name.night_owl_reason">%s de s\'ascurtu tuo est a de note</string>
+    <string name="listening_stats.name.speedster">Ascurtas a totu lestresa</string>
+    <string name="listening_stats.name.speedster_reason">Ascurtas a %s</string>
+    <string name="listening_stats.name.weekend">Ascurtas in su fine de chida</string>
+    <string name="listening_stats.name.weekend_reason">%s de s\'ascurtu tuo est su sàbadu e su domìnigu</string>
+    <string name="listening_stats.part.afternoon">Merie</string>
+    <string name="listening_stats.part.evening">Sero</string>
+    <string name="listening_stats.part.morning">Mangianu</string>
+    <string name="listening_stats.part.night">Note</string>
+    <string name="listening_stats.saved_at">aorradu a %s</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d die</item>
+        <item quantity="other">%d dies</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">est sa sèrie tua prus longa</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">de sighida. Sa prus longa: %d die</item>
+        <item quantity="other">de sighida. Sa prus longa: %d dies</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">de sighida, sa sèrie tua prus longa</string>
+    <string name="listening_stats.stretch">chene pàusa</string>
+    <string name="listening_stats.this_month">Custu mese</string>
+    <string name="listening_stats.this_week">Custa chida</string>
+    <string name="listening_stats.this_year">Custu annu</string>
+    <string name="listening_stats.title">Su chi as ascurtadu</string>
+    <string name="listening_stats.week">Chida</string>
+    <string name="listening_stats.when">Cando ascurtas</string>
+    <string name="listening_stats.year">Annu</string>
+    <string name="listening_stats.your_day">est sa die tua</string>
     <string name="media_session.library.recent">Reghentes</string>
     <string name="media_session.library.root">Totu sos audiolibros</string>
     <string name="morning_check.channel">Pregunta de su mangianu</string>
@@ -328,6 +458,12 @@
     <string name="playback.jump_back.chapter">Torra a cap. %1$d · %2$s</string>
     <string name="playback.option.skip_silence">Brinca su mudìmene</string>
     <string name="playback.option.volume_boost">Crèschida de volùmene</string>
+    <string name="playback.seek_bar">Positzione</string>
+    <string name="playback.seek_bar.position">%1$s de %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d minutu de %2$s</item>
+        <item quantity="other">%1$d minutos de %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">Prus lentu</string>
     <string name="playback.speed.increase">Prus lestru</string>
     <string name="playback.speed.title">Lestresa de riprodutzione</string>
@@ -356,6 +492,21 @@
     <string name="review.prompt.stat.hours">Oras ascurtadas</string>
     <string name="review.prompt.thanks.message">Ti semus giughende a Google Play…</string>
     <string name="review.prompt.thanks.title">Gràtzias!</string>
+    <string name="series.continue">Sighi</string>
+    <string name="series.continue_book">Sighi su libru %s</string>
+    <string name="series.mark_completed">Marca comente acabbada</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">As a pèrdere in ue fias in %d libru.</item>
+        <item quantity="other">As a pèrdere in ue fias in %d libros.</item>
+    </plurals>
+    <string name="series.mark_not_started">Marca comente galu no incumintzada</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">As a pèrdere su progressu tuo in %d libru.</item>
+        <item quantity="other">As a pèrdere su progressu tuo in %d libros.</item>
+    </plurals>
+    <string name="series.start">Incumintza</string>
+    <string name="series.start_book">Incumintza su libru %s</string>
+    <string name="series.up_next">A pustis</string>
     <string name="settings.about.app_version.title">Versione de s\'aplicatzione</string>
     <string name="settings.action.open">Impostatziones</string>
     <string name="settings.analytics_consent.description">Permite sa regorta de datos anònimos de impreu pro agiudare a megiorare s\'aplicatzione</string>
@@ -458,6 +609,9 @@
     <string name="support.badge.tip_jar">Istrina</string>
     <string name="support.badges.title">Sa medàllia tua creschet cun cada mese de suportu</string>
     <string name="support.action.donate_kofi">Dona in Ko-fi</string>
+    <string name="support.card.book.message">Voice est de badas e chene publitzidade. Est gasi gràtzias a gente che a tie.</string>
+    <string name="support.card.letter.action">Cumbida unu te a Paul</string>
+    <string name="support.card.letter.message">Fatzo Voice a sa sola e lu mantèngio de badas e chene publitzidade. Si pro tene balet unu tzicherone de te, m\'agiudas a sighire.</string>
     <string name="support.description.maintenance">Voice est gratis, a còdighe abertu e mantentu dae un\'isvilupadore ebbia.</string>
     <string name="support.description.monthly">Cun su suportu de cada mese potzo preparare sa versione imbeniente, non petzi sa curretzione imbeniente.</string>
     <string name="support.fine_print">Est unu gràtzias: no isblocat nudda. Annulla cando boles in Google Play.</string>
@@ -476,6 +630,7 @@
     <string name="support.price.monthly">%1$s a su mese</string>
     <string name="support.price.yearly">%1$s a s\'annu</string>
     <string name="support.price.once">%1$s una borta</string>
+    <string name="support.supporter.count">Prus de %1$d persones ant suportadu Voice</string>
     <string name="support.supporter.since">Suportas Voice dae %1$s</string>
     <string name="support.supporter.title">Suportas Voice</string>
     <string name="support.thank_you.action">Torra a s\'ascurtu</string>
@@ -498,7 +653,7 @@
     <string name="sleep_timer.dialog.action.decrement">Prus curtzu</string>
     <string name="sleep_timer.dialog.action.increment">Prus longu</string>
     <string name="sleep_timer.dialog.minutes_short">min</string>
-    <string name="sleep_timer.dialog.shake_hint">Iscùtzina su telèfonu deretu a pustis chi su temporizadore acabbat pro lu torrare a aviare.</string>
+    <string name="sleep_timer.dialog.shake_hint">Iscùtzina su telèfonu mentras su sonu si nch\'est istudende, o sighi a ascurtare deretu a pustis, pro torrare a aviare su temporizadore.</string>
     <string name="sleep_timer.dialog.title">Temporizadore de suspensione</string>
     <string name="sleep_timer.end_of_chapter">Fine de capìtulu</string>
     <string name="sleep_timer.rewind.dismiss">Non torres a in segus</string>

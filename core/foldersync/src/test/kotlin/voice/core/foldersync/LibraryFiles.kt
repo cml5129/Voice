@@ -2,6 +2,8 @@ package voice.core.foldersync
 
 import android.net.Uri
 import android.provider.DocumentsContract
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 import voice.core.data.Book
 import voice.core.data.BookContent
 import voice.core.data.BookId
@@ -9,12 +11,12 @@ import voice.core.data.BookMetadata
 import voice.core.data.Bookmark
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
-import java.time.Instant
-import kotlin.uuid.Uuid
+import voice.core.data.CustomMetadata
 
 private const val AUTHORITY = "com.android.externalstorage.documents"
 
-fun folder(tree: String = "primary:Audiobooks"): Uri = DocumentsContract.buildTreeDocumentUri(AUTHORITY, tree)
+fun folder(tree: String = "primary:Audiobooks"): Uri =
+  DocumentsContract.buildTreeDocumentUri(AUTHORITY, tree)
 
 fun book(
   tree: String = "primary:Audiobooks",
@@ -25,47 +27,65 @@ fun book(
   lastPlayedAt: Long = 0,
   playbackSpeed: Float = 1F,
   customName: String? = null,
+  author: String? = null,
+  customAuthor: String? = null,
+  series: String? = null,
+  customSeries: String? = null,
+  part: String? = null,
+  customPart: String? = null,
+  hidden: Boolean = false,
 ): Book {
   val bookUri = DocumentsContract.buildDocumentUriUsingTree(folder(tree), "$tree/$path")
   val chapters = fileSizes.mapIndexed { index, size ->
-    val fileUri = DocumentsContract.buildDocumentUriUsingTree(folder(tree), "$tree/$path/0$index.mp3")
+    val fileUri =
+      DocumentsContract.buildDocumentUriUsingTree(folder(tree), "$tree/$path/0$index.mp3")
     Chapter(
       id = ChapterId(fileUri.toString()),
       name = null,
       duration = 60_000,
-      fileLastModified = Instant.EPOCH,
+      fileLastModified = Instant.fromEpochMilliseconds(0),
       fileSize = size,
       markData = emptyList(),
     )
   }
+  val id = BookId(bookUri.toString())
   return Book(
-    content = BookContent(
-      id = BookId(bookUri.toString()),
-      playbackSpeed = playbackSpeed,
-      skipSilence = false,
-      isActive = true,
-      lastPlayedAt = Instant.ofEpochMilli(lastPlayedAt),
-      addedAt = Instant.EPOCH,
-      chapters = chapters.map { it.id },
-      currentChapter = chapters[currentFile].id,
-      positionInChapter = position,
-      gain = 0F,
-      metadata = BookMetadata(
-        name = path,
-        author = null,
-        album = null,
-        title = null,
-        genre = null,
-        narrator = null,
-        series = null,
-        part = null,
-        cover = null,
-        fileLastModified = null,
+    content =
+      BookContent(
+        id = id,
+        playbackSpeed = playbackSpeed,
+        skipSilence = false,
+        isActive = true,
+        lastPlayedAt = Instant.fromEpochMilliseconds(lastPlayedAt),
+        addedAt = Instant.fromEpochMilliseconds(0),
+        chapters = chapters.map { it.id },
+        currentChapter = chapters[currentFile].id,
+        positionInChapter = position,
+        gain = 0F,
+        metadata =
+          BookMetadata(
+            name = path,
+            author = author,
+            album = null,
+            title = null,
+            genre = null,
+            narrator = null,
+            series = series,
+            part = part,
+            cover = null,
+            fileLastModified = null,
+          ),
       ),
-      customName = customName,
-      customCover = null,
-    ),
     chapters = chapters,
+    custom =
+      CustomMetadata(
+        id,
+        name = customName,
+        author = customAuthor,
+        series = customSeries,
+        part = customPart,
+        hidden = hidden,
+      ),
   )
 }
 
@@ -82,23 +102,25 @@ internal fun Book.bookmark(
   title: String? = "Note",
   addedAt: Long = 100,
   id: Uuid = Uuid.parse("00000000-0000-0000-0000-000000000001"),
-): Bookmark = Bookmark(
-  bookId = this.id,
-  chapterId = chapters[file].id,
-  title = title,
-  time = time,
-  addedAt = Instant.ofEpochMilli(addedAt),
-  id = Bookmark.Id(id),
-)
+): Bookmark =
+  Bookmark(
+    bookId = this.id,
+    chapterId = chapters[file].id,
+    title = title,
+    time = time,
+    addedAt = Instant.fromEpochMilliseconds(addedAt),
+    id = Bookmark.Id(id),
+  )
 
 internal fun Bookmark.synced(
   file: Int = 1,
-  changedAt: Long = addedAt.toEpochMilli(),
-): SyncedBookmark = SyncedBookmark(
-  file = file,
-  time = time,
-  title = title,
-  kind = kind,
-  addedAt = addedAt.toEpochMilli(),
-  changedAt = changedAt,
-)
+  changedAt: Long = addedAt.toEpochMilliseconds(),
+): SyncedBookmark =
+  SyncedBookmark(
+    file = file,
+    time = time,
+    title = title,
+    kind = kind,
+    addedAt = addedAt.toEpochMilliseconds(),
+    changedAt = changedAt,
+  )

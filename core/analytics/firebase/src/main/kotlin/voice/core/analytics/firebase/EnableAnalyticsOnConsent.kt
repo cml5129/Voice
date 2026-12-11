@@ -7,12 +7,11 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import voice.core.analytics.api.AnalyticsConsentStore
 import voice.core.initializer.AppInitializer
-import com.google.firebase.analytics.FirebaseAnalytics as GmsFirebaseAnalytics
 
 @ContributesIntoSet(AppScope::class)
 class EnableAnalyticsOnConsent(
   private val analyticsConsentStore: AnalyticsConsentStore,
-  private val analytics: GmsFirebaseAnalytics,
+  internal val analytics: FirebaseAnalytics,
 ) : AppInitializer {
 
   private val scope = MainScope()
@@ -20,7 +19,7 @@ class EnableAnalyticsOnConsent(
   override fun onAppStart(application: Application) {
     scope.launch {
       analyticsConsentStore.data.collect {
-        analytics.setAnalyticsCollectionEnabled(it)
+        analytics.setCollectionEnabled(it)
       }
     }
   }

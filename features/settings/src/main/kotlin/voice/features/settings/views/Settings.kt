@@ -33,12 +33,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import dev.zacsweers.metro.AppScope
@@ -47,13 +45,14 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import voice.core.common.rootGraphAs
+import voice.core.strings.R as StringsR
 import voice.core.ui.AuroraBackground
 import voice.core.ui.ConfettiState
 import voice.core.ui.EntranceState
 import voice.core.ui.MaxContentWidth
+import voice.core.ui.R as UiR
 import voice.core.ui.VoiceTheme
 import voice.core.ui.entrance
-import voice.core.ui.icons.VoiceIcons
 import voice.core.ui.plus
 import voice.core.ui.rememberAnimationClock
 import voice.core.ui.rememberConfettiState
@@ -65,7 +64,6 @@ import voice.features.settings.SettingsViewState
 import voice.features.settings.views.sleeptimer.AutoSleepTimerSection
 import voice.navigation.Destination
 import voice.navigation.NavEntryProvider
-import voice.core.strings.R as StringsR
 
 @Composable
 @Preview
@@ -113,7 +111,8 @@ private fun Settings(
     ) { contentPadding ->
       LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = contentPadding + PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding =
+          contentPadding + PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
@@ -140,10 +139,7 @@ private fun LazyListScope.sections(
     val entranceIndex = minOf(index++, 6)
     item(key = key) {
       content(
-        Modifier
-          .widthIn(max = MaxContentWidth)
-          .fillMaxWidth()
-          .entrance(entrance, entranceIndex),
+        Modifier.widthIn(max = MaxContentWidth).fillMaxWidth().entrance(entrance, entranceIndex),
       )
     }
   }
@@ -153,7 +149,6 @@ private fun LazyListScope.sections(
       folderNames = viewState.folderNames,
       foldersWithoutAccess = viewState.foldersWithoutAccess,
       audiobookshelfServer = viewState.audiobookshelfServer,
-      showAudiobookshelf = viewState.showAudiobookshelf,
       useGrid = viewState.useGrid,
       onFoldersClick = listener::openFolderPicker,
       onAudiobookshelfClick = listener::openAudiobookshelf,
@@ -165,15 +160,13 @@ private fun LazyListScope.sections(
       onUseGridChange = listener::setUseGrid,
     )
   }
-  if (viewState.showSupportDevelopment) {
-    section("support") { modifier ->
-      SupportCard(
-        modifier = modifier,
-        badge = viewState.supporterBadge,
-        supporterSince = viewState.supporterSince,
-        onClick = listener::openSupportVoice,
-      )
-    }
+  section("support") { modifier ->
+    SupportCard(
+      modifier = modifier,
+      badge = viewState.supporterBadge,
+      supporterSince = viewState.supporterSince,
+      onClick = listener::openSupportVoice,
+    )
   }
   section("appearance") { modifier ->
     AppearanceSection(
@@ -192,8 +185,8 @@ private fun LazyListScope.sections(
   section("listening") { modifier ->
     ListeningSection(
       modifier = modifier,
-      seekTimeInSeconds = viewState.seekTimeInSeconds,
-      autoRewindInSeconds = viewState.autoRewindInSeconds,
+      seekTime = viewState.seekTime,
+      autoRewind = viewState.autoRewind,
       onSeekTimeChange = listener::seekAmountChanged,
       onSeekTimeStep = listener::seekAmountStepped,
       onAutoRewindChange = listener::autoRewindAmountChanged,
@@ -260,19 +253,18 @@ private fun SettingsTopBar(
       Text(stringResource(StringsR.string.settings_subtitle))
     },
     navigationIcon = {
-      val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
       IconButton(onClick = onClose) {
         Icon(
-          modifier = Modifier.graphicsLayer { scaleX = if (rtl) -1F else 1F },
-          imageVector = VoiceIcons.ArrowBack,
+          painter = painterResource(UiR.drawable.ic_arrow_back),
           contentDescription = stringResource(StringsR.string.common_action_close),
         )
       }
     },
-    colors = TopAppBarDefaults.topAppBarColors(
-      containerColor = Color.Transparent,
-      scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-    ),
+    colors =
+      TopAppBarDefaults.topAppBarColors(
+        containerColor = Color.Transparent,
+        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+      ),
     scrollBehavior = scrollBehavior,
   )
 }
@@ -288,11 +280,12 @@ object SettingsProvider {
 
   @Provides
   @IntoSet
-  fun settingsNavEntryProvider(): NavEntryProvider<*> = NavEntryProvider<Destination.Settings> { key ->
-    NavEntry(key) {
-      Settings()
+  fun settingsNavEntryProvider(): NavEntryProvider<*> =
+    NavEntryProvider<Destination.Settings> { key ->
+      NavEntry(key) {
+        Settings()
+      }
     }
-  }
 }
 
 @Composable

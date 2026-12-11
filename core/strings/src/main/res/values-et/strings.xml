@@ -58,6 +58,7 @@
     <string name="audiobookshelf.status.needs_login">Server soovib, et logiksid uuesti sisse</string>
     <string name="audiobookshelf.status.offline">Server pole praegu kättesaadav. Allalaaditud raamatuid saad ikka kuulata.</string>
     <string name="audiobookshelf.status.syncing">Sünkroonimine…</string>
+    <string name="author.wikipedia">Loe edasi Vikipeediast</string>
     <string name="book.category.action.mark_completed">Märgi kuulatuks</string>
     <string name="book.category.action.mark_current">Märgi kuulamisel olevaks</string>
     <string name="book.category.action.mark_not_started">Märgi ootel olevaks</string>
@@ -73,10 +74,17 @@
     <string name="book.download.stop">Katkesta allalaadimine</string>
     <string name="book.download.waiting_for_connection">Ootab võrguühendust</string>
     <string name="book.download.waiting_for_wifi">Ootab WiFi-ühendust</string>
+    <string name="book.edit.author.label">Autor</string>
     <string name="book.edit.cover.file">Kaanepilt nutiseadme failisüsteemist</string>
     <string name="book.edit.cover.internet">Kaanepilt internetist</string>
-    <string name="book.edit.name.label">Nimi</string>
-    <string name="book.edit.rename">Nimeta ümber</string>
+    <string name="book.edit.part.label">Osa</string>
+    <string name="book.edit.series.label">Sari</string>
+    <string name="book.edit.server.failed">Serverisse salvestamine ebaõnnestus. Proovi uuesti.</string>
+    <string name="book.edit.server.not_allowed">Sinu kontol pole serveris luba raamatuid muuta.</string>
+    <string name="book.edit.title.label">Pealkiri</string>
+    <string name="book.hide">Peida raamatukogust</string>
+    <string name="book.select">Vali</string>
+    <string name="book.show">Näita raamatukogus</string>
     <string name="book.source.device">Selles seadmes</string>
     <string name="book.source.server_downloaded">%s · alla laaditud</string>
     <string name="bookmark.action.add_note">Lisa märkus</string>
@@ -123,7 +131,6 @@
     <string name="common.action.save">Salvesta</string>
     <string name="common.dialog.cancel">Katkesta</string>
     <string name="common.dialog.confirm">Salvesta</string>
-    <string name="common.dialog.ok">OK</string>
     <string name="common.error.generic.message">Midagi läks valesti 😢</string>
     <string name="common.error.generic.retry">Proovi uuesti</string>
     <string name="cover.crop.hint">Lohista liigutamiseks; suuruse muutmiseks näpista või tõmba nurgast.</string>
@@ -146,8 +153,14 @@
     <string name="folder.add.action.audiobookshelf">Ühenda Audiobookshelf</string>
     <string name="folder.add.action.file">Lisa hoopis üksik fail</string>
     <string name="folder.add.action.folder">Vali kaust</string>
+    <string name="folder.add.help.answer.no_files">Pole veel heliraamatuid</string>
+    <string name="folder.add.help.answer.not_found">Ei leia neid</string>
+    <string name="folder.add.help.answer.other_app">Need on teises rakenduses</string>
     <string name="folder.add.help.computer">Kas sinu heliraamatud on veel arvutis? Kopeeri need kõigepealt telefoni, näiteks kausta Audiobooks.</string>
     <string name="folder.add.help.download">Android ei luba rakendustel avada kausta Download ennast. Vali kaust selle seest.</string>
+    <string name="folder.add.help.no_files">Voice esitab sinu telefonis olevaid heliraamatufaile. LibriVox pakub allalaadimiseks tuhandeid tasuta heliraamatuid.</string>
+    <string name="folder.add.help.other_app">Selliste rakenduste nagu Audible või Spotify raamatuid saab kuulata ainult neis rakendustes. Voice esitab heliraamatufaile, näiteks MP3 või M4B.</string>
+    <string name="folder.add.help.survey">Räägi lähemalt</string>
     <string name="folder.add.help.title">Ei leidnud oma heliraamatuid?</string>
     <string name="folder.add.no_picker.message">Voice avab sinu heliraamatud Androidi failivalija kaudu. Ilma selleta ei saa Voice sinu kaustu ega faile avada.</string>
     <string name="folder.add.no_picker.title">Selles seadmes pole failivalijat</string>
@@ -227,7 +240,13 @@
     <string name="history.source.unplugged">Heliseade lahutatud</string>
     <string name="history.source.watch">Nutikell</string>
     <string name="history.source.widget">Vidin</string>
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d sari</item>
+        <item quantity="other">%d sarja</item>
+    </plurals>
     <string name="library.book.downloading">Laaditakse alla</string>
+    <string name="library.book.hidden">Peidetud</string>
+    <string name="library.book.hidden.message">%1$s on peidetud</string>
     <string name="library.book.offline">Pole võrguühenduseta saadaval</string>
     <string name="library.category.completed.title">Kuulatud</string>
     <string name="library.category.current.title">Kuulamisel</string>
@@ -237,9 +256,14 @@
     <string name="library.empty.title">Heliraamatuid ei leitud</string>
     <string name="library.empty.message">Voice ei leia sinu kaustadest ühtegi heliraamatut. Kontrolli, kas failid on veel alles, või lisa kaust.</string>
     <string name="library.empty.action">Näita kaustu</string>
+    <string name="library.filter">Filtreeri</string>
+    <string name="library.filter.group_by">Rühmita</string>
+    <string name="library.filter.group_by.author">Autor</string>
+    <string name="library.filter.group_by.series">Sari</string>
+    <string name="library.filter.hidden_books">Peidetud raamatud</string>
+    <string name="library.filter.not_downloaded">Alla laadimata</string>
+    <string name="library.filter.show">Näita</string>
     <string name="library.folders.title">Heliraamatute kaustad</string>
-    <string name="library.folders.moved.dialog.title">Audioraamatute kaustad teisaldati</string>
-    <string name="library.folders.moved.dialog.message">Nüüd saad audioraamatute kaustu hallata seadetes.</string>
     <string name="library.folders.no_access">Juurdepääs puudub</string>
     <string name="library.folders.no_access.action">Luba juurdepääs</string>
     <string name="library.folders.no_access.badge">Luba uuesti juurdepääs oma kaustadele</string>
@@ -251,7 +275,12 @@
         <item quantity="one">%d pooleli raamat</item>
         <item quantity="other">%d pooleli raamatut</item>
     </plurals>
-    <string name="library.search.browse.title">Sirvi</string>
+    <string name="library.header.listened_this_week">%s sel nädalal</string>
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d peidetud raamat</item>
+        <item quantity="other">%d peidetud raamatut</item>
+    </plurals>
+    <string name="library.no_author">Autorita</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d raamat</item>
         <item quantity="other">%d raamatut</item>
@@ -260,28 +289,42 @@
         <item quantity="one">%d kuulatud</item>
         <item quantity="other">%d kuulatud</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d pooleli</item>
-        <item quantity="other">%d pooleli</item>
-    </plurals>
     <string name="library.search.clear">Tühjenda otsing</string>
-    <string name="library.search.field.all">Kõik</string>
-    <string name="library.search.field.authors">Autorid</string>
-    <string name="library.search.field.genres">Žanrid</string>
-    <string name="library.search.field.narrators">Lugejad</string>
-    <string name="library.search.field.series">Sarjad</string>
-    <string name="library.search.field.titles">Pealkirjad</string>
     <string name="library.search.hint">Otsi oma raamatukogust</string>
+    <string name="library.search.match.chapter">Peatükk · %s</string>
     <string name="library.search.match.genre">Žanr · %s</string>
     <string name="library.search.match.narrator">Loeb %s</string>
     <string name="library.search.match.series">Sari · %s</string>
     <string name="library.search.no_results.folders_hint">Pole loendis? Võimalik, et selle kausta pole veel Voice\'i lisatud.</string>
-    <string name="library.search.no_results.message">Otsing hõlmab pealkirju, autoreid, lugejaid, sarju ja žanre.</string>
-    <string name="library.search.no_results.search_everything">Otsi kõikjalt</string>
+    <string name="library.search.no_results.message">Otsing hõlmab pealkirju, autoreid, lugejaid, sarju, žanre ja peatükke.</string>
     <string name="library.search.no_results.title">„%s“ kohta ei leitud ühtegi raamatut</string>
     <string name="library.search.recent.clear_all">Tühjenda kõik</string>
     <string name="library.search.recent.remove">Eemalda %s</string>
     <string name="library.search.recent.title">Hiljutised</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">Autor on määratud %d raamatule</item>
+        <item quantity="other">Autor on määratud %d raamatule</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="one">%d valitud</item>
+        <item quantity="other">%d valitud</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="one">%d raamat on peidetud</item>
+        <item quantity="other">%d raamatut on peidetud</item>
+    </plurals>
+    <string name="library.selection.hide">Peida</string>
+    <string name="library.selection.select_all">Vali kõik</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">Sari on määratud %d raamatule</item>
+        <item quantity="other">Sari on määratud %d raamatule</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">%d raamatut ei õnnestunud sinu serverisse salvestada</item>
+        <item quantity="other">%d raamatut ei õnnestunud sinu serverisse salvestada</item>
+    </plurals>
+    <string name="library.selection.show">Näita</string>
+    <string name="library.series.hidden.message">%1$s on peidetud</string>
     <string name="library.storage_permission_bug.action">Anna õigused</string>
     <string name="library.storage_permission_bug.message">Mõnedes seadmetes puudub ühel süsteemirakendusel vajalik õigus lugeda andmeid väliselt andmekandjalt. See ligipääs on vajalik, et Voice saaks lugeda sinu heliraamatute faile.</string>
     <string name="library.storage_permission_bug.title">Õigused on vajalikud</string>
@@ -289,6 +332,93 @@
     <string name="library.survey.message">Paar kiiret küsimust aitavad otsustada, mis järgmiseks tuleb.</string>
     <string name="library.survey.open">Vasta küsitlusele</string>
     <string name="library.survey.title">Aita Voice\'i kujundada</string>
+    <string name="listening_stats.all_time">Kogu aeg</string>
+    <string name="listening_stats.books_finished">Kuulatud raamatud</string>
+    <string name="listening_stats.change.less_month">vähem kui eelmisel kuul</string>
+    <string name="listening_stats.change.less_month_before">vähem kui kuu varem</string>
+    <string name="listening_stats.change.less_week">vähem kui eelmisel nädalal</string>
+    <string name="listening_stats.change.less_week_before">vähem kui nädal varem</string>
+    <string name="listening_stats.change.less_year">vähem kui eelmisel aastal</string>
+    <string name="listening_stats.change.less_year_before">vähem kui aasta varem</string>
+    <string name="listening_stats.change.more_month">rohkem kui eelmisel kuul</string>
+    <string name="listening_stats.change.more_month_before">rohkem kui kuu varem</string>
+    <string name="listening_stats.change.more_week">rohkem kui eelmisel nädalal</string>
+    <string name="listening_stats.change.more_week_before">rohkem kui nädal varem</string>
+    <string name="listening_stats.change.more_year">rohkem kui eelmisel aastal</string>
+    <string name="listening_stats.change.more_year_before">rohkem kui aasta varem</string>
+    <string name="listening_stats.counts_since">Voice loendab alates kuupäevast %s.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="one">%d päeval</item>
+        <item quantity="other">%d päeval</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">%2$d päevast %1$d päeval</item>
+        <item quantity="other">%2$d päevast %1$d päeval</item>
+    </plurals>
+    <string name="listening_stats.earlier">Varem</string>
+    <string name="listening_stats.empty">Siin pole veel midagi. Vajuta esitusnuppu ja see täitub.</string>
+    <string name="listening_stats.forecast.date">Selles tempos jõuad lõpuni %s</string>
+    <string name="listening_stats.forecast.left">%s jäänud</string>
+    <string name="listening_stats.forecast.today">Selles tempos jõuad lõpuni täna</string>
+    <string name="listening_stats.forecast.tomorrow">Selles tempos jõuad lõpuni homme</string>
+    <string name="listening_stats.forecast.weekday">Selles tempos on viimane päev %s</string>
+    <string name="listening_stats.later">Hiljem</string>
+    <string name="listening_stats.longest.date">%s</string>
+    <string name="listening_stats.longest.month">%s</string>
+    <string name="listening_stats.longest.weekday">%s</string>
+    <string name="listening_stats.month">Kuu</string>
+    <string name="listening_stats.most_listened">Enim kuulatud</string>
+    <string name="listening_stats.name.afternoon">Oled pärastlõunane kuulaja</string>
+    <string name="listening_stats.name.afternoon_reason">%s sinu kuulamisest on pärastlõunal</string>
+    <string name="listening_stats.name.audiomaniac">Oled kuulamishull</string>
+    <string name="listening_stats.name.audiomaniac_reason">%s keskmisel päeval</string>
+    <string name="listening_stats.name.commuter">Oled pendelrändaja</string>
+    <string name="listening_stats.name.commuter_reason">Tööpäeviti hommikul ja hilisel pärastlõunal</string>
+    <string name="listening_stats.name.early_bird">Oled lõoke</string>
+    <string name="listening_stats.name.early_bird_reason">%s sinu kuulamisest on enne kella 9 hommikul</string>
+    <string name="listening_stats.name.evening">Oled õhtune kuulaja</string>
+    <string name="listening_stats.name.evening_reason">%s sinu kuulamisest on õhtul</string>
+    <string name="listening_stats.name.habit">Oled harjumuste inimene</string>
+    <string name="listening_stats.name.habit_reason">Kuulasid iga päev</string>
+    <string name="listening_stats.name.juggler">Oled žonglöör</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">%d raamat korraga</item>
+        <item quantity="other">%d raamatut korraga</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">Oled maratonkuulaja</string>
+    <string name="listening_stats.name.marathon_reason">%s ühe jutiga</string>
+    <string name="listening_stats.name.morning">Oled hommikune kuulaja</string>
+    <string name="listening_stats.name.morning_reason">%s sinu kuulamisest on hommikul</string>
+    <string name="listening_stats.name.night_owl">Oled öökull</string>
+    <string name="listening_stats.name.night_owl_reason">%s sinu kuulamisest on öösel</string>
+    <string name="listening_stats.name.speedster">Oled kiirkuulaja</string>
+    <string name="listening_stats.name.speedster_reason">Kuulad kiirusel %s</string>
+    <string name="listening_stats.name.weekend">Oled nädalavahetuse kuulaja</string>
+    <string name="listening_stats.name.weekend_reason">%s sinu kuulamisest on laupäeval ja pühapäeval</string>
+    <string name="listening_stats.part.afternoon">Pärastlõuna</string>
+    <string name="listening_stats.part.evening">Õhtu</string>
+    <string name="listening_stats.part.morning">Hommik</string>
+    <string name="listening_stats.part.night">Öö</string>
+    <string name="listening_stats.saved_at">säästetud kiirusel %s</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d päev</item>
+        <item quantity="other">%d päeva</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">on sinu pikim jada</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">järjest. Pikim jada: %d päev</item>
+        <item quantity="other">järjest. Pikim jada: %d päeva</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">järjest, sinu pikim jada</string>
+    <string name="listening_stats.stretch">ühe jutiga</string>
+    <string name="listening_stats.this_month">See kuu</string>
+    <string name="listening_stats.this_week">See nädal</string>
+    <string name="listening_stats.this_year">See aasta</string>
+    <string name="listening_stats.title">Sinu kuulamine</string>
+    <string name="listening_stats.week">Nädal</string>
+    <string name="listening_stats.when">Millal sa kuulad</string>
+    <string name="listening_stats.year">Aasta</string>
+    <string name="listening_stats.your_day">on sinu päev</string>
     <string name="media_session.library.recent">Viimati kuulatud</string>
     <string name="media_session.library.root">Kõik heliraamatud</string>
     <string name="morning_check.channel">Hommikune küsimus</string>
@@ -328,6 +458,12 @@
     <string name="playback.jump_back.chapter">Tagasi: ptk %1$d · %2$s</string>
     <string name="playback.option.skip_silence">Jäta vaikus vahele</string>
     <string name="playback.option.volume_boost">Helivõimendus</string>
+    <string name="playback.seek_bar">Asukoht</string>
+    <string name="playback.seek_bar.position">%1$s, kokku %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d minut, kokku %2$s</item>
+        <item quantity="other">%1$d minutit, kokku %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">Aeglasemalt</string>
     <string name="playback.speed.increase">Kiiremini</string>
     <string name="playback.speed.title">Taasesituse kiirus</string>
@@ -356,6 +492,21 @@
     <string name="review.prompt.stat.hours">Kuulatud tunnid</string>
     <string name="review.prompt.thanks.message">Suuname sind Google Playsse…</string>
     <string name="review.prompt.thanks.title">Aitäh!</string>
+    <string name="series.continue">Jätka</string>
+    <string name="series.continue_book">Jätka raamatut %s</string>
+    <string name="series.mark_completed">Märgi kuulatuks</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">Sa kaotad oma järje %d raamatus.</item>
+        <item quantity="other">Sa kaotad oma järje %d raamatus.</item>
+    </plurals>
+    <string name="series.mark_not_started">Märgi ootel olevaks</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">Sa kaotad oma edenemise %d raamatus.</item>
+        <item quantity="other">Sa kaotad oma edenemise %d raamatus.</item>
+    </plurals>
+    <string name="series.start">Alusta</string>
+    <string name="series.start_book">Alusta raamatut %s</string>
+    <string name="series.up_next">Järgmisena</string>
     <string name="settings.about.app_version.title">Rakenduse versioon</string>
     <string name="settings.action.open">Seaded</string>
     <string name="settings.analytics_consent.description">Luba anonüümsete kasutusandmete kogumine, et aidata rakendust paremaks muuta</string>
@@ -458,6 +609,9 @@
     <string name="support.badge.tip_jar">Jootrahapurk</string>
     <string name="support.badges.title">Sinu märk kasvab iga toetatud kuuga</string>
     <string name="support.action.donate_kofi">Anneta Ko-fis</string>
+    <string name="support.card.book.message">Voice on tasuta ja reklaamideta. See on võimalik tänu sinusugustele kuulajatele.</string>
+    <string name="support.card.letter.action">Osta Paulile tass teed</string>
+    <string name="support.card.letter.message">Teen Voice\'i üksi ning hoian selle tasuta ja reklaamivabana. Kui see on sulle tassi teed väärt, aitab see mul jätkata.</string>
     <string name="support.description.maintenance">Voice on tasuta, avatud lähtekoodiga ja seda hooldab üks arendaja.</string>
     <string name="support.description.monthly">Igakuine toetus laseb mul planeerida järgmist versiooni, mitte ainult järgmist parandust.</string>
     <string name="support.fine_print">See on tänuavaldus: ei ava midagi. Tühista igal ajal Google Plays.</string>
@@ -476,6 +630,7 @@
     <string name="support.price.monthly">%1$s kuus</string>
     <string name="support.price.yearly">%1$s aastas</string>
     <string name="support.price.once">%1$s ühekordselt</string>
+    <string name="support.supporter.count">Voice\'i on toetanud juba üle %1$d kuulaja</string>
     <string name="support.supporter.since">Toetaja alates: %1$s</string>
     <string name="support.supporter.title">Oled toetaja</string>
     <string name="support.thank_you.action">Tagasi kuulama</string>
@@ -498,7 +653,7 @@
     <string name="sleep_timer.dialog.action.decrement">Lühem</string>
     <string name="sleep_timer.dialog.action.increment">Pikem</string>
     <string name="sleep_timer.dialog.minutes_short">min</string>
-    <string name="sleep_timer.dialog.shake_hint">Raputa telefoni kohe pärast taimeri lõppu, et see uuesti käivitada.</string>
+    <string name="sleep_timer.dialog.shake_hint">Raputa telefoni, kui heli vaibub, või jätka esitamist kohe pärast seda, et taimer uuesti käivitada.</string>
     <string name="sleep_timer.dialog.title">Unetaimer</string>
     <string name="sleep_timer.end_of_chapter">Peatüki lõpp</string>
     <string name="sleep_timer.rewind.dismiss">Ära keri tagasi</string>

@@ -17,5 +17,5 @@ public interface ChapterDao {
   public suspend fun chapters(ids: List<ChapterId>): List<Chapter>
 
   @Insert(onConflict = OnConflictStrategy.REPLACE)
-  public suspend fun insert(chapter: Chapter)
+  public suspend fun insertAll(chapters: List<Chapter>)
 }

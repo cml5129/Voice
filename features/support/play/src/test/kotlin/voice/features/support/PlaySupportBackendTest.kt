@@ -9,6 +9,16 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
+import java.time.ZoneOffset
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.time.toJavaInstant
+import kotlin.time.toKotlinInstant
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -20,34 +30,29 @@ import voice.core.data.supporter.SupporterStatus
 import voice.core.data.supporter.SupporterStatusStore
 import voice.navigation.Destination
 import voice.navigation.Navigator
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class PlaySupportBackendTest {
 
   private val scope = TestScope()
   private val now = Instant.parse("2026-10-07T10:00:00Z")
   private val updates = MutableSharedFlow<PurchaseUpdate>()
-  private val billing = mockk<Billing> {
-    every { packageName } returns "de.ph1b.audiobook"
-    every { purchaseUpdates } returns updates
-    coEvery { products() } returns SupportProducts.subscriptions.keys.map { BillingProduct(it, "€2") } +
-      SupportProducts.tips.keys.map { BillingProduct(it, "€1") }
-    coEvery { purchases() } returns emptyList()
-    coEvery { acknowledge(any()) } returns true
-    coEvery { consume(any()) } returns true
-    every { launch(any(), any(), any()) } returns true
-  }
+  private val billing =
+    mockk<Billing> {
+      every { packageName } returns "de.ph1b.audiobook"
+      every { purchaseUpdates } returns updates
+      coEvery { products() } returns
+        SupportProducts.subscriptions.keys.map { BillingProduct(it, "€2") } +
+          SupportProducts.tips.keys.map { BillingProduct(it, "€1") }
+      coEvery { purchases() } returns emptyList()
+      coEvery { acknowledge(any()) } returns true
+      coEvery { consume(any()) } returns true
+      every { launch(any(), any(), any()) } returns true
+    }
   private val supporterStatusStore = MemoryDataStore(SupporterStatus())
-  private val navigator = mockk<Navigator> {
-    every { goTo(any()) } just Runs
-  }
+  private val navigator =
+    mockk<Navigator> {
+      every { goTo(any()) } just Runs
+    }
   private val activity = mockk<Activity>()
 
   @Test
@@ -61,9 +66,15 @@ class PlaySupportBackendTest {
     assertEquals(expected = 6, actual = state.subscriptions.size)
     assertEquals(
       expected = SubscriptionOffer(SupporterTier.HoneyTea, SupportPeriod.Yearly, "€2"),
-      actual = state.subscriptions.single { it.tier == SupporterTier.HoneyTea && it.period == SupportPeriod.Yearly },
+      actual =
+        state.subscriptions.single {
+          it.tier == SupporterTier.HoneyTea && it.period == SupportPeriod.Yearly
+        },
     )
-    assertEquals(expected = SupporterTier.entries.toSet(), actual = state.tips.map { it.tier }.toSet())
+    assertEquals(
+      expected = SupporterTier.entries.toSet(),
+      actual = state.tips.map { it.tier }.toSet(),
+    )
     assertNull(state.activeSubscription)
   }
 
@@ -80,8 +91,10 @@ class PlaySupportBackendTest {
 
   @Test
   fun `a running subscription is acknowledged and grows the badge`() = scope.runTest {
-    val purchaseTime = now.atZone(ZoneOffset.UTC).minusMonths(4).toInstant()
-    coEvery { billing.purchases() } returns listOf(purchase("supporter_honey_tea_yearly", purchaseTime, acknowledged = false))
+    val purchaseTime =
+      now.toJavaInstant().atZone(ZoneOffset.UTC).minusMonths(4).toInstant().toKotlinInstant()
+    coEvery { billing.purchases() } returns
+      listOf(purchase("supporter_honey_tea_yearly", purchaseTime, acknowledged = false))
     val backend = backend()
 
     backend.refresh()
@@ -92,11 +105,15 @@ class PlaySupportBackendTest {
       expected = ActiveSubscription(SupporterTier.HoneyTea, SupportPeriod.Yearly),
       actual = state.activeSubscription,
     )
-    coVerify(exactly = 1) { val _ = billing.acknowledge(any()) }
-    coVerify { val _ = billing.acknowledge("token_supporter_honey_tea_yearly") }
+    coVerify(exactly = 1) {
+      val _ = billing.acknowledge(any())
+    }
+    coVerify {
+      val _ = billing.acknowledge("token_supporter_honey_tea_yearly")
+    }
     val status = supporterStatusStore.data.first()
     assertEquals(expected = 4, actual = status.subscribedMonths)
-    assertEquals(expected = purchaseTime.toEpochMilli(), actual = status.supporterSince)
+    assertEquals(expected = purchaseTime.toEpochMilliseconds(), actual = status.supporterSince)
     assertEquals(expected = SupporterBadge.ThreeMonths, actual = status.badge)
   }
 
@@ -126,8 +143,12 @@ class PlaySupportBackendTest {
 
       assertEquals(expected = SupportEvent.ThankYou, actual = awaitItem())
     }
-    coVerify(exactly = 1) { val _ = billing.consume(any()) }
-    coVerify { val _ = billing.consume("token_tip_small") }
+    coVerify(exactly = 1) {
+      val _ = billing.consume(any())
+    }
+    coVerify {
+      val _ = billing.consume("token_tip_small")
+    }
     val status = supporterStatusStore.data.first()
     assertTrue(status.tipped)
     assertEquals(expected = SupporterBadge.TipJar, actual = status.badge)
@@ -158,9 +179,17 @@ class PlaySupportBackendTest {
     backend.subscribe(activity, SupporterTier.GoldenMic, SupportPeriod.Yearly)
 
     val state = assertIs<SupportBackendState.Play>(backend.state.value)
-    assertEquals(expected = ActiveSubscription(SupporterTier.Tea, SupportPeriod.Monthly), actual = state.activeSubscription)
-    verify(exactly = 1) { val _ = billing.launch(activity, "supporter_golden_mic_yearly", bought) }
-    assertEquals(expected = SupporterBadge.FirstCup, actual = supporterStatusStore.data.first().badge)
+    assertEquals(
+      expected = ActiveSubscription(SupporterTier.Tea, SupportPeriod.Monthly),
+      actual = state.activeSubscription,
+    )
+    verify(exactly = 1) {
+      val _ = billing.launch(activity, "supporter_golden_mic_yearly", bought)
+    }
+    assertEquals(
+      expected = SupporterBadge.FirstCup,
+      actual = supporterStatusStore.data.first().badge,
+    )
   }
 
   @Test
@@ -170,12 +199,16 @@ class PlaySupportBackendTest {
 
     backend.events.test {
       updates.emit(
-        PurchaseUpdate.Purchases(listOf(purchase("tip_small", now, state = BillingPurchase.State.Pending))),
+        PurchaseUpdate.Purchases(
+          listOf(purchase("tip_small", now, state = BillingPurchase.State.Pending)),
+        ),
       )
 
       assertEquals(expected = SupportEvent.Pending, actual = awaitItem())
     }
-    coVerify(exactly = 0) { val _ = billing.consume(any()) }
+    coVerify(exactly = 0) {
+      val _ = billing.consume(any())
+    }
   }
 
   @Test
@@ -200,7 +233,9 @@ class PlaySupportBackendTest {
 
     backend.subscribe(activity, SupporterTier.GoldenMic, SupportPeriod.Yearly)
 
-    verify(exactly = 1) { val _ = billing.launch(activity, "supporter_golden_mic_yearly", running) }
+    verify(exactly = 1) {
+      val _ = billing.launch(activity, "supporter_golden_mic_yearly", running)
+    }
   }
 
   @Test
@@ -209,7 +244,9 @@ class PlaySupportBackendTest {
 
     backend.tip(activity, SupporterTier.HoneyTea)
 
-    verify(exactly = 1) { val _ = billing.launch(activity, "tip_medium", null) }
+    verify(exactly = 1) {
+      val _ = billing.launch(activity, "tip_medium", null)
+    }
   }
 
   @Test
@@ -248,7 +285,11 @@ class PlaySupportBackendTest {
       supporterStatusStore = SupporterStatusStore(supporterStatusStore),
       navigator = navigator,
       analytics = mockk<Analytics>(relaxUnitFun = true),
-      clock = Clock.fixed(now, ZoneOffset.UTC),
+      clock =
+        object : Clock {
+          override fun now(): Instant = now
+        },
+      zone = { ZoneOffset.UTC },
       scope = backgroundScope,
     )
   }
@@ -258,11 +299,12 @@ class PlaySupportBackendTest {
     purchaseTime: Instant,
     state: BillingPurchase.State = BillingPurchase.State.Purchased,
     acknowledged: Boolean = true,
-  ) = BillingPurchase(
-    productId = productId,
-    purchaseToken = "token_$productId",
-    purchaseTime = purchaseTime.toEpochMilli(),
-    state = state,
-    acknowledged = acknowledged,
-  )
+  ) =
+    BillingPurchase(
+      productId = productId,
+      purchaseToken = "token_$productId",
+      purchaseTime = purchaseTime.toEpochMilliseconds(),
+      state = state,
+      acknowledged = acknowledged,
+    )
 }

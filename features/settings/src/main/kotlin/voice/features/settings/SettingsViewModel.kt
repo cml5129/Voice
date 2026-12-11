@@ -4,6 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import dev.zacsweers.metro.Inject
+import java.time.Instant
+import java.time.LocalTime
+import java.time.YearMonth
+import java.time.ZoneId
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -11,18 +17,16 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import voice.core.analytics.api.Analytics
 import voice.core.analytics.api.AnalyticsConsentStore
-import voice.core.audiobookshelf.AudiobookshelfFeatureFlag
-import voice.core.audiobookshelf.ServerLibrary
+import voice.core.audiobookshelf.ServerAccount
 import voice.core.common.AppInfoProvider
 import voice.core.common.DispatcherProvider
 import voice.core.common.FeedbackLinks
 import voice.core.common.MainScope
 import voice.core.data.folders.AudiobookFolders
-import voice.core.data.supporter.SupporterStatus
 import voice.core.data.supporter.SupporterStatusStore
 import voice.core.documentfile.nameWithoutExtension
-import voice.core.featureflag.FeatureFlag
 import voice.core.historyupload.HistoryUploadStore
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
@@ -31,7 +35,6 @@ import voice.core.playback.LockScreenSliderStore
 import voice.core.playback.SeekTimeStore
 import voice.core.playback.VolumeSkipStore
 import voice.core.server.VoiceServerStore
-import voice.core.sleeptimer.SleepTimerPreference
 import voice.core.sleeptimer.SleepTimerPreferenceStore
 import voice.core.transcript.TranscriptDownloadStore
 import voice.core.transcript.TranscriptDownloader
@@ -48,10 +51,6 @@ import voice.core.ui.ThemeModeStore
 import voice.navigation.Destination
 import voice.navigation.Navigator
 import voice.navigation.Origin
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalTime
-import java.time.YearMonth
 
 @Inject
 class SettingsViewModel(
@@ -73,12 +72,11 @@ class SettingsViewModel(
   private val developerMenuUnlockedStore: DeveloperMenuUnlockedStore,
   private val dynamicColorAvailability: DynamicColorAvailability,
   private val audiobookFolders: AudiobookFolders,
-  private val supportDevelopmentFeatureFlag: SupportDevelopmentFeatureFlag,
   private val supporterStatusStore: SupporterStatusStore,
-  private val clock: Clock,
+  private val zone: () -> ZoneId,
   private val dispatcherProvider: DispatcherProvider,
-  private val serverLibrary: ServerLibrary,
-  private val audiobookshelfFeatureFlag: AudiobookshelfFeatureFlag,
+  private val serverAccount: ServerAccount,
+  private val analytics: Analytics,
   private val historyUploadStore: HistoryUploadStore,
   private val voiceServerStore: VoiceServerStore,
   private val transcriptDownloadStore: TranscriptDownloadStore,
@@ -97,55 +95,92 @@ class SettingsViewModel(
   @Composable
   fun viewState(): SettingsViewState? {
     val themeMode = remember { themeModeStore.data }.collectAsState(initial = null).value
-    val themeColorScheme = remember { themeColorSchemeStore.data }.collectAsState(initial = null).value
+    val themeColorScheme = remember {
+      themeColorSchemeStore.data
+    }
+      .collectAsState(initial = null)
+      .value
     val pureBlack = remember { pureBlackStore.data }.collectAsState(initial = null).value
     val coverColors = remember { coverColorsStore.data }.collectAsState(initial = null).value
-    val autoRewindAmount = remember { autoRewindAmountStore.data }.collectAsState(initial = null).value
+    val autoRewindAmount = remember {
+      autoRewindAmountStore.data
+    }
+      .collectAsState(initial = null)
+      .value
     val seekTime = remember { seekTimeStore.data }.collectAsState(initial = null).value
-    val lockScreenSlider = remember { lockScreenSliderStore.data }.collectAsState(initial = null).value
+    val lockScreenSlider = remember {
+      lockScreenSliderStore.data
+    }
+      .collectAsState(initial = null)
+      .value
     val volumeSkip = remember { volumeSkipStore.data }.collectAsState(initial = null).value
     val gridMode = remember { gridModeStore.data }.collectAsState(initial = null).value
-    val autoSleepTimer = remember { sleepTimerPreferenceStore.data }.collectAsState(initial = null).value
-    val analyticsEnabled = remember { analyticsConsentStore.data }.collectAsState(initial = null).value
+    val autoSleepTimer = remember {
+      sleepTimerPreferenceStore.data
+    }
+      .collectAsState(initial = null)
+      .value
+    val analyticsEnabled = remember {
+      analyticsConsentStore.data
+    }
+      .collectAsState(initial = null)
+      .value
     // reading the folders and their names asks other processes, so that's kept off the main thread
-    val folderNames = remember { folderNames() }.collectAsState(initial = null, context = dispatcherProvider.io).value
-    val foldersWithoutAccess = remember { foldersWithoutAccess() }.collectAsState(initial = null, context = dispatcherProvider.io).value
-    val showDeveloperMenu = remember { developerMenuUnlockedStore.data }.collectAsState(initial = null).value
-    val showSupportDevelopment = remember { supportDevelopmentFeatureFlag.flow.map { it.value } }.collectAsState(initial = null).value
-    val supporterStatus = remember { supporterStatusStore.data }.collectAsState(initial = null).value
+    val folderNames = remember {
+      folderNames()
+    }
+      .collectAsState(initial = null, context = dispatcherProvider.io)
+      .value
+    val foldersWithoutAccess = remember {
+      foldersWithoutAccess()
+    }
+      .collectAsState(initial = null, context = dispatcherProvider.io)
+      .value
+    val showDeveloperMenu = remember {
+      developerMenuUnlockedStore.data
+    }
+      .collectAsState(initial = null)
+      .value
+    val supporterStatus = remember {
+      supporterStatusStore.data
+    }
+      .collectAsState(initial = null)
+      .value
     val audiobookshelfServer = remember {
-      serverLibrary.serverName.map(::AudiobookshelfServerName)
-    }.collectAsState(initial = null).value
-    val audiobookshelfEnabled = remember { audiobookshelfFeatureFlag.flow.map { it.value } }
-      .collectAsState(initial = null).value
+      serverAccount.serverName.map(::AudiobookshelfServerName)
+    }
+      .collectAsState(initial = null)
+      .value
     val historyUpload = remember { historyUploadStore.data }.collectAsState(initial = null).value
     val voiceServer = remember { voiceServerStore.data }.collectAsState(initial = null).value
-    val transcripts = remember { transcriptDownloadStore.data }.collectAsState(initial = null).value
+    val transcripts = remember {
+      transcriptDownloadStore.data
+    }
+      .collectAsState(initial = null)
+      .value
     val dynamicColorAvailable = remember {
       dynamicColorAvailability.isSupported()
     }
     if (
       themeMode == null ||
-      themeColorScheme == null ||
-      pureBlack == null ||
-      coverColors == null ||
-      autoRewindAmount == null ||
-      seekTime == null ||
-      lockScreenSlider == null ||
-      volumeSkip == null ||
-      gridMode == null ||
-      autoSleepTimer == null ||
-      analyticsEnabled == null ||
-      folderNames == null ||
-      foldersWithoutAccess == null ||
-      showDeveloperMenu == null ||
-      showSupportDevelopment == null ||
-      supporterStatus == null ||
-      audiobookshelfServer == null ||
-      audiobookshelfEnabled == null ||
-      historyUpload == null ||
-      voiceServer == null ||
-      transcripts == null
+        themeColorScheme == null ||
+        pureBlack == null ||
+        coverColors == null ||
+        autoRewindAmount == null ||
+        seekTime == null ||
+        lockScreenSlider == null ||
+        volumeSkip == null ||
+        gridMode == null ||
+        autoSleepTimer == null ||
+        analyticsEnabled == null ||
+        folderNames == null ||
+        foldersWithoutAccess == null ||
+        showDeveloperMenu == null ||
+        supporterStatus == null ||
+        audiobookshelfServer == null ||
+        historyUpload == null ||
+        voiceServer == null ||
+        transcripts == null
     ) {
       return null
     }
@@ -155,49 +190,51 @@ class SettingsViewModel(
       pureBlack = pureBlack,
       coverColors = coverColors,
       dynamicColorAvailable = dynamicColorAvailable,
-      seekTimeInSeconds = seekTime,
-      autoRewindInSeconds = autoRewindAmount,
+      seekTime = seekTime,
+      autoRewind = autoRewindAmount,
       lockScreenSlider = lockScreenSlider,
       volumeSkip = volumeSkip,
       appVersion = appInfoProvider.versionName,
-      useGrid = when (gridMode) {
-        GridMode.LIST -> false
-        GridMode.GRID -> true
-        GridMode.FOLLOW_DEVICE -> gridCount.useGridAsDefault()
-      },
-      autoSleepTimer = SettingsViewState.AutoSleepTimerViewState(
-        enabled = autoSleepTimer.autoSleepTimerEnabled,
-        startTime = autoSleepTimer.autoSleepStartTime,
-        endTime = autoSleepTimer.autoSleepEndTime,
-        listeningCheck = autoSleepTimer.listeningCheckEnabled,
-        morningCheck = autoSleepTimer.morningCheckEnabled,
-        restartWhenAwake = autoSleepTimer.restartWhenAwake,
-      ),
+      useGrid =
+        when (gridMode) {
+          GridMode.LIST -> false
+          GridMode.GRID -> true
+          GridMode.FOLLOW_DEVICE -> gridCount.useGridAsDefault()
+        },
+      autoSleepTimer =
+        SettingsViewState.AutoSleepTimerViewState(
+          enabled = autoSleepTimer.autoSleepTimerEnabled,
+          startTime = autoSleepTimer.autoSleepStartTime,
+          endTime = autoSleepTimer.autoSleepEndTime,
+          listeningCheck = autoSleepTimer.listeningCheckEnabled,
+          morningCheck = autoSleepTimer.morningCheckEnabled,
+          restartWhenAwake = autoSleepTimer.restartWhenAwake,
+        ),
       analyticsEnabled = analyticsEnabled,
       showAnalyticSetting = appInfoProvider.analyticsIncluded,
       showDeveloperMenu = showDeveloperMenu,
-      showSupportDevelopment = showSupportDevelopment,
       supporterBadge = supporterStatus.badge,
-      supporterSince = supporterStatus.supporterSince?.let {
-        YearMonth.from(Instant.ofEpochMilli(it).atZone(clock.zone))
-      },
+      supporterSince =
+        supporterStatus.supporterSince?.let {
+          YearMonth.from(Instant.ofEpochMilli(it).atZone(zone()))
+        },
       folderNames = folderNames,
       foldersWithoutAccess = foldersWithoutAccess,
       audiobookshelfServer = audiobookshelfServer.name,
-      // a connected server stays reachable, so it can be signed out of
-      showAudiobookshelf = audiobookshelfEnabled || audiobookshelfServer.name != null,
-      historyUpload = SettingsViewState.HistoryUploadViewState(
-        enabled = voiceServer.enabled,
-        serverUrl = voiceServer.url,
-        key = voiceServer.key,
-        configured = voiceServer.server() != null,
-        lastUpload = historyUpload.lastUploadAtMillis?.let(Instant::ofEpochMilli),
-        error = historyUpload.lastError,
-      ),
-      transcripts = SettingsViewState.TranscriptsViewState(
-        downloaded = transcripts.downloaded.size,
-        error = transcripts.lastError,
-      ),
+      historyUpload =
+        SettingsViewState.HistoryUploadViewState(
+          enabled = voiceServer.enabled,
+          serverUrl = voiceServer.url,
+          key = voiceServer.key,
+          configured = voiceServer.server() != null,
+          lastUpload = historyUpload.lastUploadAtMillis?.let(Instant::ofEpochMilli),
+          error = historyUpload.lastError,
+        ),
+      transcripts =
+        SettingsViewState.TranscriptsViewState(
+          downloaded = transcripts.downloaded.size,
+          error = transcripts.lastError,
+        ),
     )
   }
 
@@ -209,7 +246,8 @@ class SettingsViewModel(
       return flowOf(KioskModeDemoData.folderNames)
     }
     return audiobookFolders.all().map { folders ->
-      folders.values.flatten()
+      folders.values
+        .flatten()
         .map { it.documentFile.nameWithoutExtension() }
         .sortedWith(String.CASE_INSENSITIVE_ORDER)
     }
@@ -219,7 +257,9 @@ class SettingsViewModel(
     if (kioskModeFeatureFlag.get()) {
       return flowOf(false)
     }
-    return audiobookFolders.withoutAccess().map { folders -> folders.values.any { it.isNotEmpty() } }
+    return audiobookFolders.withoutAccess().map { folders ->
+      folders.values.any { it.isNotEmpty() }
+    }
   }
 
   override fun close() {
@@ -258,26 +298,26 @@ class SettingsViewModel(
     }
   }
 
-  override fun seekAmountChanged(seconds: Int) {
+  override fun seekAmountChanged(amount: Duration) {
     mainScope.launch {
-      seekTimeStore.updateData { seconds.coerceIn(SEEK_TIME_RANGE) }
+      seekTimeStore.updateData { amount.coerceIn(SEEK_TIME_RANGE) }
     }
   }
 
-  override fun seekAmountStepped(step: Int) {
+  override fun seekAmountStepped(step: Duration) {
     mainScope.launch {
       // relative to the stored amount, so quick taps add up before the screen catches up
       seekTimeStore.updateData { (it + step).coerceIn(SEEK_TIME_RANGE) }
     }
   }
 
-  override fun autoRewindAmountChanged(seconds: Int) {
+  override fun autoRewindAmountChanged(amount: Duration) {
     mainScope.launch {
-      autoRewindAmountStore.updateData { seconds.coerceIn(AUTO_REWIND_RANGE) }
+      autoRewindAmountStore.updateData { amount.coerceIn(AUTO_REWIND_RANGE) }
     }
   }
 
-  override fun autoRewindAmountStepped(step: Int) {
+  override fun autoRewindAmountStepped(step: Duration) {
     mainScope.launch {
       autoRewindAmountStore.updateData { (it + step).coerceIn(AUTO_REWIND_RANGE) }
     }
@@ -312,6 +352,7 @@ class SettingsViewModel(
   }
 
   override fun openSupportVoice() {
+    analytics.event("support_open", mapOf("from" to "settings"))
     navigator.goTo(Destination.SupportVoice)
   }
 
@@ -322,7 +363,7 @@ class SettingsViewModel(
   override fun openAudiobookshelf() {
     mainScope.launch {
       navigator.goTo(
-        if (serverLibrary.isConnected()) {
+        if (serverAccount.isConnected()) {
           Destination.AudiobookshelfSettings
         } else {
           Destination.AudiobookshelfLogin(Origin.Default)
@@ -425,5 +466,5 @@ class SettingsViewModel(
   }
 }
 
-internal val SEEK_TIME_RANGE = 3..60
-internal val AUTO_REWIND_RANGE = 0..20
+internal val SEEK_TIME_RANGE = 3.seconds..60.seconds
+internal val AUTO_REWIND_RANGE = 0.seconds..20.seconds

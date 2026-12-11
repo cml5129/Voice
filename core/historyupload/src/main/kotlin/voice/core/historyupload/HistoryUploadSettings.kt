@@ -9,8 +9,9 @@ import voice.core.datastore.VoiceDataStoreFactory
 import voice.core.server.VoiceServer
 
 /**
- * How far the listening history got to the listener's server (see [voice.core.server.VoiceServerConfig]), so that it
- * is kept past the newest events per book this device holds on to.
+ * How far the listening history got to the listener's server (see
+ * [voice.core.server.VoiceServerConfig]), so that it is kept past the newest events per book this
+ * device holds on to.
  */
 @Serializable
 public data class HistoryUploadSettings(
@@ -28,17 +29,19 @@ public data class HistoryUploadSettings(
   val lastError: String? = null,
 ) {
 
-  /**
-   * Another server has none of the history yet, so all of it goes up again.
-   */
-  public fun uploadedUpToId(server: VoiceServer): Long = if (server.url == uploadedServer) uploadedUpToId else 0
+  /** Another server has none of the history yet, so all of it goes up again. */
+  public fun uploadedUpToId(server: VoiceServer): Long =
+    if (server.url == uploadedServer) uploadedUpToId else 0
 }
 
 @SingleIn(AppScope::class)
-public class HistoryUploadStore(store: DataStore<HistoryUploadSettings>) : DataStore<HistoryUploadSettings> by store {
+public class HistoryUploadStore(store: DataStore<HistoryUploadSettings>) :
+  DataStore<HistoryUploadSettings> by store {
 
   @Inject
-  public constructor(factory: VoiceDataStoreFactory) : this(
+  public constructor(
+    factory: VoiceDataStoreFactory,
+  ) : this(
     factory.create(
       serializer = HistoryUploadSettings.serializer(),
       fileName = "historyUpload",

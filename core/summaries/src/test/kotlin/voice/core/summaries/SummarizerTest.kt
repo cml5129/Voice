@@ -1,5 +1,14 @@
 package voice.core.summaries
 
+import java.io.File
+import java.nio.file.Files
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import voice.core.server.VoiceServer
@@ -12,43 +21,45 @@ import voice.core.transcript.ServerTranscript
 import voice.core.transcript.ServerTranscriptsApi
 import voice.core.transcript.TranscriptFiles
 import voice.core.transcript.TranscriptRepository
-import java.io.File
-import java.nio.file.Files
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 class SummarizerTest {
 
   private val transcriptFiles = TranscriptFiles(Files.createTempDirectory("transcripts").toFile())
   private val store = SummaryStore(Files.createTempDirectory("summaries").toFile())
   private val model = FakeModel()
-  private val settings = MemoryDataStore(SummarySettings(provider = SummaryProvider.Haiku, claudeKey = "key"))
-  private val serverSettings = MemoryDataStore(VoiceServerSettings(url = "https://example.com", key = "voice-key"))
+  private val settings =
+    MemoryDataStore(SummarySettings(provider = SummaryProvider.Haiku, claudeKey = "key"))
+  private val serverSettings =
+    MemoryDataStore(VoiceServerSettings(url = "https://example.com", key = "voice-key"))
   private val api = FakeApi()
-  private val summarizer = Summarizer(
-    settings = SummarySettingsStore(settings),
-    models = FakeModels(model),
-    transcripts = TranscriptRepository(transcriptFiles),
-    store = store,
-    clock = Clock.fixed(Instant.parse("2026-10-30T12:00:00Z"), ZoneOffset.UTC),
-    serverConfig = VoiceServerConfig(VoiceServerStore(serverSettings)),
-    api = api,
-  )
+  private val summarizer =
+    Summarizer(
+      settings = SummarySettingsStore(settings),
+      models = FakeModels(model),
+      transcripts = TranscriptRepository(transcriptFiles),
+      store = store,
+      clock = Clock.fixed(Instant.parse("2026-10-30T12:00:00Z"), ZoneOffset.UTC),
+      serverConfig = VoiceServerConfig(VoiceServerStore(serverSettings)),
+      api = api,
+    )
 
   private val chapters = listOf(chapter(fileA, 60 * MINUTE), chapter(fileB, 60 * MINUTE))
 
   init {
-    transcriptFiles.transcriptFile(fileA).apply { parentFile?.mkdirs() }.writeText(
-      cues(0L to "Roland walks.", 40 * MINUTE to "Eddie carves a key."),
-    )
-    transcriptFiles.transcriptFile(fileB).writeText(
-      cues(10 * MINUTE to "The bear guardian attacks.", 50 * MINUTE to "Blaine the train speaks."),
-    )
+    transcriptFiles
+      .transcriptFile(fileA)
+      .apply { parentFile?.mkdirs() }
+      .writeText(
+        cues(0L to "Roland walks.", 40 * MINUTE to "Eddie carves a key."),
+      )
+    transcriptFiles
+      .transcriptFile(fileB)
+      .writeText(
+        cues(
+          10 * MINUTE to "The bear guardian attacks.",
+          50 * MINUTE to "Blaine the train speaks.",
+        ),
+      )
   }
 
   @Test
@@ -72,7 +83,8 @@ class SummarizerTest {
   @Test
   fun `a part across two files gets the text of both`() = runTest {
     val book = book(chapters, currentChapter = fileB, positionInChapter = 59 * MINUTE)
-    val part = SummaryPart(SummaryKind.Session, "session:1", startMs = 30 * MINUTE, endMs = 75 * MINUTE)
+    val part =
+      SummaryPart(SummaryKind.Session, "session:1", startMs = 30 * MINUTE, endMs = 75 * MINUTE)
 
     val _ = summarizer.summarize(book, part)
 
@@ -110,7 +122,8 @@ class SummarizerTest {
   fun `the server writes the summary from the part of each file`() = runTest {
     useServer()
     val book = book(chapters, currentChapter = fileB, positionInChapter = 15 * MINUTE)
-    val part = SummaryPart(SummaryKind.Session, "session:1", startMs = 50 * MINUTE, endMs = 90 * MINUTE)
+    val part =
+      SummaryPart(SummaryKind.Session, "session:1", startMs = 50 * MINUTE, endMs = 90 * MINUTE)
 
     val summary = summarizer.summarize(book, part)
 
@@ -137,7 +150,8 @@ class SummarizerTest {
     api.failure = "The model on the server didn't answer"
     val book = book(chapters, currentChapter = fileB, positionInChapter = 15 * MINUTE)
 
-    val error = assertFailsWith<SummaryException> { summarizer.summarize(book, book.halfHourParts()[0]) }
+    val error =
+      assertFailsWith<SummaryException> { summarizer.summarize(book, book.halfHourParts()[0]) }
 
     assertEquals("The model on the server didn't answer", error.message)
   }
@@ -156,10 +170,11 @@ class SummarizerTest {
   fun `a long stretch goes to the server in pieces, then their notes are put together`() = runTest {
     useServer()
     val book = book(chapters, currentChapter = fileA, positionInChapter = 0)
-    val part = combinedPart(
-      SummaryPart(SummaryKind.Session, "session:1", startMs = 0, endMs = 30 * MINUTE),
-      SummaryPart(SummaryKind.Session, "session:2", startMs = 100 * MINUTE, endMs = 120 * MINUTE),
-    )
+    val part =
+      combinedPart(
+        SummaryPart(SummaryKind.Session, "session:1", startMs = 0, endMs = 30 * MINUTE),
+        SummaryPart(SummaryKind.Session, "session:2", startMs = 100 * MINUTE, endMs = 120 * MINUTE),
+      )
 
     val summary = summarizer.summarize(book, part)
 
@@ -174,7 +189,10 @@ class SummarizerTest {
       ),
       api.asked[0].parts,
     )
-    assertEquals(listOf(ServerSummaryPart("b.m4b", startMs = 30 * MINUTE, endMs = 60 * MINUTE)), api.asked[1].parts)
+    assertEquals(
+      listOf(ServerSummaryPart("b.m4b", startMs = 30 * MINUTE, endMs = 60 * MINUTE)),
+      api.asked[1].parts,
+    )
     assertEquals(listOf(listOf("From the server.", "From the server.")), api.combined)
     assertEquals(mapOf(part.key to summary), store.summaries(book.id).first())
   }
@@ -182,7 +200,8 @@ class SummarizerTest {
   @Test
   fun `a session is summarized to its end even after going back`() = runTest {
     val book = book(chapters, currentChapter = fileA, positionInChapter = 5 * MINUTE)
-    val part = SummaryPart(SummaryKind.Session, "session:1", startMs = 30 * MINUTE, endMs = 45 * MINUTE)
+    val part =
+      SummaryPart(SummaryKind.Session, "session:1", startMs = 30 * MINUTE, endMs = 45 * MINUTE)
 
     assertTrue(summarizer.canSummarize(book, part))
     val summary = summarizer.summarize(book, part)
@@ -203,9 +222,10 @@ class SummarizerTest {
   }
 }
 
-private fun cues(vararg cues: Pair<Long, String>): String = cues.joinToString(prefix = "[", postfix = "]") { (start, text) ->
-  """{"timestamp_start":$start,"timestamp_end":${start + 1000},"text":"$text"}"""
-}
+private fun cues(vararg cues: Pair<Long, String>): String =
+  cues.joinToString(prefix = "[", postfix = "]") { (start, text) ->
+    """{"timestamp_start":$start,"timestamp_end":${start + 1000},"text":"$text"}"""
+  }
 
 private class FakeModel : SummaryModel {
 
@@ -233,7 +253,8 @@ private class FakeApi : ServerTranscriptsApi {
   val combined = mutableListOf<List<String>>()
   var failure: String? = null
 
-  override suspend fun list(server: VoiceServer): ServerResult<List<ServerTranscript>> = ServerResult.Success(emptyList())
+  override suspend fun list(server: VoiceServer): ServerResult<List<ServerTranscript>> =
+    ServerResult.Success(emptyList())
 
   override suspend fun download(
     server: VoiceServer,

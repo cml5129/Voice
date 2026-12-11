@@ -1,5 +1,11 @@
 package voice.features.bookmark.history
 
+import java.time.ZoneId
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+import kotlin.time.toJavaInstant
 import voice.core.data.ChapterId
 import voice.core.data.ListeningEvent
 import voice.core.data.ListeningEvent.Source
@@ -8,11 +14,6 @@ import voice.core.data.at
 import voice.core.data.isUndoableJump
 import voice.features.bookmark.BookIndex
 import voice.features.bookmark.sessionLabel
-import java.time.Instant
-import java.time.ZoneId
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.minutes
 
 /** Shorter interruptions, like navigation prompts, would crowd a drive. */
 private val MIN_INTERRUPTION = 1.minutes
@@ -31,15 +32,18 @@ internal fun historyViewState(
   now: Instant,
   zone: ZoneId,
 ): HistoryViewState {
-  val sessions = Timeline(index, zone)
-    .sessions(events.sortedWith(compareBy({ it.atMillis }, { it.id })))
-    .filter { it.rows.isNotEmpty() }
-    .asReversed()
+  val sessions =
+    Timeline(index, zone)
+      .sessions(events.sortedWith(compareBy({ it.atMillis }, { it.id })))
+      .filter { it.rows.isNotEmpty() }
+      .asReversed()
   return HistoryViewState(
     // each label covers one stretch of time, so grouping keeps the sessions in order
     sessions
       .groupBy { sessionLabel(it.start, now, zone) }
-      .map { (label, inDay) -> HistoryDay(label, inDay.map { HistorySession(it.rows.reversed()) }) },
+      .map { (label, inDay) ->
+        HistoryDay(label, inDay.map { HistorySession(it.rows.reversed()) })
+      },
   )
 }
 
@@ -61,7 +65,9 @@ private class Timeline(
     while (position < events.size) {
       val event = events[position]
       val previous = events.getOrNull(position - 1)
-      val gap = if (previous == null) Duration.INFINITE else (event.atMillis - previous.atMillis).milliseconds
+      val gap =
+        if (previous == null) Duration.INFINITE
+        else (event.atMillis - previous.atMillis).milliseconds
       // the pause gets lost when the app is killed while playing, and then the book stands still
       if (playing && previous != null && gap >= SESSION_GAP && !movedOn(previous, event, gap)) {
         playing = false
@@ -76,41 +82,60 @@ private class Timeline(
         next != null && event.isHeldBackUntil(next) -> {
           val duration = (next.atMillis - event.atMillis).milliseconds
           if (duration >= MIN_INTERRUPTION) {
-            rows += HistoryInterruption(key = event.id, at = event.localTime(), playingBefore = playing, duration = duration)
+            rows +=
+              HistoryInterruption(
+                key = event.id,
+                at = event.localTime(),
+                playingBefore = playing,
+                duration = duration,
+              )
           }
           playing = true
           position++
         }
         // syncing and going to a place from here make small seeks too, so they'd only be noise
         event.type == Type.Seek && !event.isUndoableJump() -> Unit
-        // every answered listening check would be a row, while the rewind after a missed one tells the story
+        // every answered listening check would be a row, while the rewind after a missed one tells
+        // the story
         event.type == Type.StillListening -> Unit
         back != null -> {
           val last = rows.lastOrNull()
           if (last is HistorySkips && last.back == back && gap < SKIP_RUN) {
             rows[rows.lastIndex] = last.copy(count = last.count + 1)
           } else {
-            rows += HistorySkips(key = event.id, at = event.localTime(), playingBefore = playing, count = 1, back = back)
+            rows +=
+              HistorySkips(
+                key = event.id,
+                at = event.localTime(),
+                playingBefore = playing,
+                count = 1,
+                back = back,
+              )
           }
         }
         else -> {
           val playingBefore = playingBefore(event)
-          playing = when (event.type) {
-            Type.Play, Type.SleepTimerExtended -> true
-            Type.Pause, Type.SleepTimerEnded, Type.FellAsleep -> false
-            else -> playing
-          }
+          playing =
+            when (event.type) {
+              Type.Play,
+              Type.SleepTimerExtended -> true
+              Type.Pause,
+              Type.SleepTimerEnded,
+              Type.FellAsleep -> false
+              else -> playing
+            }
           val place = place(event.chapterId, event.time)
           if (place != null) {
-            rows += HistoryEvent(
-              key = event.id,
-              at = event.localTime(),
-              playingBefore = playingBefore,
-              type = event.type,
-              source = event.source,
-              place = place,
-              to = event.toChapterId?.let { place(it, event.toTime ?: 0L) },
-            )
+            rows +=
+              HistoryEvent(
+                key = event.id,
+                at = event.localTime(),
+                playingBefore = playingBefore,
+                type = event.type,
+                source = event.source,
+                place = place,
+                to = event.toChapterId?.let { place(it, event.toTime ?: 0L) },
+              )
           }
         }
       }
@@ -127,9 +152,10 @@ private class Timeline(
     event: ListeningEvent,
     gap: Duration,
   ): Boolean {
-    val from = previous.toChapterId?.let { index.locate(it, previous.toTime ?: 0L) }
-      ?: index.locate(previous.chapterId, previous.time)
-      ?: return true
+    val from =
+      previous.toChapterId?.let { index.locate(it, previous.toTime ?: 0L) }
+        ?: index.locate(previous.chapterId, previous.time)
+        ?: return true
     val to = index.locate(event.chapterId, event.time) ?: return true
     return to.bookPosition - from.bookPosition >= gap.inWholeMilliseconds * SLOWEST_SPEED
   }
@@ -141,19 +167,28 @@ private class Timeline(
     val location = index.locate(chapterId, time) ?: return null
     return HistoryPlace(
       spot = HistorySpot(chapterId, time),
-      location = HistoryLocation(chapterNumber = location.chapterNumber.takeIf { index.chapterCount > 1 }, time = location.time),
+      location =
+        HistoryLocation(
+          chapterNumber = location.chapterNumber.takeIf { index.chapterCount > 1 },
+          time = location.time,
+        ),
     )
   }
 
-  private fun ListeningEvent.localTime() = at.atZone(zone).toLocalTime().withSecond(0).withNano(0)
+  private fun ListeningEvent.localTime() =
+    at.toJavaInstant().atZone(zone).toLocalTime().withSecond(0).withNano(0)
 }
 
-private fun ListeningEvent.skipsBack(): Boolean? = when (type) {
-  Type.SkipBack -> true
-  Type.SkipForward -> false
-  else -> null
-}
+private fun ListeningEvent.skipsBack(): Boolean? =
+  when (type) {
+    Type.SkipBack -> true
+    Type.SkipForward -> false
+    else -> null
+  }
 
 private fun ListeningEvent.isHeldBackUntil(next: ListeningEvent): Boolean {
-  return type == Type.Pause && source == Source.AudioFocus && next.type == Type.Play && next.source == Source.AudioFocus
+  return type == Type.Pause &&
+    source == Source.AudioFocus &&
+    next.type == Type.Play &&
+    next.source == Source.AudioFocus
 }

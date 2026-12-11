@@ -1,7 +1,5 @@
 plugins {
   id("voice.library")
-  alias(libs.plugins.kotlin.serialization)
-  alias(libs.plugins.metro)
 }
 
 dependencies {
@@ -13,7 +11,6 @@ dependencies {
 
   implementation(libs.datastore)
   implementation(libs.okhttp)
-  implementation(libs.serialization.json)
 
   testImplementation(libs.okhttp.mockwebserver)
 }

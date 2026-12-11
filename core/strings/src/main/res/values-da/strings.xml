@@ -58,6 +58,7 @@
     <string name="audiobookshelf.status.needs_login">Serveren vil have dig til at logge ind igen</string>
     <string name="audiobookshelf.status.offline">Kan ikke få kontakt til serveren lige nu. Downloadede bøger kan stadig afspilles.</string>
     <string name="audiobookshelf.status.syncing">Synkroniserer…</string>
+    <string name="author.wikipedia">Læs mere på Wikipedia</string>
     <string name="book.category.action.mark_completed">Markér som afsluttet</string>
     <string name="book.category.action.mark_current">Markér som igangværende</string>
     <string name="book.category.action.mark_not_started">Markér som endnu ikke startet</string>
@@ -73,10 +74,17 @@
     <string name="book.download.stop">Stop download</string>
     <string name="book.download.waiting_for_connection">Venter på forbindelse</string>
     <string name="book.download.waiting_for_wifi">Venter på Wi-Fi</string>
+    <string name="book.edit.author.label">Forfatter</string>
     <string name="book.edit.cover.file">Cover fra filsystemet</string>
     <string name="book.edit.cover.internet">Cover fra internettet</string>
-    <string name="book.edit.name.label">Navn</string>
-    <string name="book.edit.rename">Omdøb</string>
+    <string name="book.edit.part.label">Del</string>
+    <string name="book.edit.series.label">Serie</string>
+    <string name="book.edit.server.failed">Kunne ikke gemme på din server. Prøv igen.</string>
+    <string name="book.edit.server.not_allowed">Din konto på serveren kan ikke ændre bøger.</string>
+    <string name="book.edit.title.label">Titel</string>
+    <string name="book.hide">Skjul fra biblioteket</string>
+    <string name="book.select">Vælg</string>
+    <string name="book.show">Vis i biblioteket</string>
     <string name="book.source.device">På denne enhed</string>
     <string name="book.source.server_downloaded">%s · downloadet</string>
     <string name="bookmark.action.add_note">Tilføj note</string>
@@ -123,7 +131,6 @@
     <string name="common.action.save">Gem</string>
     <string name="common.dialog.cancel">Annuller</string>
     <string name="common.dialog.confirm">Angiv</string>
-    <string name="common.dialog.ok">OK</string>
     <string name="common.error.generic.message">Noget gik galt 😢</string>
     <string name="common.error.generic.retry">Prøv igen</string>
     <string name="cover.crop.hint">Træk for at flytte. Knib eller træk i et hjørne for at ændre størrelsen.</string>
@@ -146,8 +153,14 @@
     <string name="folder.add.action.audiobookshelf">Tilslut Audiobookshelf</string>
     <string name="folder.add.action.file">Tilføj en enkelt fil i stedet</string>
     <string name="folder.add.action.folder">Vælg en mappe</string>
+    <string name="folder.add.help.answer.no_files">Ingen lydbøger endnu</string>
+    <string name="folder.add.help.answer.not_found">Kan ikke finde dem</string>
+    <string name="folder.add.help.answer.other_app">De er i en anden app</string>
     <string name="folder.add.help.computer">Har du stadig lydbøger på computeren? Kopiér dem først over på telefonen, for eksempel til mappen Audiobooks.</string>
     <string name="folder.add.help.download">Android lader ikke apps åbne selve mappen Download. Vælg en mappe inde i den.</string>
+    <string name="folder.add.help.no_files">Voice afspiller lydbogsfiler på din telefon. LibriVox har tusindvis af gratis lydbøger, du kan downloade.</string>
+    <string name="folder.add.help.other_app">Bøger fra apps som Audible eller Spotify kan kun afspilles i de apps. Voice afspiller lydbogsfiler, for eksempel MP3 eller M4B.</string>
+    <string name="folder.add.help.survey">Fortæl os mere</string>
     <string name="folder.add.help.title">Fandt du ikke dine lydbøger?</string>
     <string name="folder.add.no_picker.message">Voice åbner dine lydbøger via Androids filvælger. Uden den kan Voice ikke åbne dine mapper eller filer.</string>
     <string name="folder.add.no_picker.title">Denne enhed har ingen filvælger</string>
@@ -227,7 +240,13 @@
     <string name="history.source.unplugged">Lydenhed frakoblet</string>
     <string name="history.source.watch">Ur</string>
     <string name="history.source.widget">Widget</string>
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d serie</item>
+        <item quantity="other">%d serier</item>
+    </plurals>
     <string name="library.book.downloading">Downloader</string>
+    <string name="library.book.hidden">Skjult</string>
+    <string name="library.book.hidden.message">%1$s er skjult</string>
     <string name="library.book.offline">Ikke tilgængelig offline</string>
     <string name="library.category.completed.title">Afsluttet</string>
     <string name="library.category.current.title">Igangværende</string>
@@ -237,9 +256,14 @@
     <string name="library.empty.title">Ingen lydbøger fundet</string>
     <string name="library.empty.message">Voice kan ikke finde nogen lydbøger i dine mapper. Tjek, at filerne stadig er der, eller tilføj en mappe.</string>
     <string name="library.empty.action">Vis mapper</string>
+    <string name="library.filter">Filter</string>
+    <string name="library.filter.group_by">Gruppér efter</string>
+    <string name="library.filter.group_by.author">Forfatter</string>
+    <string name="library.filter.group_by.series">Serie</string>
+    <string name="library.filter.hidden_books">Skjulte bøger</string>
+    <string name="library.filter.not_downloaded">Ikke downloadet</string>
+    <string name="library.filter.show">Vis</string>
     <string name="library.folders.title">Lydbogsmapper</string>
-    <string name="library.folders.moved.dialog.title">Lydbogsmapper er flyttet</string>
-    <string name="library.folders.moved.dialog.message">Du kan nu administrere lydbogsmapper under Indstillinger.</string>
     <string name="library.folders.no_access">Ingen adgang</string>
     <string name="library.folders.no_access.action">Tillad adgang</string>
     <string name="library.folders.no_access.badge">Tillad adgang til dine mapper igen</string>
@@ -251,7 +275,12 @@
         <item quantity="one">%d bog i gang</item>
         <item quantity="other">%d bøger i gang</item>
     </plurals>
-    <string name="library.search.browse.title">Gennemse</string>
+    <string name="library.header.listened_this_week">%s denne uge</string>
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d skjult bog</item>
+        <item quantity="other">%d skjulte bøger</item>
+    </plurals>
+    <string name="library.no_author">Ingen forfatter</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d bog</item>
         <item quantity="other">%d bøger</item>
@@ -260,28 +289,42 @@
         <item quantity="one">%d afsluttet</item>
         <item quantity="other">%d afsluttede</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d i gang</item>
-        <item quantity="other">%d i gang</item>
-    </plurals>
     <string name="library.search.clear">Ryd søgning</string>
-    <string name="library.search.field.all">Alle</string>
-    <string name="library.search.field.authors">Forfattere</string>
-    <string name="library.search.field.genres">Genrer</string>
-    <string name="library.search.field.narrators">Oplæsere</string>
-    <string name="library.search.field.series">Serier</string>
-    <string name="library.search.field.titles">Titler</string>
     <string name="library.search.hint">Søg i dit bibliotek</string>
+    <string name="library.search.match.chapter">Kapitel · %s</string>
     <string name="library.search.match.genre">Genre · %s</string>
     <string name="library.search.match.narrator">Oplæst af %s</string>
     <string name="library.search.match.series">Serie · %s</string>
     <string name="library.search.no_results.folders_hint">Ikke på listen? Mappen er måske ikke tilføjet til Voice endnu.</string>
-    <string name="library.search.no_results.message">Søgningen omfatter titler, forfattere, oplæsere, serier og genrer.</string>
-    <string name="library.search.no_results.search_everything">Søg i alt</string>
+    <string name="library.search.no_results.message">Søgningen omfatter titler, forfattere, oplæsere, serier, genrer og kapitler.</string>
     <string name="library.search.no_results.title">Ingen bøger matcher »%s«</string>
     <string name="library.search.recent.clear_all">Ryd alle</string>
     <string name="library.search.recent.remove">Fjern %s</string>
     <string name="library.search.recent.title">Seneste</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">Forfatter ændret for %d bog</item>
+        <item quantity="other">Forfatter ændret for %d bøger</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="one">%d valgt</item>
+        <item quantity="other">%d valgt</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="one">%d bog er skjult</item>
+        <item quantity="other">%d bøger er skjult</item>
+    </plurals>
+    <string name="library.selection.hide">Skjul</string>
+    <string name="library.selection.select_all">Vælg alle</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">Serie ændret for %d bog</item>
+        <item quantity="other">Serie ændret for %d bøger</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">Kunne ikke gemme %d bog på din server</item>
+        <item quantity="other">Kunne ikke gemme %d bøger på din server</item>
+    </plurals>
+    <string name="library.selection.show">Vis</string>
+    <string name="library.series.hidden.message">%1$s er skjult</string>
     <string name="library.storage_permission_bug.action">Giv tilladelse</string>
     <string name="library.storage_permission_bug.message">På visse enheder mangler en system-app den nødvendige tilladelse til at få adgang til det eksterne lager. Denne adgang er afgørende for, at Voice kan læse dine lydbøger.</string>
     <string name="library.storage_permission_bug.title">Tilladelse påkrævet</string>
@@ -289,6 +332,93 @@
     <string name="library.survey.message">Et par hurtige spørgsmål hjælper med at bestemme, hvad der kommer som det næste.</string>
     <string name="library.survey.open">Deltag i undersøgelsen</string>
     <string name="library.survey.title">Vær med til at forme Voice</string>
+    <string name="listening_stats.all_time">I alt</string>
+    <string name="listening_stats.books_finished">Færdige bøger</string>
+    <string name="listening_stats.change.less_month">mindre end sidste måned</string>
+    <string name="listening_stats.change.less_month_before">mindre end måneden før</string>
+    <string name="listening_stats.change.less_week">mindre end sidste uge</string>
+    <string name="listening_stats.change.less_week_before">mindre end ugen før</string>
+    <string name="listening_stats.change.less_year">mindre end sidste år</string>
+    <string name="listening_stats.change.less_year_before">mindre end året før</string>
+    <string name="listening_stats.change.more_month">mere end sidste måned</string>
+    <string name="listening_stats.change.more_month_before">mere end måneden før</string>
+    <string name="listening_stats.change.more_week">mere end sidste uge</string>
+    <string name="listening_stats.change.more_week_before">mere end ugen før</string>
+    <string name="listening_stats.change.more_year">mere end sidste år</string>
+    <string name="listening_stats.change.more_year_before">mere end året før</string>
+    <string name="listening_stats.counts_since">Voice har talt med siden %s.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="one">på %d dag</item>
+        <item quantity="other">på %d dage</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">på %1$d af %2$d dag</item>
+        <item quantity="other">på %1$d af %2$d dage</item>
+    </plurals>
+    <string name="listening_stats.earlier">Tidligere</string>
+    <string name="listening_stats.empty">Intet her endnu. Tryk på afspil, så fyldes det op.</string>
+    <string name="listening_stats.forecast.date">I dit tempo er du færdig den %s</string>
+    <string name="listening_stats.forecast.left">%s tilbage</string>
+    <string name="listening_stats.forecast.today">I dit tempo er du færdig i dag</string>
+    <string name="listening_stats.forecast.tomorrow">I dit tempo er du færdig i morgen</string>
+    <string name="listening_stats.forecast.weekday">I dit tempo er du færdig på %s</string>
+    <string name="listening_stats.later">Senere</string>
+    <string name="listening_stats.longest.date">%s</string>
+    <string name="listening_stats.longest.month">i %s</string>
+    <string name="listening_stats.longest.weekday">%s</string>
+    <string name="listening_stats.month">Måned</string>
+    <string name="listening_stats.most_listened">Mest lyttet til</string>
+    <string name="listening_stats.name.afternoon">Du er eftermiddagslytter</string>
+    <string name="listening_stats.name.afternoon_reason">%s af din lytning er om eftermiddagen</string>
+    <string name="listening_stats.name.audiomaniac">Du er lydbogsnørd</string>
+    <string name="listening_stats.name.audiomaniac_reason">%s på en gennemsnitlig dag</string>
+    <string name="listening_stats.name.commuter">Du er pendler</string>
+    <string name="listening_stats.name.commuter_reason">Morgen og sen eftermiddag på hverdage</string>
+    <string name="listening_stats.name.early_bird">Du er et A-menneske</string>
+    <string name="listening_stats.name.early_bird_reason">%s af din lytning er før kl. 9 om morgenen</string>
+    <string name="listening_stats.name.evening">Du er aftenlytter</string>
+    <string name="listening_stats.name.evening_reason">%s af din lytning er om aftenen</string>
+    <string name="listening_stats.name.habit">Du er et vanedyr</string>
+    <string name="listening_stats.name.habit_reason">Du har lyttet hver dag</string>
+    <string name="listening_stats.name.juggler">Du er jonglør</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">%d bog på samme tid</item>
+        <item quantity="other">%d bøger på samme tid</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">Du er maratonlytter</string>
+    <string name="listening_stats.name.marathon_reason">%s i ét stræk</string>
+    <string name="listening_stats.name.morning">Du er morgenlytter</string>
+    <string name="listening_stats.name.morning_reason">%s af din lytning er om morgenen</string>
+    <string name="listening_stats.name.night_owl">Du er en natteravn</string>
+    <string name="listening_stats.name.night_owl_reason">%s af din lytning er om natten</string>
+    <string name="listening_stats.name.speedster">Du er en fartdjævel</string>
+    <string name="listening_stats.name.speedster_reason">Du lytter ved %s</string>
+    <string name="listening_stats.name.weekend">Du er weekendlytter</string>
+    <string name="listening_stats.name.weekend_reason">%s af din lytning er lørdag og søndag</string>
+    <string name="listening_stats.part.afternoon">Eftermiddag</string>
+    <string name="listening_stats.part.evening">Aften</string>
+    <string name="listening_stats.part.morning">Morgen</string>
+    <string name="listening_stats.part.night">Nat</string>
+    <string name="listening_stats.saved_at">sparet ved %s</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d dag</item>
+        <item quantity="other">%d dage</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">er din længste stribe</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">i træk. Den længste: %d dag</item>
+        <item quantity="other">i træk. Den længste: %d dage</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">i træk, din længste stribe</string>
+    <string name="listening_stats.stretch">i ét stræk</string>
+    <string name="listening_stats.this_month">Denne måned</string>
+    <string name="listening_stats.this_week">Denne uge</string>
+    <string name="listening_stats.this_year">I år</string>
+    <string name="listening_stats.title">Din lytning</string>
+    <string name="listening_stats.week">Uge</string>
+    <string name="listening_stats.when">Hvornår du lytter</string>
+    <string name="listening_stats.year">År</string>
+    <string name="listening_stats.your_day">er din dag</string>
     <string name="media_session.library.recent">Seneste</string>
     <string name="media_session.library.root">Alle lydbøger</string>
     <string name="morning_check.channel">Morgenspørgsmål</string>
@@ -328,6 +458,12 @@
     <string name="playback.jump_back.chapter">Tilbage til kap. %1$d · %2$s</string>
     <string name="playback.option.skip_silence">Spring stilhed over</string>
     <string name="playback.option.volume_boost">Lydstyrkeforøgelse</string>
+    <string name="playback.seek_bar">Position</string>
+    <string name="playback.seek_bar.position">%1$s af %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d minut af %2$s</item>
+        <item quantity="other">%1$d minutter af %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">Langsommere</string>
     <string name="playback.speed.increase">Hurtigere</string>
     <string name="playback.speed.title">Afspilningshastighed</string>
@@ -356,6 +492,21 @@
     <string name="review.prompt.stat.hours">Timer lyttet</string>
     <string name="review.prompt.thanks.message">Sender dig til Google Play…</string>
     <string name="review.prompt.thanks.title">Tak!</string>
+    <string name="series.continue">Lyt videre</string>
+    <string name="series.continue_book">Fortsæt med bog %s</string>
+    <string name="series.mark_completed">Markér som afsluttet</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">Voice glemmer, hvor du er nået til i %d bog.</item>
+        <item quantity="other">Voice glemmer, hvor du er nået til i %d bøger.</item>
+    </plurals>
+    <string name="series.mark_not_started">Markér som endnu ikke startet</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">Du mister dine fremskridt i %d bog.</item>
+        <item quantity="other">Du mister dine fremskridt i %d bøger.</item>
+    </plurals>
+    <string name="series.start">Begynd at lytte</string>
+    <string name="series.start_book">Begynd på bog %s</string>
+    <string name="series.up_next">Næste</string>
     <string name="settings.about.app_version.title">Appversion</string>
     <string name="settings.action.open">Indstillinger</string>
     <string name="settings.analytics_consent.description">Tillad anonym indsamling af brugsdata for at hjælpe med at gøre appen bedre</string>
@@ -458,6 +609,9 @@
     <string name="support.badge.tip_jar">Drikkepenge</string>
     <string name="support.badges.title">Dit mærke vokser for hver måned, du støtter</string>
     <string name="support.action.donate_kofi">Donér på Ko-fi</string>
+    <string name="support.card.book.message">Voice er gratis og uden reklamer. Det er takket være lyttere som dig.</string>
+    <string name="support.card.letter.action">Giv Paul en kop te</string>
+    <string name="support.card.letter.message">Jeg laver Voice alene og holder det gratis og uden reklamer. Hvis det er en kop te værd for dig, hjælper det mig med at blive ved.</string>
     <string name="support.description.maintenance">Voice er gratis, har åben kildekode og vedligeholdes af én udvikler.</string>
     <string name="support.description.monthly">Månedlig støtte gør, at jeg kan planlægge næste version, ikke kun næste fejlrettelse.</string>
     <string name="support.fine_print">Det er en tak og låser ikke op for noget. Opsig når som helst i Google Play.</string>
@@ -476,6 +630,7 @@
     <string name="support.price.monthly">%1$s om måneden</string>
     <string name="support.price.yearly">%1$s om året</string>
     <string name="support.price.once">%1$s én gang</string>
+    <string name="support.supporter.count">Mere end %1$d lyttere har støttet Voice</string>
     <string name="support.supporter.since">Støtter siden %1$s</string>
     <string name="support.supporter.title">Du støtter Voice</string>
     <string name="support.thank_you.action">Lyt videre</string>
@@ -498,7 +653,7 @@
     <string name="sleep_timer.dialog.action.decrement">Kortere</string>
     <string name="sleep_timer.dialog.action.increment">Længere</string>
     <string name="sleep_timer.dialog.minutes_short">min</string>
-    <string name="sleep_timer.dialog.shake_hint">Ryst telefonen lige efter, at timeren er udløbet, for at starte den igen.</string>
+    <string name="sleep_timer.dialog.shake_hint">Ryst telefonen, mens lyden toner ud, eller genoptag afspilningen lige efter for at starte timeren igen.</string>
     <string name="sleep_timer.dialog.title">Sleep-timer</string>
     <string name="sleep_timer.end_of_chapter">Kapitlets slutning</string>
     <string name="sleep_timer.rewind.dismiss">Spol ikke tilbage</string>

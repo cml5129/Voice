@@ -11,9 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import voice.core.datastore.VoiceDataStoreFactory
 
-/**
- * The listener's own server, which keeps the listening history and serves transcripts.
- */
+/** The listener's own server, which keeps the listening history and serves transcripts. */
 public data class VoiceServer(
   /** Without a trailing slash, for example https://thechrislorenz.com. */
   val url: String,
@@ -21,9 +19,7 @@ public data class VoiceServer(
   val key: String,
 )
 
-/**
- * Set in Settings, so nothing about the server is built into the app.
- */
+/** Set in Settings, so nothing about the server is built into the app. */
 @Serializable
 public data class VoiceServerSettings(
   val enabled: Boolean = true,
@@ -31,9 +27,7 @@ public data class VoiceServerSettings(
   val key: String = "",
 ) {
 
-  /**
-   * Null when switched off, or without a server address and key.
-   */
+  /** Null when switched off, or without a server address and key. */
   public fun server(): VoiceServer? {
     if (!enabled) return null
     val url = url.trim().trimEnd('/')
@@ -48,10 +42,13 @@ public data class VoiceServerSettings(
 }
 
 @SingleIn(AppScope::class)
-public class VoiceServerStore(store: DataStore<VoiceServerSettings>) : DataStore<VoiceServerSettings> by store {
+public class VoiceServerStore(store: DataStore<VoiceServerSettings>) :
+  DataStore<VoiceServerSettings> by store {
 
   @Inject
-  public constructor(factory: VoiceDataStoreFactory) : this(
+  public constructor(
+    factory: VoiceDataStoreFactory,
+  ) : this(
     factory.create(
       serializer = VoiceServerSettings.serializer(),
       fileName = "voiceServer",
@@ -60,9 +57,7 @@ public class VoiceServerStore(store: DataStore<VoiceServerSettings>) : DataStore
   )
 }
 
-/**
- * The server everything that talks to the listener's server uses.
- */
+/** The server everything that talks to the listener's server uses. */
 @SingleIn(AppScope::class)
 @Inject
 public class VoiceServerConfig(private val store: VoiceServerStore) {

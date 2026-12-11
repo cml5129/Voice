@@ -1,8 +1,9 @@
 package voice.features.playbackScreen
 
 import androidx.compose.runtime.Immutable
-import voice.core.playback.misc.Decibel
 import kotlin.time.Duration
+import voice.core.data.BookId
+import voice.core.playback.misc.Decibel
 
 @Immutable
 data class BookPlayViewState(
@@ -23,13 +24,23 @@ data class BookPlayViewState(
   val bookPlayedTime: Duration,
   val bookDuration: Duration,
   val chapterSegments: List<Float>,
-  val skipSeconds: Int,
+  val skipAmount: Duration,
   val jumpBack: JumpBackViewState?,
   /** A server book that isn't downloaded while the server can't be reached. */
   val unavailable: Boolean = false,
   /** The book has a transcript, so it can be summarized. */
   val showSummaries: Boolean = false,
+  val upNext: UpNextViewState? = null,
 ) {
+
+  @Immutable
+  data class UpNextViewState(
+    val id: BookId,
+    val title: String,
+    val series: String?,
+    val cover: String?,
+    val unavailable: Boolean,
+  )
 
   /**
    * Offers to undo the last big jump for a few seconds.
@@ -47,11 +58,12 @@ data class BookPlayViewState(
   )
 
   val bookProgress: Float
-    get() = if (bookDuration > Duration.ZERO) {
-      (bookPlayedTime / bookDuration).toFloat().coerceIn(0F, 1F)
-    } else {
-      0F
-    }
+    get() =
+      if (bookDuration > Duration.ZERO) {
+        (bookPlayedTime / bookDuration).toFloat().coerceIn(0F, 1F)
+      } else {
+        0F
+      }
 
   sealed interface SleepTimerViewState {
     data object Disabled : SleepTimerViewState
@@ -59,8 +71,7 @@ data class BookPlayViewState(
     sealed interface Enabled : SleepTimerViewState {
       data object WithEndOfChapter : Enabled
 
-      @JvmInline
-      value class WithDuration(val leftDuration: Duration) : Enabled
+      @JvmInline value class WithDuration(val leftDuration: Duration) : Enabled
     }
   }
 
@@ -85,11 +96,9 @@ internal sealed interface BookPlayDialogViewState {
     data class ItemViewState(
       val number: Int,
       val name: String?,
-      val active: Boolean,
       val time: String,
     )
   }
 
-  @JvmInline
-  value class SleepTimer(val viewState: SleepTimerViewState) : BookPlayDialogViewState
+  @JvmInline value class SleepTimer(val viewState: SleepTimerViewState) : BookPlayDialogViewState
 }

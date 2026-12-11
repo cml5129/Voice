@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -61,20 +60,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import voice.core.strings.R as StringsR
 import voice.core.ui.AttentionBadge
 import voice.core.ui.CheckBadge
+import voice.core.ui.R as UiR
 import voice.core.ui.ShapedIcon
 import voice.core.ui.VoiceTheme
-import voice.core.ui.icons.VoiceIcons
 import voice.features.settings.SettingsViewState
-import voice.core.strings.R as StringsR
 
 @Composable
 internal fun LibrarySection(
   folderNames: List<String>,
   foldersWithoutAccess: Boolean,
   audiobookshelfServer: String?,
-  showAudiobookshelf: Boolean,
   useGrid: Boolean,
   onFoldersClick: () -> Unit,
   onAudiobookshelfClick: () -> Unit,
@@ -92,7 +90,9 @@ internal fun LibrarySection(
   SettingsIsland(
     modifier = modifier,
     title = stringResource(StringsR.string.settings_library_title),
-    containerColor = if (dark) colors.tertiary.copy(alpha = 0.2F).compositeOver(colors.surfaceContainer) else colors.tertiaryContainer,
+    containerColor =
+      if (dark) colors.tertiary.copy(alpha = 0.2F).compositeOver(colors.surfaceContainer)
+      else colors.tertiaryContainer,
     contentColor = if (dark) colors.onSurface else colors.onTertiaryContainer,
   ) {
     IslandRow(
@@ -107,7 +107,7 @@ internal fun LibrarySection(
           },
         ) {
           ShapedIcon(
-            icon = VoiceIcons.Folder,
+            icon = UiR.drawable.ic_folder,
             shape = MaterialShapes.Cookie6Sided,
             containerColor = MaterialTheme.colorScheme.tertiary,
             contentColor = MaterialTheme.colorScheme.onTertiary,
@@ -116,18 +116,14 @@ internal fun LibrarySection(
       },
       summary = { FolderNames(folderNames) },
     )
-    if (showAudiobookshelf) {
-      AudiobookshelfRow(audiobookshelfServer, onAudiobookshelfClick)
-    }
+    AudiobookshelfRow(audiobookshelfServer, onAudiobookshelfClick)
     HistoryUploadRow(historyUpload, onHistoryUploadEnabledChange, onHistoryUploadChange)
     if (historyUpload.enabled && historyUpload.configured) {
       TranscriptsRow(transcripts, onTranscriptsClick)
     }
     Spacer(Modifier.height(12.dp))
     Row(
-      modifier = Modifier
-        .selectableGroup()
-        .padding(horizontal = 16.dp),
+      modifier = Modifier.selectableGroup().padding(horizontal = 16.dp),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       LayoutTile(
@@ -153,9 +149,7 @@ private fun FolderNames(folderNames: List<String>) {
     return
   }
   FlowRow(
-    modifier = Modifier
-      .padding(top = 4.dp)
-      .animateContentSize(),
+    modifier = Modifier.padding(top = 4.dp).animateContentSize(),
     horizontalArrangement = Arrangement.spacedBy(6.dp),
     verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
@@ -176,9 +170,7 @@ private fun FolderChip(text: String) {
     contentColor = LocalContentColor.current,
   ) {
     Text(
-      modifier = Modifier
-        .widthIn(max = 160.dp)
-        .padding(horizontal = 10.dp, vertical = 4.dp),
+      modifier = Modifier.widthIn(max = 160.dp).padding(horizontal = 10.dp, vertical = 4.dp),
       text = text,
       style = MaterialTheme.typography.labelMedium,
       maxLines = 1,
@@ -197,20 +189,23 @@ private fun LayoutTile(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
-  val scale by animateFloatAsState(
-    targetValue = if (selected) 1F else 0.92F,
-    animationSpec = spring(dampingRatio = 0.45F, stiffness = Spring.StiffnessMediumLow),
-    label = "layoutTileScale",
-  )
-  val borderWidth by animateDpAsState(
-    targetValue = if (selected) 3.dp else 1.dp,
-    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-    label = "layoutTileBorderWidth",
-  )
-  val borderColor by animateColorAsState(
-    targetValue = if (selected) colors.tertiary else colors.outlineVariant,
-    label = "layoutTileBorderColor",
-  )
+  val scale by
+    animateFloatAsState(
+      targetValue = if (selected) 1F else 0.92F,
+      animationSpec = spring(dampingRatio = 0.45F, stiffness = Spring.StiffnessMediumLow),
+      label = "layoutTileScale",
+    )
+  val borderWidth by
+    animateDpAsState(
+      targetValue = if (selected) 3.dp else 1.dp,
+      animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+      label = "layoutTileBorderWidth",
+    )
+  val borderColor by
+    animateColorAsState(
+      targetValue = if (selected) colors.tertiary else colors.outlineVariant,
+      label = "layoutTileBorderColor",
+    )
   val pop = remember { Animatable(1F) }
   var wasSelected by remember { mutableStateOf(selected) }
   LaunchedEffect(selected) {
@@ -223,31 +218,27 @@ private fun LayoutTile(
     }
     wasSelected = selected
   }
-  val shape = RoundedCornerShape(20.dp)
+  val shape = MaterialTheme.shapes.largeIncreased
   Column(
-    modifier = modifier
-      .clip(RoundedCornerShape(16.dp))
-      .selectable(
-        selected = selected,
-        onClick = onClick,
-        role = Role.RadioButton,
-      ),
+    modifier =
+      modifier
+        .clip(MaterialTheme.shapes.large)
+        .selectable(
+          selected = selected,
+          onClick = onClick,
+          role = Role.RadioButton,
+        ),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     Box(
-      modifier = Modifier
-        .fillMaxWidth()
-        .aspectRatio(1.1F)
-        .graphicsLayer {
+      modifier =
+        Modifier.fillMaxWidth().aspectRatio(1.1F).graphicsLayer {
           scaleX = scale
           scaleY = scale
         },
     ) {
       Canvas(
-        Modifier
-          .fillMaxSize()
-          .clip(shape)
-          .border(borderWidth, borderColor, shape),
+        Modifier.fillMaxSize().clip(shape).border(borderWidth, borderColor, shape),
       ) {
         drawRect(colors.surface)
         if (grid) {
@@ -259,30 +250,31 @@ private fun LayoutTile(
       CheckBadge(
         visible = selected,
         containerColor = colors.tertiary,
-        modifier = Modifier
-          .align(Alignment.TopEnd)
-          .padding(8.dp),
+        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
       )
     }
     Spacer(Modifier.height(8.dp))
     Text(
-      text = stringResource(
-        if (grid) StringsR.string.settings_library_layout_grid else StringsR.string.settings_library_layout_list,
-      ),
+      text =
+        stringResource(
+          if (grid) StringsR.string.settings_library_layout_grid
+          else StringsR.string.settings_library_layout_list,
+        ),
       style = MaterialTheme.typography.labelLarge,
       color = LocalContentColor.current.copy(alpha = if (selected) 1F else 0.7F),
     )
   }
 }
 
-private fun ColorScheme.coverColors(): List<Color> = listOf(
-  primary,
-  tertiary,
-  secondary,
-  primaryFixedDim,
-  tertiaryFixedDim,
-  secondaryFixedDim,
-)
+private fun ColorScheme.coverColors(): List<Color> =
+  listOf(
+    primary,
+    tertiary,
+    secondary,
+    primaryFixedDim,
+    tertiaryFixedDim,
+    secondaryFixedDim,
+  )
 
 /** Covers with higher [index] pop in later as [pop] runs from 0 to 1. */
 private fun coverScale(
@@ -385,7 +377,7 @@ private fun AudiobookshelfRow(
     onClick = onClick,
     leading = {
       ShapedIcon(
-        icon = VoiceIcons.Dns,
+        icon = UiR.drawable.ic_dns,
         shape = MaterialShapes.Cookie9Sided,
         containerColor = MaterialTheme.colorScheme.tertiary,
         contentColor = MaterialTheme.colorScheme.onTertiary,
@@ -413,7 +405,6 @@ private fun LibrarySectionFoldersWithoutAccessPreview() {
       folderNames = listOf("Audiobooks"),
       foldersWithoutAccess = true,
       audiobookshelfServer = null,
-      showAudiobookshelf = false,
       useGrid = false,
       onFoldersClick = {},
       onAudiobookshelfClick = {},

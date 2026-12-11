@@ -11,7 +11,7 @@ Background and diagram: `docs/architecture.md`. Module inventory: `settings.grad
 
 - `:features:*`: user-facing screens and flows (Compose UI and presentation logic).
 - `:core:*`: reusable services and contracts: data, playback, scanning, search, logging, strings, shared UI.
-- `:app`: DI graph and product flavor wiring (`free` / `play`). `:navigation`: `Destination` and navigation abstractions.
+- `:app`: DI graph and product flavor wiring (`foss` / `play`). `:navigation`: `Destination` and navigation abstractions.
   Keep both thin.
 - New functionality starts in a feature module. Extract to `:core` once a second feature needs it.
 
@@ -21,8 +21,8 @@ Background and diagram: `docs/architecture.md`. Module inventory: `settings.grad
   module (e.g. `:features:support:api`).
 - Core never depends on features.
 - A contract with several implementations is split into `:api` plus implementation modules (`noop`, `firebase`, `play`,
-  `free`, `impl`). Consumers depend on `:api` only; `:app` picks the implementation, often per flavor
-  (`playImplementation` / `freeImplementation`).
+  `foss`, `impl`). Consumers depend on `:api` only; `:app` picks the implementation, often per flavor
+  (`playImplementation` / `fossImplementation`).
 - The build fails when a module breaks these rules: `plugins/src/main/kotlin/checkModuleDependencies.kt`. It treats every
   nested module other than `:api` (e.g. `:core:data:impl`) as an implementation. Tests may depend on implementations.
 - Reference modules via type-safe accessors (`implementation(projects.core.data.api)`) and libraries via
@@ -30,12 +30,18 @@ Background and diagram: `docs/architecture.md`. Module inventory: `settings.grad
 
 ## New module
 
-1. `./scripts/new_module.main.kts :features:<name>` creates `build.gradle.kts` with `voice.library`, the
-   `src/{main,test}/kotlin/voice/...` folders, and registers the module in `settings.gradle.kts`.
-2. Add `id("voice.compose")` for Compose and `alias(libs.plugins.metro)` for DI.
-3. Add it to `app/build.gradle.kts` so its DI contributions reach the graph.
+1. `./scripts/new_module.ts :features:<name>` creates `build.gradle.kts`, the `src/{main,test}/kotlin/voice/...`
+   folders, and registers the module in `settings.gradle.kts`. Features get `voice.feature`, other modules
+   `voice.library`.
+2. Add it to `app/build.gradle.kts` so its DI contributions reach the graph.
 
-Convention plugins (`voice.library`, `voice.app`, `voice.compose`, `voice.ktlint`) live in `plugins/src/main/kotlin`.
+Convention plugins live in `plugins/src/main/kotlin`. Don't declare in a module what they already set up:
+
+- `voice.library` and `voice.app`: Metro, kotlinx.serialization with its JSON library, coroutines, core-ktx and
+  `:core:logging:api`. A library turns on Android resources when it has `src/main/res`.
+- `voice.compose`: Compose and its test libraries.
+- `voice.feature`: `voice.library` and `voice.compose`, plus `:core:common`, `:core:strings`, `:core:ui` and
+  `:navigation`. Use it for features with UI.
 
 ## DI (Metro)
 

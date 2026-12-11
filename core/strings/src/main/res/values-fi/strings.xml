@@ -58,6 +58,7 @@
     <string name="audiobookshelf.status.needs_login">Palvelin pyytää sinua kirjautumaan uudelleen</string>
     <string name="audiobookshelf.status.offline">Palvelimeen ei saada nyt yhteyttä. Ladattuja kirjoja voit silti kuunnella.</string>
     <string name="audiobookshelf.status.syncing">Synkronoidaan…</string>
+    <string name="author.wikipedia">Lue lisää Wikipediasta</string>
     <string name="book.category.action.mark_completed">Merkitse kuunnelluksi</string>
     <string name="book.category.action.mark_current">Merkitse nykyiseksi</string>
     <string name="book.category.action.mark_not_started">Merkitse aloittamattomaksi</string>
@@ -73,10 +74,17 @@
     <string name="book.download.stop">Peruuta lataus</string>
     <string name="book.download.waiting_for_connection">Odotetaan verkkoyhteyttä</string>
     <string name="book.download.waiting_for_wifi">Odotetaan Wi-Fi-yhteyttä</string>
+    <string name="book.edit.author.label">Tekijä</string>
     <string name="book.edit.cover.file">Kansi tiedostojärjestelmästä</string>
     <string name="book.edit.cover.internet">Kansi internetistä</string>
-    <string name="book.edit.name.label">Nimi</string>
-    <string name="book.edit.rename">Nimeä uudelleen</string>
+    <string name="book.edit.part.label">Osa</string>
+    <string name="book.edit.series.label">Sarja</string>
+    <string name="book.edit.server.failed">Tallennus palvelimellesi epäonnistui. Yritä uudelleen.</string>
+    <string name="book.edit.server.not_allowed">Tililläsi ei ole palvelimella oikeutta muuttaa kirjoja.</string>
+    <string name="book.edit.title.label">Nimi</string>
+    <string name="book.hide">Piilota kirjastosta</string>
+    <string name="book.select">Valitse</string>
+    <string name="book.show">Näytä kirjastossa</string>
     <string name="book.source.device">Tällä laitteella</string>
     <string name="book.source.server_downloaded">%s · ladattu</string>
     <string name="bookmark.action.add_note">Lisää muistiinpano</string>
@@ -123,7 +131,6 @@
     <string name="common.action.save">Tallenna</string>
     <string name="common.dialog.cancel">Peruuta</string>
     <string name="common.dialog.confirm">Aseta</string>
-    <string name="common.dialog.ok">OK</string>
     <string name="common.error.generic.message">Jotakin meni pieleen 😢</string>
     <string name="common.error.generic.retry">Yritä uudelleen</string>
     <string name="cover.crop.hint">Siirrä vetämällä; muuta kokoa nipistämällä tai vetämällä kulmasta.</string>
@@ -146,8 +153,14 @@
     <string name="folder.add.action.audiobookshelf">Yhdistä Audiobookshelf</string>
     <string name="folder.add.action.file">Lisää sen sijaan yksittäinen tiedosto</string>
     <string name="folder.add.action.folder">Valitse kansio</string>
+    <string name="folder.add.help.answer.no_files">Ei vielä äänikirjoja</string>
+    <string name="folder.add.help.answer.not_found">En löydä niitä</string>
+    <string name="folder.add.help.answer.other_app">Toisessa sovelluksessa</string>
     <string name="folder.add.help.computer">Ovatko äänikirjasi vielä tietokoneella? Kopioi ne ensin puhelimeesi, esimerkiksi Audiobooks-kansioon.</string>
     <string name="folder.add.help.download">Android ei salli sovellusten avata suoraan Download-kansiota. Valitse jokin sen sisällä oleva kansio.</string>
+    <string name="folder.add.help.no_files">Voice toistaa puhelimesi äänikirjatiedostoja. LibriVoxista voit ladata tuhansia ilmaisia äänikirjoja.</string>
+    <string name="folder.add.help.other_app">Audiblen tai Spotifyn kaltaisten sovellusten kirjoja voi kuunnella vain niissä sovelluksissa. Voice toistaa äänikirjatiedostoja, kuten MP3- ja M4B-tiedostoja.</string>
+    <string name="folder.add.help.survey">Kerro lisää</string>
     <string name="folder.add.help.title">Etkö löytänyt äänikirjojasi?</string>
     <string name="folder.add.no_picker.message">Voice avaa äänikirjasi Androidin tiedostovalitsimen kautta. Ilman sitä Voice ei voi avata kansioitasi tai tiedostojasi.</string>
     <string name="folder.add.no_picker.title">Tässä laitteessa ei ole tiedostovalitsinta</string>
@@ -227,7 +240,13 @@
     <string name="history.source.unplugged">Ääniyhteys katkesi</string>
     <string name="history.source.watch">Kello</string>
     <string name="history.source.widget">Widget</string>
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d sarja</item>
+        <item quantity="other">%d sarjaa</item>
+    </plurals>
     <string name="library.book.downloading">Ladataan</string>
+    <string name="library.book.hidden">Piilotettu</string>
+    <string name="library.book.hidden.message">%1$s on piilotettu</string>
     <string name="library.book.offline">Ei saatavilla offline-tilassa</string>
     <string name="library.category.completed.title">Kuunneltu</string>
     <string name="library.category.current.title">Nykyinen</string>
@@ -237,9 +256,14 @@
     <string name="library.empty.title">Äänikirjoja ei löytynyt</string>
     <string name="library.empty.message">Voice ei löydä kansioistasi yhtään äänikirjaa. Tarkista, että tiedostot ovat yhä paikoillaan, tai lisää kansio.</string>
     <string name="library.empty.action">Näytä kansiot</string>
+    <string name="library.filter">Suodata</string>
+    <string name="library.filter.group_by">Ryhmittele</string>
+    <string name="library.filter.group_by.author">Tekijä</string>
+    <string name="library.filter.group_by.series">Sarja</string>
+    <string name="library.filter.hidden_books">Piilotetut kirjat</string>
+    <string name="library.filter.not_downloaded">Lataamattomat</string>
+    <string name="library.filter.show">Näytä</string>
     <string name="library.folders.title">Äänikirjakansiot</string>
-    <string name="library.folders.moved.dialog.title">Äänikirjakansiot siirretty</string>
-    <string name="library.folders.moved.dialog.message">Voit nyt hallita äänikirjakansioita asetuksissa.</string>
     <string name="library.folders.no_access">Ei pääsyä</string>
     <string name="library.folders.no_access.action">Salli pääsy</string>
     <string name="library.folders.no_access.badge">Salli taas pääsy kansioihisi</string>
@@ -251,7 +275,12 @@
         <item quantity="one">%d kirja kesken</item>
         <item quantity="other">%d kirjaa kesken</item>
     </plurals>
-    <string name="library.search.browse.title">Selaa</string>
+    <string name="library.header.listened_this_week">%s tällä viikolla</string>
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d piilotettu kirja</item>
+        <item quantity="other">%d piilotettua kirjaa</item>
+    </plurals>
+    <string name="library.no_author">Ei tekijää</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d kirja</item>
         <item quantity="other">%d kirjaa</item>
@@ -260,28 +289,42 @@
         <item quantity="one">%d kuunneltu</item>
         <item quantity="other">%d kuunneltua</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d kesken</item>
-        <item quantity="other">%d kesken</item>
-    </plurals>
     <string name="library.search.clear">Tyhjennä haku</string>
-    <string name="library.search.field.all">Kaikki</string>
-    <string name="library.search.field.authors">Tekijät</string>
-    <string name="library.search.field.genres">Lajityypit</string>
-    <string name="library.search.field.narrators">Lukijat</string>
-    <string name="library.search.field.series">Sarjat</string>
-    <string name="library.search.field.titles">Nimet</string>
     <string name="library.search.hint">Hae kirjastostasi</string>
+    <string name="library.search.match.chapter">Luku · %s</string>
     <string name="library.search.match.genre">Lajityyppi · %s</string>
     <string name="library.search.match.narrator">Lukijana %s</string>
     <string name="library.search.match.series">Sarja · %s</string>
     <string name="library.search.no_results.folders_hint">Eikö kirjaa ole listalla? Sen kansiota ei ehkä ole vielä lisätty Voiceen.</string>
-    <string name="library.search.no_results.message">Haku kattaa nimet, tekijät, lukijat, sarjat ja lajityypit.</string>
-    <string name="library.search.no_results.search_everything">Hae kaikesta</string>
+    <string name="library.search.no_results.message">Haku kattaa nimet, tekijät, lukijat, sarjat, lajityypit ja luvut.</string>
     <string name="library.search.no_results.title">Haulla ”%s” ei löytynyt kirjoja</string>
     <string name="library.search.recent.clear_all">Tyhjennä kaikki</string>
     <string name="library.search.recent.remove">Poista %s</string>
     <string name="library.search.recent.title">Viimeisimmät</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">Tekijä asetettu %d kirjalle</item>
+        <item quantity="other">Tekijä asetettu %d kirjalle</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="one">%d valittu</item>
+        <item quantity="other">%d valittua</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="one">%d kirja on piilotettu</item>
+        <item quantity="other">%d kirjaa on piilotettu</item>
+    </plurals>
+    <string name="library.selection.hide">Piilota</string>
+    <string name="library.selection.select_all">Valitse kaikki</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">Sarja asetettu %d kirjalle</item>
+        <item quantity="other">Sarja asetettu %d kirjalle</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">%d kirjan tallennus palvelimellesi epäonnistui</item>
+        <item quantity="other">%d kirjan tallennus palvelimellesi epäonnistui</item>
+    </plurals>
+    <string name="library.selection.show">Näytä</string>
+    <string name="library.series.hidden.message">%1$s on piilotettu</string>
     <string name="library.storage_permission_bug.action">Anna käyttöoikeus</string>
     <string name="library.storage_permission_bug.message">Eräillä laitteilla joltakin järjestelmän sovellukselta puuttuu tarvittava käyttöoikeus ulkoiseen tallennustilaan. Tämä oikeus on välttämätön jotta Voice voi lukea äänikirjojasi.</string>
     <string name="library.storage_permission_bug.title">Käyttöoikeus tarvitaan</string>
@@ -289,6 +332,93 @@
     <string name="library.survey.message">Muutama nopea kysymys auttaa päättämään, mitä tehdään seuraavaksi.</string>
     <string name="library.survey.open">Vastaa kyselyyn</string>
     <string name="library.survey.title">Auta kehittämään Voicea</string>
+    <string name="listening_stats.all_time">Kaikki</string>
+    <string name="listening_stats.books_finished">Kuunnellut kirjat</string>
+    <string name="listening_stats.change.less_month">vähemmän kuin viime kuussa</string>
+    <string name="listening_stats.change.less_month_before">vähemmän kuin edellisessä kuussa</string>
+    <string name="listening_stats.change.less_week">vähemmän kuin viime viikolla</string>
+    <string name="listening_stats.change.less_week_before">vähemmän kuin edellisellä viikolla</string>
+    <string name="listening_stats.change.less_year">vähemmän kuin viime vuonna</string>
+    <string name="listening_stats.change.less_year_before">vähemmän kuin edellisenä vuonna</string>
+    <string name="listening_stats.change.more_month">enemmän kuin viime kuussa</string>
+    <string name="listening_stats.change.more_month_before">enemmän kuin edellisessä kuussa</string>
+    <string name="listening_stats.change.more_week">enemmän kuin viime viikolla</string>
+    <string name="listening_stats.change.more_week_before">enemmän kuin edellisellä viikolla</string>
+    <string name="listening_stats.change.more_year">enemmän kuin viime vuonna</string>
+    <string name="listening_stats.change.more_year_before">enemmän kuin edellisenä vuonna</string>
+    <string name="listening_stats.counts_since">Voice on laskenut kuuntelua %s alkaen.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="one">%d päivänä</item>
+        <item quantity="other">%d päivänä</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">%1$d päivänä %2$d päivästä</item>
+        <item quantity="other">%1$d päivänä %2$d päivästä</item>
+    </plurals>
+    <string name="listening_stats.earlier">Aiemmin</string>
+    <string name="listening_stats.empty">Täällä ei ole vielä mitään. Paina toistoa, niin tämä täyttyy.</string>
+    <string name="listening_stats.forecast.date">Tätä tahtia pääset loppuun %s</string>
+    <string name="listening_stats.forecast.left">%s jäljellä</string>
+    <string name="listening_stats.forecast.today">Tätä tahtia pääset loppuun tänään</string>
+    <string name="listening_stats.forecast.tomorrow">Tätä tahtia pääset loppuun huomenna</string>
+    <string name="listening_stats.forecast.weekday">Tätä tahtia pääset loppuun %s</string>
+    <string name="listening_stats.later">Myöhemmin</string>
+    <string name="listening_stats.longest.date">%s</string>
+    <string name="listening_stats.longest.month">%sssa</string>
+    <string name="listening_stats.longest.weekday">%s</string>
+    <string name="listening_stats.month">Kuukausi</string>
+    <string name="listening_stats.most_listened">Eniten kuunneltu</string>
+    <string name="listening_stats.name.afternoon">Olet iltapäiväkuuntelija</string>
+    <string name="listening_stats.name.afternoon_reason">%s kuuntelustasi osuu iltapäivään</string>
+    <string name="listening_stats.name.audiomaniac">Olet äänikirjojen suurkuluttaja</string>
+    <string name="listening_stats.name.audiomaniac_reason">%s keskimääräisenä päivänä</string>
+    <string name="listening_stats.name.commuter">Olet työmatkakuuntelija</string>
+    <string name="listening_stats.name.commuter_reason">Arkisin aamuisin ja myöhään iltapäivällä</string>
+    <string name="listening_stats.name.early_bird">Olet aamuvirkku</string>
+    <string name="listening_stats.name.early_bird_reason">%s kuuntelustasi osuu ennen aamuyhdeksää</string>
+    <string name="listening_stats.name.evening">Olet iltakuuntelija</string>
+    <string name="listening_stats.name.evening_reason">%s kuuntelustasi osuu iltaan</string>
+    <string name="listening_stats.name.habit">Olet rutiinien ystävä</string>
+    <string name="listening_stats.name.habit_reason">Kuuntelit joka päivä</string>
+    <string name="listening_stats.name.juggler">Olet jonglööri</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">%d kirja yhtä aikaa</item>
+        <item quantity="other">%d kirjaa yhtä aikaa</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">Olet maratonkuuntelija</string>
+    <string name="listening_stats.name.marathon_reason">%s yhteen menoon</string>
+    <string name="listening_stats.name.morning">Olet aamukuuntelija</string>
+    <string name="listening_stats.name.morning_reason">%s kuuntelustasi osuu aamuun</string>
+    <string name="listening_stats.name.night_owl">Olet yökyöpeli</string>
+    <string name="listening_stats.name.night_owl_reason">%s kuuntelustasi osuu yöhön</string>
+    <string name="listening_stats.name.speedster">Olet vauhtihirmu</string>
+    <string name="listening_stats.name.speedster_reason">Kuuntelet nopeudella %s</string>
+    <string name="listening_stats.name.weekend">Olet viikonloppukuuntelija</string>
+    <string name="listening_stats.name.weekend_reason">%s kuuntelustasi osuu lauantaille ja sunnuntaille</string>
+    <string name="listening_stats.part.afternoon">Iltapäivä</string>
+    <string name="listening_stats.part.evening">Ilta</string>
+    <string name="listening_stats.part.morning">Aamu</string>
+    <string name="listening_stats.part.night">Yö</string>
+    <string name="listening_stats.saved_at">säästetty nopeudella %s</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d päivä</item>
+        <item quantity="other">%d päivää</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">on pisin putkesi</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">peräkkäin. Pisin putki: %d päivä</item>
+        <item quantity="other">peräkkäin. Pisin putki: %d päivää</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">peräkkäin, pisin putkesi</string>
+    <string name="listening_stats.stretch">yhteen menoon</string>
+    <string name="listening_stats.this_month">Tämä kuukausi</string>
+    <string name="listening_stats.this_week">Tämä viikko</string>
+    <string name="listening_stats.this_year">Tämä vuosi</string>
+    <string name="listening_stats.title">Kuuntelusi</string>
+    <string name="listening_stats.week">Viikko</string>
+    <string name="listening_stats.when">Milloin kuuntelet</string>
+    <string name="listening_stats.year">Vuosi</string>
+    <string name="listening_stats.your_day">on sinun päiväsi</string>
     <string name="media_session.library.recent">Viimeksi kuunnellut</string>
     <string name="media_session.library.root">Kaikki äänikirjat</string>
     <string name="morning_check.channel">Aamukysymys</string>
@@ -328,6 +458,12 @@
     <string name="playback.jump_back.chapter">Takaisin: luku %1$d · %2$s</string>
     <string name="playback.option.skip_silence">Ohita hiljaisuus</string>
     <string name="playback.option.volume_boost">Äänenvoimakkuuden tehostus</string>
+    <string name="playback.seek_bar">Toistokohta</string>
+    <string name="playback.seek_bar.position">%1$s, kesto %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d minuutti, kesto %2$s</item>
+        <item quantity="other">%1$d minuuttia, kesto %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">Hitaammin</string>
     <string name="playback.speed.increase">Nopeammin</string>
     <string name="playback.speed.title">Toiston nopeus</string>
@@ -356,6 +492,21 @@
     <string name="review.prompt.stat.hours">Kuunnellut tunnit</string>
     <string name="review.prompt.thanks.message">Siirrytään Google Playhin…</string>
     <string name="review.prompt.thanks.title">Kiitos!</string>
+    <string name="series.continue">Jatka</string>
+    <string name="series.continue_book">Jatka kirjaa %s</string>
+    <string name="series.mark_completed">Merkitse kuunnelluksi</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">Menetät kuuntelukohtasi %d kirjassa.</item>
+        <item quantity="other">Menetät kuuntelukohtasi %d kirjassa.</item>
+    </plurals>
+    <string name="series.mark_not_started">Merkitse aloittamattomaksi</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">Menetät edistymisesi %d kirjassa.</item>
+        <item quantity="other">Menetät edistymisesi %d kirjassa.</item>
+    </plurals>
+    <string name="series.start">Aloita</string>
+    <string name="series.start_book">Aloita kirja %s</string>
+    <string name="series.up_next">Seuraavaksi</string>
     <string name="settings.about.app_version.title">Sovelluksen versio</string>
     <string name="settings.action.open">Asetukset</string>
     <string name="settings.analytics_consent.description">Salli anonyymien käyttötietojen kerääminen sovelluksen parantamiseksi</string>
@@ -458,6 +609,9 @@
     <string name="support.badge.tip_jar">Tippipurkki</string>
     <string name="support.badges.title">Merkkisi kasvaa jokaisen tukikuukauden myötä</string>
     <string name="support.action.donate_kofi">Lahjoita Ko-fissa</string>
+    <string name="support.card.book.message">Voice on ilmainen ja mainokseton. Kaltaisesi kuuntelijat pitävät sen sellaisena.</string>
+    <string name="support.card.letter.action">Tarjoa Paulille kuppi teetä</string>
+    <string name="support.card.letter.message">Teen Voicea yksin ja pidän sen ilmaisena ja mainoksettomana. Jos se on sinulle teekupillisen arvoinen, se auttaa minua jatkamaan.</string>
     <string name="support.description.maintenance">Voice on ilmainen avoimen lähdekoodin sovellus, jota ylläpitää yksi kehittäjä.</string>
     <string name="support.description.monthly">Kuukausituki antaa minun suunnitella seuraavaa versiota, ei vain seuraavaa korjausta.</string>
     <string name="support.fine_print">Tämä on kiitos: se ei avaa mitään. Peru milloin vain Google Playssa.</string>
@@ -476,6 +630,7 @@
     <string name="support.price.monthly">%1$s kuussa</string>
     <string name="support.price.yearly">%1$s vuodessa</string>
     <string name="support.price.once">%1$s kertamaksuna</string>
+    <string name="support.supporter.count">Yli %1$d kuuntelijaa on tukenut Voicea</string>
     <string name="support.supporter.since">Tukijana alkaen: %1$s</string>
     <string name="support.supporter.title">Olet tukija</string>
     <string name="support.thank_you.action">Takaisin kuuntelemaan</string>
@@ -498,7 +653,7 @@
     <string name="sleep_timer.dialog.action.decrement">Lyhennä</string>
     <string name="sleep_timer.dialog.action.increment">Pidennä</string>
     <string name="sleep_timer.dialog.minutes_short">min</string>
-    <string name="sleep_timer.dialog.shake_hint">Ravista puhelinta heti ajastimen päätyttyä, niin se käynnistyy uudelleen.</string>
+    <string name="sleep_timer.dialog.shake_hint">Ravista puhelinta äänen hiljentyessä tai jatka toistoa heti sen jälkeen, niin ajastin käynnistyy uudelleen.</string>
     <string name="sleep_timer.dialog.title">Uniajastin</string>
     <string name="sleep_timer.end_of_chapter">Luvun loppu</string>
     <string name="sleep_timer.rewind.dismiss">Älä kelaa</string>

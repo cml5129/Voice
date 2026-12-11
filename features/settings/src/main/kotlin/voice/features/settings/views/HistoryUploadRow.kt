@@ -21,13 +21,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import voice.core.ui.ShapedIcon
-import voice.core.ui.icons.VoiceIcons
-import voice.features.settings.SettingsViewState
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import voice.core.strings.R as StringsR
+import voice.core.ui.R as UiR
+import voice.core.ui.ShapedIcon
+import voice.features.settings.SettingsViewState
 
 @Composable
 internal fun HistoryUploadRow(
@@ -42,7 +42,7 @@ internal fun HistoryUploadRow(
     onCheckedChange = onEnabledChange,
     leading = {
       ShapedIcon(
-        icon = VoiceIcons.History,
+        icon = UiR.drawable.ic_history,
         shape = MaterialShapes.Cookie7Sided,
         containerColor = MaterialTheme.colorScheme.tertiary,
         contentColor = MaterialTheme.colorScheme.onTertiary,
@@ -62,23 +62,24 @@ internal fun HistoryUploadRow(
       onClick = { editing = true },
       leading = {
         ShapedIcon(
-          icon = VoiceIcons.Cloud,
+          icon = UiR.drawable.ic_cloud,
           shape = MaterialShapes.Circle,
           containerColor = MaterialTheme.colorScheme.secondaryContainer,
           contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         )
       },
-      summary = if (viewState.serverUrl.isNotBlank()) {
-        {
-          Text(
-            text = viewState.serverUrl,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-      } else {
-        null
-      },
+      summary =
+        if (viewState.serverUrl.isNotBlank()) {
+          {
+            Text(
+              text = viewState.serverUrl,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+        } else {
+          null
+        },
     )
   }
   if (editing) {
@@ -99,12 +100,15 @@ private fun historyUploadSummary(viewState: SettingsViewState.HistoryUploadViewS
   return when {
     !viewState.enabled -> stringResource(StringsR.string.settings_server_off)
     !viewState.configured -> stringResource(StringsR.string.settings_history_upload_no_server)
-    viewState.error != null -> stringResource(StringsR.string.settings_history_upload_failed, viewState.error)
+    viewState.error != null ->
+      stringResource(StringsR.string.settings_history_upload_failed, viewState.error)
     lastUpload == null -> stringResource(StringsR.string.settings_history_upload_waiting)
-    else -> stringResource(
-      StringsR.string.settings_history_upload_last_upload,
-      DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).format(lastUpload.atZone(ZoneId.systemDefault())),
-    )
+    else ->
+      stringResource(
+        StringsR.string.settings_history_upload_last_upload,
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+          .format(lastUpload.atZone(ZoneId.systemDefault())),
+      )
   }
 }
 

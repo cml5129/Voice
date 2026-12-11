@@ -55,6 +55,7 @@
     <string name="audiobookshelf.status.needs_login">Server meminta Anda masuk lagi</string>
     <string name="audiobookshelf.status.offline">Server tidak dapat dijangkau saat ini. Buku yang sudah diunduh tetap bisa diputar.</string>
     <string name="audiobookshelf.status.syncing">Menyinkronkan…</string>
+    <string name="author.wikipedia">Baca selengkapnya di Wikipedia</string>
     <string name="book.category.action.mark_completed">Tandai selesai</string>
     <string name="book.category.action.mark_current">Tandai sedang didengarkan</string>
     <string name="book.category.action.mark_not_started">Tandai belum dimulai</string>
@@ -70,10 +71,17 @@
     <string name="book.download.stop">Hentikan unduhan</string>
     <string name="book.download.waiting_for_connection">Menunggu koneksi</string>
     <string name="book.download.waiting_for_wifi">Menunggu Wi-Fi</string>
+    <string name="book.edit.author.label">Penulis</string>
     <string name="book.edit.cover.file">Sampul dari penyimpanan</string>
     <string name="book.edit.cover.internet">Sampul dari Internet</string>
-    <string name="book.edit.name.label">Judul buku</string>
-    <string name="book.edit.rename">Ganti nama</string>
+    <string name="book.edit.part.label">Bagian</string>
+    <string name="book.edit.series.label">Seri</string>
+    <string name="book.edit.server.failed">Tidak dapat menyimpan ke server Anda. Coba lagi.</string>
+    <string name="book.edit.server.not_allowed">Akun Anda di server tidak dapat mengubah buku.</string>
+    <string name="book.edit.title.label">Judul</string>
+    <string name="book.hide">Sembunyikan dari pustaka</string>
+    <string name="book.select">Pilih</string>
+    <string name="book.show">Tampilkan di pustaka</string>
     <string name="book.source.device">Di perangkat ini</string>
     <string name="book.source.server_downloaded">%s · sudah diunduh</string>
     <string name="bookmark.action.add_note">Tambah catatan</string>
@@ -120,7 +128,6 @@
     <string name="common.action.save">Simpan</string>
     <string name="common.dialog.cancel">Batalkan</string>
     <string name="common.dialog.confirm">Atur</string>
-    <string name="common.dialog.ok">OK</string>
     <string name="common.error.generic.message">Terjadi kesalahan 😢</string>
     <string name="common.error.generic.retry">Coba lagi</string>
     <string name="cover.crop.hint">Seret untuk memindahkan; cubit atau tarik sudut untuk mengubah ukuran.</string>
@@ -141,8 +148,14 @@
     <string name="folder.add.action.audiobookshelf">Hubungkan Audiobookshelf</string>
     <string name="folder.add.action.file">Tambahkan satu berkas saja</string>
     <string name="folder.add.action.folder">Pilih folder</string>
+    <string name="folder.add.help.answer.no_files">Belum punya buku audio</string>
+    <string name="folder.add.help.answer.not_found">Tidak bisa menemukannya</string>
+    <string name="folder.add.help.answer.other_app">Ada di aplikasi lain</string>
     <string name="folder.add.help.computer">Buku audio masih ada di komputer Anda? Salin dulu ke ponsel Anda, misalnya ke folder Audiobooks.</string>
     <string name="folder.add.help.download">Android tidak mengizinkan aplikasi membuka folder Download secara langsung. Pilih folder di dalamnya.</string>
+    <string name="folder.add.help.no_files">Voice memutar berkas buku audio dari ponsel Anda. LibriVox menyediakan ribuan buku audio gratis yang bisa diunduh.</string>
+    <string name="folder.add.help.other_app">Buku dari aplikasi seperti Audible atau Spotify hanya bisa diputar di aplikasi tersebut. Voice memutar berkas buku audio, seperti MP3 atau M4B.</string>
+    <string name="folder.add.help.survey">Ceritakan lebih lanjut</string>
     <string name="folder.add.help.title">Buku audio Anda tidak ditemukan?</string>
     <string name="folder.add.no_picker.message">Voice membuka buku audio Anda melalui pemilih berkas Android. Tanpanya, Voice tidak dapat membuka folder atau berkas Anda.</string>
     <string name="folder.add.no_picker.title">Perangkat ini tidak memiliki pemilih berkas</string>
@@ -214,7 +227,12 @@
     <string name="history.source.unplugged">Audio terputus</string>
     <string name="history.source.watch">Jam tangan</string>
     <string name="history.source.widget">Widget</string>
+    <plurals name="library.author.series_count">
+        <item quantity="other">%d seri</item>
+    </plurals>
     <string name="library.book.downloading">Mengunduh</string>
+    <string name="library.book.hidden">Tersembunyi</string>
+    <string name="library.book.hidden.message">%1$s disembunyikan</string>
     <string name="library.book.offline">Tidak tersedia offline</string>
     <string name="library.category.completed.title">Selesai</string>
     <string name="library.category.current.title">Sedang didengarkan</string>
@@ -224,9 +242,14 @@
     <string name="library.empty.title">Buku audio tidak ditemukan</string>
     <string name="library.empty.message">Voice tidak dapat menemukan buku audio apa pun di folder Anda. Pastikan berkasnya masih ada, atau tambahkan folder.</string>
     <string name="library.empty.action">Tampilkan folder</string>
+    <string name="library.filter">Filter</string>
+    <string name="library.filter.group_by">Kelompokkan menurut</string>
+    <string name="library.filter.group_by.author">Penulis</string>
+    <string name="library.filter.group_by.series">Seri</string>
+    <string name="library.filter.hidden_books">Buku tersembunyi</string>
+    <string name="library.filter.not_downloaded">Belum diunduh</string>
+    <string name="library.filter.show">Tampilkan</string>
     <string name="library.folders.title">Folder buku audio</string>
-    <string name="library.folders.moved.dialog.title">Folder buku audio dipindahkan</string>
-    <string name="library.folders.moved.dialog.message">Sekarang Anda dapat mengelola folder buku audio di Setelan.</string>
     <string name="library.folders.no_access">Tidak ada akses</string>
     <string name="library.folders.no_access.action">Izinkan akses</string>
     <string name="library.folders.no_access.badge">Izinkan akses ke folder Anda lagi</string>
@@ -237,34 +260,48 @@
     <plurals name="library.header.in_progress">
         <item quantity="other">%d buku sedang didengarkan</item>
     </plurals>
-    <string name="library.search.browse.title">Jelajahi</string>
+    <string name="library.header.listened_this_week">%s minggu ini</string>
+    <plurals name="library.hidden_books">
+        <item quantity="other">%d buku tersembunyi</item>
+    </plurals>
+    <string name="library.no_author">Tanpa penulis</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="other">%d buku</item>
     </plurals>
     <plurals name="library.search.browse.finished">
         <item quantity="other">%d selesai</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="other">%d sedang didengarkan</item>
-    </plurals>
     <string name="library.search.clear">Hapus pencarian</string>
-    <string name="library.search.field.all">Semua</string>
-    <string name="library.search.field.authors">Penulis</string>
-    <string name="library.search.field.genres">Genre</string>
-    <string name="library.search.field.narrators">Narator</string>
-    <string name="library.search.field.series">Seri</string>
-    <string name="library.search.field.titles">Judul</string>
     <string name="library.search.hint">Cari di pustaka Anda</string>
+    <string name="library.search.match.chapter">Bab · %s</string>
     <string name="library.search.match.genre">Genre · %s</string>
     <string name="library.search.match.narrator">Dibacakan oleh %s</string>
     <string name="library.search.match.series">Seri · %s</string>
     <string name="library.search.no_results.folders_hint">Tidak ada di daftar? Foldernya mungkin belum ditambahkan ke Voice.</string>
-    <string name="library.search.no_results.message">Pencarian mencakup judul, penulis, narator, seri, dan genre.</string>
-    <string name="library.search.no_results.search_everything">Cari di semua</string>
+    <string name="library.search.no_results.message">Pencarian mencakup judul, penulis, narator, seri, genre, dan bab.</string>
     <string name="library.search.no_results.title">Tidak ada buku yang cocok dengan “%s”</string>
     <string name="library.search.recent.clear_all">Hapus semua</string>
     <string name="library.search.recent.remove">Hapus %s</string>
     <string name="library.search.recent.title">Terbaru</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="other">Penulis %d buku diperbarui</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="other">%d dipilih</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="other">%d buku disembunyikan</item>
+    </plurals>
+    <string name="library.selection.hide">Sembunyikan</string>
+    <string name="library.selection.select_all">Pilih semua</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="other">Seri %d buku diperbarui</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="other">Tidak dapat menyimpan %d buku ke server Anda</item>
+    </plurals>
+    <string name="library.selection.show">Tampilkan</string>
+    <string name="library.series.hidden.message">%1$s disembunyikan</string>
     <string name="library.storage_permission_bug.action">Berikan izin</string>
     <string name="library.storage_permission_bug.message">Untuk perangkat tertentu, aplikasi sistem tidak memiliki izin yang diperlukan untuk mengakses penyimpanan eksternal. Akses ini penting agar Voice dapat membaca buku audio Anda.</string>
     <string name="library.storage_permission_bug.title">Izin diperlukan</string>
@@ -272,6 +309,88 @@
     <string name="library.survey.message">Beberapa pertanyaan singkat membantu menentukan langkah selanjutnya.</string>
     <string name="library.survey.open">Ikuti survei</string>
     <string name="library.survey.title">Bantu kembangkan Voice</string>
+    <string name="listening_stats.all_time">Sepanjang waktu</string>
+    <string name="listening_stats.books_finished">Buku yang selesai</string>
+    <string name="listening_stats.change.less_month">lebih sedikit dari bulan lalu</string>
+    <string name="listening_stats.change.less_month_before">lebih sedikit dari bulan sebelumnya</string>
+    <string name="listening_stats.change.less_week">lebih sedikit dari minggu lalu</string>
+    <string name="listening_stats.change.less_week_before">lebih sedikit dari minggu sebelumnya</string>
+    <string name="listening_stats.change.less_year">lebih sedikit dari tahun lalu</string>
+    <string name="listening_stats.change.less_year_before">lebih sedikit dari tahun sebelumnya</string>
+    <string name="listening_stats.change.more_month">lebih banyak dari bulan lalu</string>
+    <string name="listening_stats.change.more_month_before">lebih banyak dari bulan sebelumnya</string>
+    <string name="listening_stats.change.more_week">lebih banyak dari minggu lalu</string>
+    <string name="listening_stats.change.more_week_before">lebih banyak dari minggu sebelumnya</string>
+    <string name="listening_stats.change.more_year">lebih banyak dari tahun lalu</string>
+    <string name="listening_stats.change.more_year_before">lebih banyak dari tahun sebelumnya</string>
+    <string name="listening_stats.counts_since">Voice menghitung sejak %s.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="other">dalam %d hari</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="other">dalam %1$d dari %2$d hari</item>
+    </plurals>
+    <string name="listening_stats.earlier">Sebelumnya</string>
+    <string name="listening_stats.empty">Belum ada apa-apa. Tekan putar, dan ini akan terisi.</string>
+    <string name="listening_stats.forecast.date">Dengan tempo Anda, buku ini selesai pada %s</string>
+    <string name="listening_stats.forecast.left">Sisa %s</string>
+    <string name="listening_stats.forecast.today">Dengan tempo Anda, buku ini selesai hari ini</string>
+    <string name="listening_stats.forecast.tomorrow">Dengan tempo Anda, buku ini selesai besok</string>
+    <string name="listening_stats.forecast.weekday">Dengan tempo Anda, buku ini selesai hari %s</string>
+    <string name="listening_stats.later">Berikutnya</string>
+    <string name="listening_stats.longest.date">pada %s</string>
+    <string name="listening_stats.longest.month">pada bulan %s</string>
+    <string name="listening_stats.longest.weekday">pada hari %s</string>
+    <string name="listening_stats.month">Bulan</string>
+    <string name="listening_stats.most_listened">Paling banyak didengarkan</string>
+    <string name="listening_stats.name.afternoon">Anda pendengar siang</string>
+    <string name="listening_stats.name.afternoon_reason">%s waktu mendengarkan Anda di siang hari</string>
+    <string name="listening_stats.name.audiomaniac">Anda penggila buku audio</string>
+    <string name="listening_stats.name.audiomaniac_reason">%s pada hari biasa</string>
+    <string name="listening_stats.name.commuter">Anda pendengar di perjalanan</string>
+    <string name="listening_stats.name.commuter_reason">Pagi dan sore pada hari kerja</string>
+    <string name="listening_stats.name.early_bird">Anda si bangun pagi</string>
+    <string name="listening_stats.name.early_bird_reason">%s waktu mendengarkan Anda sebelum jam 9 pagi</string>
+    <string name="listening_stats.name.evening">Anda pendengar petang</string>
+    <string name="listening_stats.name.evening_reason">%s waktu mendengarkan Anda di petang hari</string>
+    <string name="listening_stats.name.habit">Anda setia pada kebiasaan</string>
+    <string name="listening_stats.name.habit_reason">Anda mendengarkan setiap hari</string>
+    <string name="listening_stats.name.juggler">Anda si banyak buku</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="other">%d buku sekaligus</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">Anda pendengar maraton</string>
+    <string name="listening_stats.name.marathon_reason">%s tanpa henti</string>
+    <string name="listening_stats.name.morning">Anda pendengar pagi</string>
+    <string name="listening_stats.name.morning_reason">%s waktu mendengarkan Anda di pagi hari</string>
+    <string name="listening_stats.name.night_owl">Anda burung hantu malam</string>
+    <string name="listening_stats.name.night_owl_reason">%s waktu mendengarkan Anda di malam hari</string>
+    <string name="listening_stats.name.speedster">Anda penyuka kecepatan</string>
+    <string name="listening_stats.name.speedster_reason">Anda mendengarkan dengan kecepatan %s</string>
+    <string name="listening_stats.name.weekend">Anda pendengar akhir pekan</string>
+    <string name="listening_stats.name.weekend_reason">%s waktu mendengarkan Anda di hari Sabtu dan Minggu</string>
+    <string name="listening_stats.part.afternoon">Siang</string>
+    <string name="listening_stats.part.evening">Petang</string>
+    <string name="listening_stats.part.morning">Pagi</string>
+    <string name="listening_stats.part.night">Malam</string>
+    <string name="listening_stats.saved_at">dihemat pada kecepatan %s</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="other">%d hari</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">rangkaian terpanjang Anda</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="other">berturut-turut. Terpanjang: %d hari</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">berturut-turut, rangkaian terpanjang Anda</string>
+    <string name="listening_stats.stretch">tanpa henti</string>
+    <string name="listening_stats.this_month">Bulan ini</string>
+    <string name="listening_stats.this_week">Minggu ini</string>
+    <string name="listening_stats.this_year">Tahun ini</string>
+    <string name="listening_stats.title">Aktivitas mendengarkan</string>
+    <string name="listening_stats.week">Minggu</string>
+    <string name="listening_stats.when">Kapan Anda mendengarkan</string>
+    <string name="listening_stats.year">Tahun</string>
+    <string name="listening_stats.your_day">adalah hari Anda</string>
     <string name="media_session.library.recent">Terbaru</string>
     <string name="media_session.library.root">Semua buku audio</string>
     <string name="morning_check.channel">Pertanyaan pagi</string>
@@ -311,6 +430,11 @@
     <string name="playback.jump_back.chapter">Kembali ke Bab %1$d · %2$s</string>
     <string name="playback.option.skip_silence">Lewati keheningan</string>
     <string name="playback.option.volume_boost">Peningkatan volume</string>
+    <string name="playback.seek_bar">Posisi</string>
+    <string name="playback.seek_bar.position">%1$s dari %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="other">%1$d menit dari %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">Lebih lambat</string>
     <string name="playback.speed.increase">Lebih cepat</string>
     <string name="playback.speed.title">Kecepatan pemutaran</string>
@@ -338,6 +462,19 @@
     <string name="review.prompt.stat.hours">Jam mendengarkan</string>
     <string name="review.prompt.thanks.message">Membuka Google Play…</string>
     <string name="review.prompt.thanks.title">Terima kasih!</string>
+    <string name="series.continue">Lanjutkan</string>
+    <string name="series.continue_book">Lanjutkan buku %s</string>
+    <string name="series.mark_completed">Tandai selesai</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="other">Anda akan kehilangan posisi terakhir di %d buku.</item>
+    </plurals>
+    <string name="series.mark_not_started">Tandai belum dimulai</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="other">Anda akan kehilangan progres di %d buku.</item>
+    </plurals>
+    <string name="series.start">Mulai</string>
+    <string name="series.start_book">Mulai buku %s</string>
+    <string name="series.up_next">Berikutnya</string>
     <string name="settings.about.app_version.title">Versi aplikasi</string>
     <string name="settings.action.open">Setelan</string>
     <string name="settings.analytics_consent.description">Izinkan pengumpulan data penggunaan anonim untuk membantu meningkatkan aplikasi</string>
@@ -440,6 +577,9 @@
     <string name="support.badge.tip_jar">Kotak tip</string>
     <string name="support.badges.title">Lencana Anda tumbuh setiap bulan Anda mendukung</string>
     <string name="support.action.donate_kofi">Donasi di Ko-fi</string>
+    <string name="support.card.book.message">Voice gratis dan tanpa iklan. Semua itu berkat pendengar seperti Anda.</string>
+    <string name="support.card.letter.action">Traktir Paul secangkir teh</string>
+    <string name="support.card.letter.message">Saya membuat Voice sendirian dan menjaganya tetap gratis dan bebas iklan. Jika menurut Anda Voice layak dihargai secangkir teh, itu membantu saya terus berkarya.</string>
     <string name="support.description.maintenance">Voice gratis, bersumber terbuka, dan dirawat oleh satu pengembang.</string>
     <string name="support.description.monthly">Dukungan bulanan memungkinkan saya merencanakan rilis berikutnya, bukan sekadar perbaikan berikutnya.</string>
     <string name="support.fine_print">Ini ucapan terima kasih: tidak membuka fitur apa pun. Batalkan kapan saja di Google Play.</string>
@@ -458,6 +598,7 @@
     <string name="support.price.monthly">%1$s per bulan</string>
     <string name="support.price.yearly">%1$s per tahun</string>
     <string name="support.price.once">%1$s sekali</string>
+    <string name="support.supporter.count">Lebih dari %1$d pendengar telah mendukung Voice</string>
     <string name="support.supporter.since">Pendukung sejak %1$s</string>
     <string name="support.supporter.title">Anda seorang pendukung</string>
     <string name="support.thank_you.action">Kembali mendengarkan</string>
@@ -480,7 +621,7 @@
     <string name="sleep_timer.dialog.action.decrement">Lebih singkat</string>
     <string name="sleep_timer.dialog.action.increment">Lebih lama</string>
     <string name="sleep_timer.dialog.minutes_short">mnt</string>
-    <string name="sleep_timer.dialog.shake_hint">Goyangkan ponsel Anda segera setelah pengatur waktu berakhir untuk memulainya lagi.</string>
+    <string name="sleep_timer.dialog.shake_hint">Goyangkan ponsel Anda saat suara memudar, atau lanjutkan pemutaran segera setelahnya, untuk memulai ulang pengatur waktu.</string>
     <string name="sleep_timer.dialog.title">Pengatur waktu tidur</string>
     <string name="sleep_timer.end_of_chapter">Akhir bab</string>
     <string name="sleep_timer.rewind.dismiss">Jangan mundur</string>

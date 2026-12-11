@@ -61,6 +61,7 @@
     <string name="audiobookshelf.status.needs_login">Il server ti chiede di accedere di nuovo</string>
     <string name="audiobookshelf.status.offline">Il server non è raggiungibile al momento. Puoi comunque ascoltare i libri scaricati.</string>
     <string name="audiobookshelf.status.syncing">Sincronizzazione…</string>
+    <string name="author.wikipedia">Leggi di più su Wikipedia</string>
     <string name="book.category.action.mark_completed">Segna come completato</string>
     <string name="book.category.action.mark_current">Segna come in corso</string>
     <string name="book.category.action.mark_not_started">Segna come non ancora iniziato</string>
@@ -76,10 +77,17 @@
     <string name="book.download.stop">Interrompi download</string>
     <string name="book.download.waiting_for_connection">In attesa di connessione</string>
     <string name="book.download.waiting_for_wifi">In attesa del Wi-Fi</string>
+    <string name="book.edit.author.label">Autore</string>
     <string name="book.edit.cover.file">Copertina dal file system</string>
     <string name="book.edit.cover.internet">Copertina da Internet</string>
-    <string name="book.edit.name.label">Nome</string>
-    <string name="book.edit.rename">Rinomina</string>
+    <string name="book.edit.part.label">Volume</string>
+    <string name="book.edit.series.label">Serie</string>
+    <string name="book.edit.server.failed">Impossibile salvare sul tuo server. Riprova.</string>
+    <string name="book.edit.server.not_allowed">Il tuo account sul server non può modificare i libri.</string>
+    <string name="book.edit.title.label">Titolo</string>
+    <string name="book.hide">Nascondi dalla libreria</string>
+    <string name="book.select">Seleziona</string>
+    <string name="book.show">Mostra nella libreria</string>
     <string name="book.source.device">Su questo dispositivo</string>
     <string name="book.source.server_downloaded">%s · scaricato</string>
     <string name="bookmark.action.add_note">Aggiungi nota</string>
@@ -126,7 +134,6 @@
     <string name="common.action.save">Salva</string>
     <string name="common.dialog.cancel">Annulla</string>
     <string name="common.dialog.confirm">Conferma</string>
-    <string name="common.dialog.ok">OK</string>
     <string name="common.error.generic.message">Qualcosa è andato storto 😢</string>
     <string name="common.error.generic.retry">Riprova</string>
     <string name="cover.crop.hint">Trascina per spostare; pizzica o trascina un angolo per ridimensionare.</string>
@@ -151,8 +158,14 @@
     <string name="folder.add.action.audiobookshelf">Collega Audiobookshelf</string>
     <string name="folder.add.action.file">Aggiungi invece un singolo file</string>
     <string name="folder.add.action.folder">Scegli una cartella</string>
+    <string name="folder.add.help.answer.no_files">Non ne ho ancora</string>
+    <string name="folder.add.help.answer.not_found">Non li trovo</string>
+    <string name="folder.add.help.answer.other_app">Sono in un\'altra app</string>
     <string name="folder.add.help.computer">Hai ancora audiolibri sul computer? Copiali prima sul tuo telefono, per esempio nella cartella Audiobooks.</string>
     <string name="folder.add.help.download">Android non consente alle app di aprire direttamente la cartella Download. Scegli una cartella al suo interno.</string>
+    <string name="folder.add.help.no_files">Voice riproduce i file di audiolibri che hai sul telefono. LibriVox ne ha migliaia da scaricare gratis.</string>
+    <string name="folder.add.help.other_app">I libri di app come Audible o Spotify si ascoltano solo in quelle app. Voice riproduce file di audiolibri, come MP3 o M4B.</string>
+    <string name="folder.add.help.survey">Raccontaci di più</string>
     <string name="folder.add.help.title">Non hai trovato i tuoi audiolibri?</string>
     <string name="folder.add.no_picker.message">Voice apre i tuoi audiolibri con il selettore di file di Android. Se manca, Voice non può aprire le tue cartelle né i tuoi file.</string>
     <string name="folder.add.no_picker.title">Questo dispositivo non ha un selettore di file</string>
@@ -240,7 +253,14 @@
     <string name="history.source.unplugged">Audio scollegato</string>
     <string name="history.source.watch">Orologio</string>
     <string name="history.source.widget">Widget</string>
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d serie</item>
+        <item quantity="many">%d serie</item>
+        <item quantity="other">%d serie</item>
+    </plurals>
     <string name="library.book.downloading">Download in corso</string>
+    <string name="library.book.hidden">Nascosto</string>
+    <string name="library.book.hidden.message">Hai nascosto %1$s</string>
     <string name="library.book.offline">Non disponibile offline</string>
     <string name="library.category.completed.title">Completato</string>
     <string name="library.category.current.title">In corso</string>
@@ -250,9 +270,14 @@
     <string name="library.empty.title">Nessun audiolibro trovato</string>
     <string name="library.empty.message">Voice non trova nessun audiolibro nelle tue cartelle. Controlla che i file siano ancora lì o aggiungi una cartella.</string>
     <string name="library.empty.action">Mostra cartelle</string>
+    <string name="library.filter">Filtra</string>
+    <string name="library.filter.group_by">Raggruppa per</string>
+    <string name="library.filter.group_by.author">Autore</string>
+    <string name="library.filter.group_by.series">Serie</string>
+    <string name="library.filter.hidden_books">Libri nascosti</string>
+    <string name="library.filter.not_downloaded">Non scaricati</string>
+    <string name="library.filter.show">Mostra</string>
     <string name="library.folders.title">Cartelle audiolibri</string>
-    <string name="library.folders.moved.dialog.title">Cartelle degli audiolibri spostate</string>
-    <string name="library.folders.moved.dialog.message">Ora puoi gestire le cartelle degli audiolibri nelle Impostazioni.</string>
     <string name="library.folders.no_access">Nessun accesso</string>
     <string name="library.folders.no_access.action">Consenti l\'accesso</string>
     <string name="library.folders.no_access.badge">Consenti di nuovo l\'accesso alle tue cartelle</string>
@@ -265,7 +290,13 @@
         <item quantity="many">%d libri in corso</item>
         <item quantity="other">%d libri in corso</item>
     </plurals>
-    <string name="library.search.browse.title">Sfoglia</string>
+    <string name="library.header.listened_this_week">%s questa settimana</string>
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d libro nascosto</item>
+        <item quantity="many">%d libri nascosti</item>
+        <item quantity="other">%d libri nascosti</item>
+    </plurals>
+    <string name="library.no_author">Senza autore</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d libro</item>
         <item quantity="many">%d libri</item>
@@ -276,29 +307,47 @@
         <item quantity="many">%d completati</item>
         <item quantity="other">%d completati</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d in corso</item>
-        <item quantity="many">%d in corso</item>
-        <item quantity="other">%d in corso</item>
-    </plurals>
     <string name="library.search.clear">Cancella ricerca</string>
-    <string name="library.search.field.all">Tutti</string>
-    <string name="library.search.field.authors">Autori</string>
-    <string name="library.search.field.genres">Generi</string>
-    <string name="library.search.field.narrators">Narratori</string>
-    <string name="library.search.field.series">Serie</string>
-    <string name="library.search.field.titles">Titoli</string>
     <string name="library.search.hint">Cerca nella tua libreria</string>
+    <string name="library.search.match.chapter">Capitolo · %s</string>
     <string name="library.search.match.genre">Genere · %s</string>
     <string name="library.search.match.narrator">Letto da %s</string>
     <string name="library.search.match.series">Serie · %s</string>
     <string name="library.search.no_results.folders_hint">Non è nell\'elenco? La sua cartella potrebbe non essere ancora stata aggiunta a Voice.</string>
-    <string name="library.search.no_results.message">La ricerca include titoli, autori, narratori, serie e generi.</string>
-    <string name="library.search.no_results.search_everything">Cerca in tutto</string>
+    <string name="library.search.no_results.message">La ricerca include titoli, autori, narratori, serie, generi e capitoli.</string>
     <string name="library.search.no_results.title">Nessun libro corrisponde a «%s»</string>
     <string name="library.search.recent.clear_all">Cancella tutto</string>
     <string name="library.search.recent.remove">Rimuovi %s</string>
     <string name="library.search.recent.title">Recenti</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">Autore impostato per %d libro</item>
+        <item quantity="many">Autore impostato per %d libri</item>
+        <item quantity="other">Autore impostato per %d libri</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="one">%d selezionato</item>
+        <item quantity="many">%d selezionati</item>
+        <item quantity="other">%d selezionati</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="one">Hai nascosto %d libro</item>
+        <item quantity="many">Hai nascosto %d libri</item>
+        <item quantity="other">Hai nascosto %d libri</item>
+    </plurals>
+    <string name="library.selection.hide">Nascondi</string>
+    <string name="library.selection.select_all">Seleziona tutto</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">Serie impostata per %d libro</item>
+        <item quantity="many">Serie impostata per %d libri</item>
+        <item quantity="other">Serie impostata per %d libri</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">Impossibile salvare %d libro sul tuo server</item>
+        <item quantity="many">Impossibile salvare %d libri sul tuo server</item>
+        <item quantity="other">Impossibile salvare %d libri sul tuo server</item>
+    </plurals>
+    <string name="library.selection.show">Mostra</string>
+    <string name="library.series.hidden.message">Hai nascosto %1$s</string>
     <string name="library.storage_permission_bug.action">Concedi l\'autorizzazione</string>
     <string name="library.storage_permission_bug.message">Per alcuni dispositivi, un\'app di sistema non dispone dell\'autorizzazione necessaria per accedere alla memoria esterna. Questo accesso è essenziale per consentire a Voice di leggere i tuoi audiolibri.</string>
     <string name="library.storage_permission_bug.title">Autorizzazione richiesta</string>
@@ -306,6 +355,98 @@
     <string name="library.survey.message">Poche domande veloci aiutano a decidere i prossimi passi.</string>
     <string name="library.survey.open">Partecipa al sondaggio</string>
     <string name="library.survey.title">Aiuta a dare forma a Voice</string>
+    <string name="listening_stats.all_time">Totale</string>
+    <string name="listening_stats.books_finished">Libri finiti</string>
+    <string name="listening_stats.change.less_month">in meno rispetto al mese scorso</string>
+    <string name="listening_stats.change.less_month_before">in meno rispetto al mese prima</string>
+    <string name="listening_stats.change.less_week">in meno rispetto alla settimana scorsa</string>
+    <string name="listening_stats.change.less_week_before">in meno rispetto alla settimana prima</string>
+    <string name="listening_stats.change.less_year">in meno rispetto all\'anno scorso</string>
+    <string name="listening_stats.change.less_year_before">in meno rispetto all\'anno prima</string>
+    <string name="listening_stats.change.more_month">in più rispetto al mese scorso</string>
+    <string name="listening_stats.change.more_month_before">in più rispetto al mese prima</string>
+    <string name="listening_stats.change.more_week">in più rispetto alla settimana scorsa</string>
+    <string name="listening_stats.change.more_week_before">in più rispetto alla settimana prima</string>
+    <string name="listening_stats.change.more_year">in più rispetto all\'anno scorso</string>
+    <string name="listening_stats.change.more_year_before">in più rispetto all\'anno prima</string>
+    <string name="listening_stats.counts_since">Voice tiene il conto dal giorno %s.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="one">in %d giorno</item>
+        <item quantity="many">in %d di giorni</item>
+        <item quantity="other">in %d giorni</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">in %1$d su %2$d giorno</item>
+        <item quantity="many">in %1$d su %2$d di giorni</item>
+        <item quantity="other">in %1$d su %2$d giorni</item>
+    </plurals>
+    <string name="listening_stats.earlier">Prima</string>
+    <string name="listening_stats.empty">Ancora niente qui. Premi play e si riempirà da sé.</string>
+    <string name="listening_stats.forecast.date">Con il tuo ritmo, lo finisci il %s</string>
+    <string name="listening_stats.forecast.left">%s rimanenti</string>
+    <string name="listening_stats.forecast.today">Con il tuo ritmo, lo finisci oggi</string>
+    <string name="listening_stats.forecast.tomorrow">Con il tuo ritmo, lo finisci domani</string>
+    <string name="listening_stats.forecast.weekday">Con il tuo ritmo, lo finisci %s</string>
+    <string name="listening_stats.later">Dopo</string>
+    <string name="listening_stats.longest.date">%s</string>
+    <string name="listening_stats.longest.month">in %s</string>
+    <string name="listening_stats.longest.weekday">%s</string>
+    <string name="listening_stats.month">Mese</string>
+    <string name="listening_stats.most_listened">Il più ascoltato</string>
+    <string name="listening_stats.name.afternoon">Sei un tipo da pomeriggio</string>
+    <string name="listening_stats.name.afternoon_reason">%s del tuo ascolto è di pomeriggio</string>
+    <string name="listening_stats.name.audiomaniac">Sei audiomane</string>
+    <string name="listening_stats.name.audiomaniac_reason">%s in un giorno medio</string>
+    <string name="listening_stats.name.commuter">Sei pendolare</string>
+    <string name="listening_stats.name.commuter_reason">Mattina e tardo pomeriggio nei giorni feriali</string>
+    <string name="listening_stats.name.early_bird">Sei un\'allodola</string>
+    <string name="listening_stats.name.early_bird_reason">%s del tuo ascolto è prima delle 9 del mattino</string>
+    <string name="listening_stats.name.evening">Sei un tipo da sera</string>
+    <string name="listening_stats.name.evening_reason">%s del tuo ascolto è di sera</string>
+    <string name="listening_stats.name.habit">Sei un animale abitudinario</string>
+    <string name="listening_stats.name.habit_reason">Hai ascoltato ogni giorno</string>
+    <string name="listening_stats.name.juggler">Ti destreggi tra i libri</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">%d libro alla volta</item>
+        <item quantity="many">%d libri alla volta</item>
+        <item quantity="other">%d libri alla volta</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">Sei maratoneta</string>
+    <string name="listening_stats.name.marathon_reason">%s tutto d\'un fiato</string>
+    <string name="listening_stats.name.morning">Sei un tipo da mattina</string>
+    <string name="listening_stats.name.morning_reason">%s del tuo ascolto è di mattina</string>
+    <string name="listening_stats.name.night_owl">Sei un animale notturno</string>
+    <string name="listening_stats.name.night_owl_reason">%s del tuo ascolto è di notte</string>
+    <string name="listening_stats.name.speedster">Vai a tutta velocità</string>
+    <string name="listening_stats.name.speedster_reason">Ascolti a %s</string>
+    <string name="listening_stats.name.weekend">Sei un tipo da weekend</string>
+    <string name="listening_stats.name.weekend_reason">%s del tuo ascolto è di sabato e domenica</string>
+    <string name="listening_stats.part.afternoon">Pomeriggio</string>
+    <string name="listening_stats.part.evening">Sera</string>
+    <string name="listening_stats.part.morning">Mattina</string>
+    <string name="listening_stats.part.night">Notte</string>
+    <string name="listening_stats.saved_at">di risparmio a %s</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="many">%d giorni</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">è la tua serie più lunga</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">di fila. La serie più lunga: %d giorno</item>
+        <item quantity="many">di fila. La serie più lunga: %d giorni</item>
+        <item quantity="other">di fila. La serie più lunga: %d giorni</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">di fila, la tua serie più lunga</string>
+    <string name="listening_stats.stretch">tutto d\'un fiato</string>
+    <string name="listening_stats.this_month">Questo mese</string>
+    <string name="listening_stats.this_week">Questa settimana</string>
+    <string name="listening_stats.this_year">Quest\'anno</string>
+    <string name="listening_stats.title">Il tuo ascolto</string>
+    <string name="listening_stats.week">Settimana</string>
+    <string name="listening_stats.when">Quando ascolti</string>
+    <string name="listening_stats.year">Anno</string>
+    <string name="listening_stats.your_day">è il tuo giorno</string>
     <string name="media_session.library.recent">Recenti</string>
     <string name="media_session.library.root">Tutti gli audiolibri</string>
     <string name="morning_check.channel">Domanda del mattino</string>
@@ -345,6 +486,13 @@
     <string name="playback.jump_back.chapter">Torna al cap. %1$d · %2$s</string>
     <string name="playback.option.skip_silence">Salta silenzio</string>
     <string name="playback.option.volume_boost">Aumento del volume</string>
+    <string name="playback.seek_bar">Posizione</string>
+    <string name="playback.seek_bar.position">%1$s di %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d minuto di %2$s</item>
+        <item quantity="many">%1$d minuti di %2$s</item>
+        <item quantity="other">%1$d minuti di %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">Più lento</string>
     <string name="playback.speed.increase">Più veloce</string>
     <string name="playback.speed.title">Velocità di riproduzione</string>
@@ -374,6 +522,23 @@
     <string name="review.prompt.stat.hours">Ore ascoltate</string>
     <string name="review.prompt.thanks.message">Apertura di Google Play…</string>
     <string name="review.prompt.thanks.title">Grazie!</string>
+    <string name="series.continue">Continua</string>
+    <string name="series.continue_book">Continua il libro %s</string>
+    <string name="series.mark_completed">Segna come completata</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">Perderai il segno in %d libro.</item>
+        <item quantity="many">Perderai il segno in %d libri.</item>
+        <item quantity="other">Perderai il segno in %d libri.</item>
+    </plurals>
+    <string name="series.mark_not_started">Segna come non ancora iniziata</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">Perderai i tuoi progressi in %d libro.</item>
+        <item quantity="many">Perderai i tuoi progressi in %d libri.</item>
+        <item quantity="other">Perderai i tuoi progressi in %d libri.</item>
+    </plurals>
+    <string name="series.start">Inizia</string>
+    <string name="series.start_book">Inizia il libro %s</string>
+    <string name="series.up_next">A seguire</string>
     <string name="settings.about.app_version.title">Versione dell\'app</string>
     <string name="settings.action.open">Impostazioni</string>
     <string name="settings.analytics_consent.description">Consenti la raccolta anonima dei dati di utilizzo per contribuire a migliorare l\'app</string>
@@ -476,6 +641,9 @@
     <string name="support.badge.tip_jar">Mancia</string>
     <string name="support.badges.title">Il tuo badge cresce a ogni mese di sostegno</string>
     <string name="support.action.donate_kofi">Dona su Ko-fi</string>
+    <string name="support.card.book.message">Voice è gratuito e senza pubblicità. Resta così grazie a persone come te.</string>
+    <string name="support.card.letter.action">Offri un tè a Paul</string>
+    <string name="support.card.letter.message">Sviluppo Voice da solo e lo mantengo gratuito e senza pubblicità. Se per te vale una tazza di tè, mi aiuti ad andare avanti.</string>
     <string name="support.description.maintenance">Voice è gratuito, open source e mantenuto da un solo sviluppatore.</string>
     <string name="support.description.monthly">Il sostegno mensile è ciò che mi permette di pianificare la prossima versione, non solo la prossima correzione.</string>
     <string name="support.fine_print">È un grazie: non sblocca nulla. Annulla quando vuoi su Google Play.</string>
@@ -494,6 +662,7 @@
     <string name="support.price.monthly">%1$s al mese</string>
     <string name="support.price.yearly">%1$s all\'anno</string>
     <string name="support.price.once">%1$s una tantum</string>
+    <string name="support.supporter.count">Più di %1$d ascoltatori hanno sostenuto Voice</string>
     <string name="support.supporter.since">Sostieni Voice da %1$s</string>
     <string name="support.supporter.title">Sostieni già Voice</string>
     <string name="support.thank_you.action">Torna all\'ascolto</string>
@@ -516,7 +685,7 @@
     <string name="sleep_timer.dialog.action.decrement">Più breve</string>
     <string name="sleep_timer.dialog.action.increment">Più a lungo</string>
     <string name="sleep_timer.dialog.minutes_short">min</string>
-    <string name="sleep_timer.dialog.shake_hint">Scuoti il telefono subito dopo la fine del timer per farlo ripartire.</string>
+    <string name="sleep_timer.dialog.shake_hint">Scuoti il telefono mentre il suono si affievolisce, o riprendi la riproduzione subito dopo, per far ripartire il timer.</string>
     <string name="sleep_timer.dialog.title">Timer sospensione</string>
     <string name="sleep_timer.end_of_chapter">Fine del capitolo</string>
     <string name="sleep_timer.rewind.dismiss">Non tornare indietro</string>
