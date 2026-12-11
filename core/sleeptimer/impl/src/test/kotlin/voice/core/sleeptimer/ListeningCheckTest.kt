@@ -154,15 +154,15 @@ class ListeningCheckTest {
   }
 
   @Test
-  fun `the check keeps swelling the volume back up until it is answered`() = testScope.runTest {
+  fun `the check holds the volume down until it is answered`() = testScope.runTest {
     listeningCheck().onAppStart(mockk())
     playStateManager.playState = PlayStateManager.PlayState.Playing(BookId("book"))
     runCurrent()
 
     advanceTimeBy(10.minutes + 1.seconds)
     advanceTimeBy(10.seconds)
-    verify(atLeast = 3) { playerController.setVolume(ListeningCheck.PROMPT_VOLUME) }
-    verify(atLeast = 2) { playerController.setVolume(ListeningCheck.PROMPT_SWELL_VOLUME) }
+    verify(exactly = 1) { playerController.setVolume(ListeningCheck.PROMPT_VOLUME) }
+    verify(exactly = 0) { playerController.setVolume(1F) }
 
     shakes.trySend(Unit)
     runCurrent()
@@ -176,7 +176,6 @@ class ListeningCheckTest {
     )
     advanceTimeBy(5.seconds)
     verify(exactly = 0) { playerController.setVolume(ListeningCheck.PROMPT_VOLUME) }
-    verify(exactly = 0) { playerController.setVolume(ListeningCheck.PROMPT_SWELL_VOLUME) }
   }
 
   /** Plays until a check is missed at [wentOffMs], which goes back to 0 and pauses. */
