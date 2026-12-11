@@ -19,6 +19,7 @@ import voice.core.playback.playstate.PlayStateManager
 import voice.core.transcript.TranscriptCue
 import voice.core.transcript.TranscriptRepository
 import voice.core.transcript.cueIndexAt
+import voice.core.transcript.readAlongBlocks
 import voice.navigation.Navigator
 
 @AssistedInject
@@ -45,7 +46,7 @@ class ReadAlongViewModel(
     val chapterId = book.currentChapter.id
     val cues =
       produceState<List<TranscriptCue>?>(initialValue = null, chapterId) {
-          value = transcripts.cues(chapterId).orEmpty()
+          value = transcripts.cues(chapterId).orEmpty().readAlongBlocks()
         }
         .value
     val position = book.content.positionInChapter
