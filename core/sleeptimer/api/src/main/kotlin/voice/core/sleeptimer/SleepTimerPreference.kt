@@ -40,9 +40,9 @@ data class SleepTimerPreference(
 ) {
 
   /**
-   * Whether it's time for the sleep features: the automatic sleep timer, the listening check and volume skips to
-   * where the listener was awake. Follows the sleep hours unless the listener switched it for a while, like for a
-   * drive or a walk during them.
+   * Whether it's time for the sleep features: the automatic sleep timer, the listening check and
+   * volume skips to where the listener was awake. Follows the sleep hours unless the listener
+   * switched it for a while, like for a drive or a walk during them.
    */
   fun isSleepTime(
     now: Instant,
@@ -55,23 +55,29 @@ data class SleepTimerPreference(
   fun isInSleepHours(
     now: Instant,
     zone: ZoneId,
-  ): Boolean = isTimeInRange(
-    currentTime = now.atZone(zone).toLocalTime(),
-    startTime = autoSleepStartTime,
-    endTime = autoSleepEndTime,
-  )
+  ): Boolean =
+    isTimeInRange(
+      currentTime = now.atZone(zone).toLocalTime(),
+      startTime = autoSleepStartTime,
+      endTime = autoSleepEndTime,
+    )
 
   fun withSleepMode(
     on: Boolean,
     now: Instant,
     zone: ZoneId,
-  ): SleepTimerPreference = copy(
-    sleepModeOverride = if (on == isInSleepHours(now, zone)) {
-      null
-    } else {
-      SleepModeOverride(on = on, untilEpochMillis = now.toEpochMilli() + SLEEP_MODE_OVERRIDE_TIME.inWholeMilliseconds)
-    },
-  )
+  ): SleepTimerPreference =
+    copy(
+      sleepModeOverride =
+        if (on == isInSleepHours(now, zone)) {
+          null
+        } else {
+          SleepModeOverride(
+            on = on,
+            untilEpochMillis = now.toEpochMilli() + SLEEP_MODE_OVERRIDE_TIME.inWholeMilliseconds,
+          )
+        },
+    )
 
   companion object {
     val DEFAULT_DURATION: Duration = 21.minutes
