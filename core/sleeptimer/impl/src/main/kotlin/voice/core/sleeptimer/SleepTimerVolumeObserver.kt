@@ -9,12 +9,12 @@ import android.media.AudioManager
 import androidx.core.content.ContextCompat
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
-import voice.core.initializer.AppInitializer
 import java.time.Clock
+import voice.core.initializer.AppInitializer
 
 /**
- * Changing the media volume is a sign the listener is still awake, so it restarts a running countdown and
- * answers the listening check.
+ * Changing the media volume is a sign the listener is still awake, so it restarts a running
+ * countdown and answers the listening check.
  */
 @ContributesIntoSet(AppScope::class)
 class SleepTimerVolumeObserver(

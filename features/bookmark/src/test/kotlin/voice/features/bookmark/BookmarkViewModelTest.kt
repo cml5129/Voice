@@ -13,6 +13,18 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -20,6 +32,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import voice.core.analytics.api.Analytics
 import voice.core.common.DispatcherProvider
 import voice.core.data.BookId
 import voice.core.data.Bookmark
@@ -27,7 +40,6 @@ import voice.core.data.ListeningEvent
 import voice.core.data.store.CurrentBookStore
 import voice.core.featureflag.MemoryFeatureFlag
 import voice.core.kioskmode.KioskModeFeatureFlag
-import voice.core.playback.ExperimentalPlaybackPersistenceFeatureFlag
 import voice.core.playback.LastPlaybackSpeedStore
 import voice.core.playback.LivePlaybackState
 import voice.core.playback.PlayerController
@@ -35,70 +47,82 @@ import voice.core.playback.playstate.PlayStateManager
 import voice.core.sleeptimer.SleepTimerState
 import voice.core.ui.formatTime
 import voice.navigation.Navigator
-import java.time.Clock
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 class BookmarkViewModelTest {
 
   private val scope = TestScope()
   private val arrival = testChapter()
   private val signal = testChapter()
-  private val book = testBook(listOf(arrival, signal), currentChapter = signal.id, positionInChapter = 5.minutes)
-  private val clock = Clock.fixed(today(10), testZone)
+  private val book =
+    testBook(listOf(arrival, signal), currentChapter = signal.id, positionInChapter = 5.minutes)
+  private val clock =
+    object : Clock {
+      override fun now(): Instant = today(10)
+    }
   private val bookmarkRepo = FakeBookmarkRepo(clock)
   private val playStateManager = PlayStateManager()
   private val livePlaybackState = MutableStateFlow<LivePlaybackState?>(null)
-  private val playerController = mockk<PlayerController>(relaxed = true) {
-    every { livePlaybackStateFlow(book.id) } returns livePlaybackState
-  }
-  private val navigator = mockk<Navigator> {
-    every { goBack() } just Runs
-  }
+  private val playerController =
+    mockk<PlayerController>(relaxed = true) {
+      every { livePlaybackStateFlow(book.id) } returns livePlaybackState
+    }
+  private val navigator =
+    mockk<Navigator> {
+      every { goBack() } just Runs
+    }
+  private var currentBookStore = MemoryDataStore<BookId?>(book.id)
+  private val tabsSeen = mutableListOf<Map<String, String>>()
+  private val analytics =
+    mockk<Analytics>(relaxUnitFun = true) {
+      every { event("bookmarks_tab", capture(tabsSeen)) } just Runs
+    }
 
   private fun viewModel(
     editBookmarkId: String? = null,
-    experimentalPlaybackPersistence: Boolean = false,
     lastPlaybackSpeed: Float = 1F,
     historyTabOpenStore: MemoryDataStore<Boolean> = MemoryDataStore(true),
-  ) = BookmarkViewModel(
-    currentBookStore = CurrentBookStore(MemoryDataStore<BookId?>(null)),
-    bookRepository = mockk {
-      every { flow(book.id) } returns flowOf(book)
-    },
-    bookmarkRepo = bookmarkRepo,
-    currentBookResolver = mockk {
-      coEvery { book(book.id) } returns book
-    },
-    playStateManager = playStateManager,
-    playerController = playerController,
-    sleepTimer = mockk {
-      every { state } returns MutableStateFlow(SleepTimerState.Disabled)
-    },
-    navigator = navigator,
-    clock = clock,
-    dispatcherProvider = DispatcherProvider(scope.coroutineContext, scope.coroutineContext, scope.coroutineContext),
-    kioskModeFeatureFlag = KioskModeFeatureFlag(MemoryFeatureFlag(false)),
-    experimentalPlaybackPersistenceFeatureFlag = ExperimentalPlaybackPersistenceFeatureFlag(
-      MemoryFeatureFlag(experimentalPlaybackPersistence),
-    ),
-    lastPlaybackSpeedStore = LastPlaybackSpeedStore(MemoryDataStore(lastPlaybackSpeed)),
-    historyTabOpenStore = HistoryTabOpenStore(historyTabOpenStore),
-    bookId = book.id,
-    editBookmarkId = editBookmarkId,
-  )
+  ) =
+    BookmarkViewModel(
+      currentBookStore = CurrentBookStore(currentBookStore),
+      bookRepository =
+        mockk {
+          every { flow(book.id) } returns flowOf(book)
+        },
+      bookmarkRepo = bookmarkRepo,
+      currentBookResolver =
+        mockk {
+          coEvery { book(book.id) } returns book
+        },
+      playStateManager = playStateManager,
+      playerController = playerController,
+      sleepTimer =
+        mockk {
+          every { state } returns MutableStateFlow(SleepTimerState.Disabled)
+        },
+      navigator = navigator,
+      clock = clock,
+      zone = { testZone },
+      dispatcherProvider =
+        DispatcherProvider(scope.coroutineContext, scope.coroutineContext, scope.coroutineContext),
+      kioskModeFeatureFlag = KioskModeFeatureFlag(MemoryFeatureFlag(false)),
+      lastPlaybackSpeedStore = LastPlaybackSpeedStore(MemoryDataStore(lastPlaybackSpeed)),
+      historyTabOpenStore = HistoryTabOpenStore(historyTabOpenStore),
+      analytics = analytics,
+      bookId = book.id,
+      editBookmarkId = editBookmarkId,
+    )
 
-  private fun BookmarkViewModel.test(validate: suspend ReceiveTurbine<BookmarkViewState?>.() -> Unit) = scope.runTest {
-    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
-      viewState()
-    }.test {
-      validate()
-      cancelAndIgnoreRemainingEvents()
-    }
+  private fun BookmarkViewModel.test(
+    validate: suspend ReceiveTurbine<BookmarkViewState?>.() -> Unit,
+  ) = scope.runTest {
+    backgroundScope
+      .launchMolecule(RecompositionMode.Immediate) {
+        viewState()
+      }
+      .test {
+        validate()
+        cancelAndIgnoreRemainingEvents()
+      }
   }
 
   @IgnorableReturnValue
@@ -157,7 +181,10 @@ class BookmarkViewModelTest {
       assertTrue(editor.isNew)
       assertEquals(expected = 2, actual = editor.chapterNumber)
       assertEquals(expected = chapterTime(5.minutes), actual = editor.time)
-      assertEquals(expected = listOf(editor.id), actual = bookmarkRepo.bookmarks.value.map { it.id })
+      assertEquals(
+        expected = listOf(editor.id),
+        actual = bookmarkRepo.bookmarks.value.map { it.id },
+      )
     }
   }
 
@@ -172,9 +199,15 @@ class BookmarkViewModelTest {
       viewModel.onMoveEarlier()
       viewModel.onNoteChange("  Mira finds the signal ")
       viewModel.onKindChange(Bookmark.Kind.Quote)
-      assertEquals(expected = chapterTime(4.5.minutes), actual = awaitState { it.editor?.kind == Bookmark.Kind.Quote }.editor?.time)
+      assertEquals(
+        expected = chapterTime(4.5.minutes),
+        actual = awaitState { it.editor?.kind == Bookmark.Kind.Quote }.editor?.time,
+      )
       viewModel.onEditorDone()
-      awaitState { it.editor == null && it.items.any { item -> item is BookmarkListItem.Row && item.bookmark.note != null } }
+      awaitState {
+        it.editor == null &&
+          it.items.any { item -> item is BookmarkListItem.Row && item.bookmark.note != null }
+      }
       val saved = bookmarkRepo.bookmarks.value.single()
       assertEquals(expected = 4.5.minutes.inWholeMilliseconds, actual = saved.time)
       assertEquals(expected = "Mira finds the signal", actual = saved.title)
@@ -232,13 +265,17 @@ class BookmarkViewModelTest {
       awaitState { it.totalCount == 0 }
       // advanceUntilIdle doesn't run the background collector
       scope.testScheduler.advanceTimeBy(1.minutes)
-      assertEquals<List<BookmarkViewEffect>>(expected = bookmarks.map { BookmarkViewEffect.Deleted(it) }, actual = shown)
+      assertEquals<List<BookmarkViewEffect>>(
+        expected = bookmarks.map { BookmarkViewEffect.Deleted(it) },
+        actual = shown,
+      )
     }
   }
 
   @Test
   fun `saving shows all kinds again, so the new bookmark is not filtered away`() {
-    bookmarkRepo.bookmarks.value = listOf(testBookmark(arrival, 1.minutes, kind = Bookmark.Kind.Favorite))
+    bookmarkRepo.bookmarks.value =
+      listOf(testBookmark(arrival, 1.minutes, kind = Bookmark.Kind.Favorite))
     val viewModel = viewModel()
     viewModel.test {
       awaitState { it.totalCount == 1 }
@@ -247,7 +284,9 @@ class BookmarkViewModelTest {
       viewModel.onSaveClick()
       val state = awaitState { it.editor != null && it.totalCount == 2 }
       assertNull(state.selectedCategory)
-      assertTrue(state.items.any { it is BookmarkListItem.Row && it.bookmark.id == state.editor?.id })
+      assertTrue(
+        state.items.any { it is BookmarkListItem.Row && it.bookmark.id == state.editor?.id },
+      )
     }
   }
 
@@ -288,24 +327,28 @@ class BookmarkViewModelTest {
     viewModel(lastPlaybackSpeed = 2F).test {
       // 5 of 20 minutes are left
       val state = awaitState { it.bookBar != null }
-      assertEquals(expected = formatTime(2.5.minutes.inWholeMilliseconds), actual = state.bookBar!!.remaining)
+      assertEquals(
+        expected = formatTime(2.5.minutes.inWholeMilliseconds),
+        actual = state.bookBar!!.remaining,
+      )
     }
   }
 
   @Test
-  fun `with the experimental playback persistence, the position is the player's`() {
-    val viewModel = viewModel(experimentalPlaybackPersistence = true)
+  fun `the position is the player's`() {
+    val viewModel = viewModel()
     viewModel.onSortChange(BookmarkSort.Story)
     viewModel.test {
       // the stored position: 5 minutes into the second of two 10 minute chapters
       awaitState { it.bookBar?.percent == 75 }
-      livePlaybackState.value = LivePlaybackState(
-        bookId = book.id,
-        chapterId = arrival.id,
-        positionMs = 2.minutes.inWholeMilliseconds,
-        isPlaying = true,
-        playbackSpeed = 1F,
-      )
+      livePlaybackState.value =
+        LivePlaybackState(
+          bookId = book.id,
+          chapterId = arrival.id,
+          positionMs = 2.minutes.inWholeMilliseconds,
+          isPlaying = true,
+          playbackSpeed = 1F,
+        )
       val state = awaitState { it.bookBar?.percent == 10 }
       assertTrue(state.playing)
       val youAreHere = state.items.filterIsInstance<BookmarkListItem.YouAreHere>().single()
@@ -328,17 +371,45 @@ class BookmarkViewModelTest {
   fun `clicking a bookmark jumps there and keeps playing`() {
     val bookmark = testBookmark(arrival, 2.minutes)
     bookmarkRepo.bookmarks.value = listOf(bookmark)
-    playStateManager.playState = PlayStateManager.PlayState.Playing
+    playStateManager.playState = PlayStateManager.PlayState.Playing(book.id)
     val viewModel = viewModel()
     viewModel.test {
       awaitState { it.totalCount == 1 }
       viewModel.onBookmarkClick(bookmark.id)
       scope.testScheduler.advanceUntilIdle()
       verify {
-        playerController.setPosition(2.minutes.inWholeMilliseconds, arrival.id, ListeningEvent.Type.BookmarkJump)
+        playerController.setPosition(
+          2.minutes.inWholeMilliseconds,
+          arrival.id,
+          ListeningEvent.Type.BookmarkJump,
+        )
         playerController.play()
         navigator.goBack()
       }
+    }
+  }
+
+  @Test
+  fun `clicking a bookmark while another book plays stops that book`() {
+    val bookmark = testBookmark(arrival, 2.minutes)
+    bookmarkRepo.bookmarks.value = listOf(bookmark)
+    playStateManager.playState = PlayStateManager.PlayState.Playing(BookId("other"))
+    currentBookStore = MemoryDataStore(BookId("other"))
+    val viewModel = viewModel()
+    viewModel.test {
+      assertFalse(awaitState { it.totalCount == 1 }.playing)
+      viewModel.onBookmarkClick(bookmark.id)
+      scope.testScheduler.advanceUntilIdle()
+      verifyOrder {
+        playerController.pauseIfCurrentBookDifferentFrom(book.id)
+        playerController.setPosition(
+          2.minutes.inWholeMilliseconds,
+          arrival.id,
+          ListeningEvent.Type.BookmarkJump,
+        )
+      }
+      verify(exactly = 0) { playerController.play() }
+      assertEquals(expected = book.id, actual = currentBookStore.data.first())
     }
   }
 
@@ -366,7 +437,8 @@ class BookmarkViewModelTest {
     }
 
     // as after process death: a new view model, with what the screen saved
-    val restored = SaveableStateRegistry(restoredValues = registry.performSave(), canBeSaved = { true })
+    val restored =
+      SaveableStateRegistry(restoredValues = registry.performSave(), canBeSaved = { true })
     viewModel(editBookmarkId = editBookmarkId).states(restored).test {
       assertNull(awaitState().editor)
       testScheduler.runCurrent()
@@ -394,6 +466,226 @@ class BookmarkViewModelTest {
       val editor = awaitState { it.editor?.canMoveEarlier == false }.editor!!
       assertEquals(expected = chapterTime(0.seconds), actual = editor.time)
       assertNull(editor.chapterName)
+    }
+  }
+
+  private fun tabsSeen(): List<String?> {
+    scope.testScheduler.runCurrent()
+    return tabsSeen.map { it["tab"] }
+  }
+
+  @Test
+  fun `player, the screen was last left on history, open bookmarks and history, history seen`() {
+    viewModel(historyTabOpenStore = MemoryDataStore(true)).test {
+      awaitState()
+      assertEquals(expected = listOf("history"), actual = tabsSeen())
+    }
+  }
+
+  @Test
+  fun `player, the screen was last left on bookmarks, open bookmarks and history, bookmarks seen`() {
+    viewModel(historyTabOpenStore = MemoryDataStore(false)).test {
+      awaitState()
+      assertEquals(expected = listOf("bookmarks"), actual = tabsSeen())
+    }
+  }
+
+  @Test
+  fun `bookmarks tab, switch to the history tab, history seen`() {
+    val viewModel = viewModel(historyTabOpenStore = MemoryDataStore(false))
+    viewModel.test {
+      awaitState()
+      viewModel.onTabChange(BookmarkTab.History)
+      awaitState { it.tab == BookmarkTab.History }
+      assertEquals(expected = listOf("bookmarks", "history"), actual = tabsSeen())
+    }
+  }
+
+  @Test
+  fun `history tab, switch to the bookmarks tab, bookmarks seen`() {
+    val viewModel = viewModel(historyTabOpenStore = MemoryDataStore(true))
+    viewModel.test {
+      awaitState()
+      viewModel.onTabChange(BookmarkTab.Bookmarks)
+      awaitState { it.tab == BookmarkTab.Bookmarks }
+      assertEquals(expected = listOf("history", "bookmarks"), actual = tabsSeen())
+    }
+  }
+
+  @Test
+  fun `the tab seen counts once when the same tab is tapped again`() {
+    val viewModel = viewModel(historyTabOpenStore = MemoryDataStore(true))
+    viewModel.test {
+      awaitState()
+      viewModel.onTabChange(BookmarkTab.History)
+      assertEquals(expected = listOf("history"), actual = tabsSeen())
+    }
+  }
+
+  @Test
+  fun `the screen comes back after a rotation, the tab seen counts once`() = scope.runTest {
+    val viewModel = viewModel(historyTabOpenStore = MemoryDataStore(true))
+    val firstComposition = Job(backgroundScope.coroutineContext[Job])
+    CoroutineScope(backgroundScope.coroutineContext + firstComposition)
+      .launchMolecule(RecompositionMode.Immediate) { viewModel.viewState() }
+      .test {
+        awaitState()
+        cancelAndIgnoreRemainingEvents()
+      }
+    testScheduler.runCurrent()
+
+    // a rotation keeps the view model, but composes its view state again
+    firstComposition.cancel()
+    backgroundScope
+      .launchMolecule(RecompositionMode.Immediate) { viewModel.viewState() }
+      .test {
+        awaitState()
+        cancelAndIgnoreRemainingEvents()
+      }
+
+    assertEquals(expected = listOf("history"), actual = tabsSeen())
+  }
+
+  @Test
+  fun `bookmark editor, change only the kind of a bookmark with an old note, details added without a note`() {
+    val bookmark = testBookmark(signal, 2.minutes, title = "Static")
+    bookmarkRepo.bookmarks.value = listOf(bookmark)
+    val viewModel = viewModel()
+    viewModel.test {
+      awaitState { it.totalCount == 1 }
+      viewModel.onBookmarkLongClick(bookmark.id)
+      awaitState { it.editor != null }
+      viewModel.onKindChange(Bookmark.Kind.Favorite)
+      awaitState { it.editor?.kind == Bookmark.Kind.Favorite }
+      viewModel.onEditorDone()
+      verify(exactly = 1) {
+        analytics.event("bookmark_details", mapOf("kind" to "favorite", "note" to "no"))
+      }
+    }
+  }
+
+  @Test
+  fun `bookmarks screen, tap save, bookmark saved from the bookmarks screen`() {
+    val viewModel = viewModel()
+    viewModel.test {
+      awaitState()
+      viewModel.onSaveClick()
+      awaitState { it.editor != null }
+      verify(exactly = 1) {
+        analytics.event("bookmark_saved", mapOf("from" to "bookmarks_screen"))
+      }
+    }
+  }
+
+  @Test
+  fun `bookmark editor, pick a kind, write a note, tap done, details added with the kind and that a note was written`() {
+    val viewModel = viewModel()
+    viewModel.test {
+      awaitState()
+      viewModel.onSaveClick()
+      awaitState { it.editor != null }
+      viewModel.onKindChange(Bookmark.Kind.Quote)
+      viewModel.onNoteChange("Mira finds the signal")
+      awaitState { it.editor?.kind == Bookmark.Kind.Quote }
+      viewModel.onEditorDone()
+      verify(exactly = 1) {
+        analytics.event("bookmark_details", mapOf("kind" to "quote", "note" to "yes"))
+      }
+    }
+  }
+
+  @Test
+  fun `bookmark details report each kind`() {
+    val viewModel = viewModel()
+    viewModel.test {
+      awaitState()
+      listOf(Bookmark.Kind.Note, Bookmark.Kind.Favorite, Bookmark.Kind.Quote, Bookmark.Kind.Revisit)
+        .forEach { kind ->
+          viewModel.onSaveClick()
+          awaitState { it.editor != null }
+          viewModel.onKindChange(kind)
+          viewModel.onNoteChange("A note")
+          awaitState { it.editor.let { editor -> editor?.kind == kind && editor.note == "A note" } }
+          viewModel.onEditorDone()
+          awaitState { it.editor == null }
+        }
+      val details = mutableListOf<Map<String, String>>()
+      verify { analytics.event("bookmark_details", capture(details)) }
+      assertEquals(
+        expected = listOf("note", "favorite", "quote", "revisit"),
+        actual = details.map { it["kind"] },
+      )
+    }
+  }
+
+  @Test
+  fun `bookmark editor, tap done without a change, nothing`() {
+    val viewModel = viewModel()
+    viewModel.test {
+      awaitState()
+      viewModel.onSaveClick()
+      awaitState { it.editor != null }
+      viewModel.onEditorDone()
+      scope.testScheduler.advanceUntilIdle()
+      verify(exactly = 0) { analytics.event("bookmark_details", any()) }
+    }
+  }
+
+  @Test
+  fun `bookmark editor, clear the note, tap done, nothing`() {
+    val bookmark = testBookmark(signal, 2.minutes, title = "Static")
+    bookmarkRepo.bookmarks.value = listOf(bookmark)
+    val viewModel = viewModel()
+    viewModel.test {
+      awaitState { it.totalCount == 1 }
+      viewModel.onBookmarkLongClick(bookmark.id)
+      awaitState { it.editor != null }
+      viewModel.onNoteChange("")
+      awaitState { it.editor?.note == "" }
+      viewModel.onEditorDone()
+      scope.testScheduler.advanceUntilIdle()
+      assertNull(bookmarkRepo.bookmarks.value.single().title)
+      verify(exactly = 0) { analytics.event("bookmark_details", any()) }
+    }
+  }
+
+  @Test
+  fun `audiobookshelf, a bookmark from another device arrives, nothing`() {
+    viewModel().test {
+      awaitState()
+      bookmarkRepo.bookmarks.value = listOf(testBookmark(signal, 2.minutes, title = "Static"))
+      awaitState { it.totalCount == 1 }
+      scope.testScheduler.runCurrent()
+      verify(exactly = 0) { analytics.event(neq("bookmarks_tab"), any()) }
+    }
+  }
+
+  @Test
+  fun `bookmarks screen, playing, tap a bookmark, jumped to a bookmark`() {
+    val bookmark = testBookmark(arrival, 2.minutes)
+    bookmarkRepo.bookmarks.value = listOf(bookmark)
+    playStateManager.playState = PlayStateManager.PlayState.Playing(book.id)
+    val viewModel = viewModel()
+    viewModel.test {
+      awaitState { it.totalCount == 1 }
+      viewModel.onBookmarkClick(bookmark.id)
+      scope.testScheduler.advanceUntilIdle()
+      verify(exactly = 1) { analytics.event("bookmark_jump") }
+      verify { playerController.play() }
+    }
+  }
+
+  @Test
+  fun `bookmarks screen, paused, tap a bookmark, jumped to a bookmark, still paused`() {
+    val bookmark = testBookmark(arrival, 2.minutes)
+    bookmarkRepo.bookmarks.value = listOf(bookmark)
+    val viewModel = viewModel()
+    viewModel.test {
+      awaitState { it.totalCount == 1 }
+      viewModel.onBookmarkClick(bookmark.id)
+      scope.testScheduler.advanceUntilIdle()
+      verify(exactly = 1) { analytics.event("bookmark_jump") }
+      verify(exactly = 0) { playerController.play(any()) }
     }
   }
 }

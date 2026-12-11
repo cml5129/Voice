@@ -1,13 +1,13 @@
 package voice.core.summaries
 
-import voice.core.data.Book
-import voice.core.data.ChapterId
-import voice.core.data.ListeningEvent
-import voice.core.transcript.sections
 import java.time.Instant
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.time.Duration.Companion.minutes
+import voice.core.data.Book
+import voice.core.data.ChapterId
+import voice.core.data.ListeningEvent
+import voice.core.transcript.sections
 
 public enum class SummaryKind {
   Chapter,
@@ -77,8 +77,8 @@ public fun Book.halfHourParts(): List<SummaryPart> {
 }
 
 /**
- * The listening sessions of this book, newest first. A session ends at a pause of 30 minutes or more, and where the
- * listener fell asleep. [nowMillis] ends a session that is still playing.
+ * The listening sessions of this book, newest first. A session ends at a pause of 30 minutes or
+ * more, and where the listener fell asleep. [nowMillis] ends a session that is still playing.
  */
 public fun Book.sessionParts(
   events: List<ListeningEvent>,
@@ -103,39 +103,46 @@ public fun Book.sessionParts(
       sessions.last() += event
     }
   }
-  return sessions.mapIndexedNotNull { index, session ->
-    val first = session.first()
-    val asleep = session.firstOrNull { it.type == ListeningEvent.Type.FellAsleep }
-    val last = asleep ?: session.last()
-    val stillPlaying = asleep == null && index == sessions.lastIndex && last.type == ListeningEvent.Type.Play
-    val endedAt = if (stillPlaying) max(nowMillis, last.atMillis) else last.atMillis
-    val end = if (stillPlaying) {
-      this.position
-    } else {
-      positionOf(last.toChapterId, last.toTime) ?: positionOf(last.chapterId, last.time)
-    } ?: return@mapIndexedNotNull null
-    val earliest = session.takeWhile { it !== asleep }
-      .ifEmpty { listOf(first) }
-      .mapNotNull { positionOf(it.chapterId, it.time) }
-      .minOrNull() ?: return@mapIndexedNotNull null
-    // a slip to the start of the book would make the session look far longer than it was
-    val start = max(earliest, end - ((endedAt - first.atMillis) * FASTEST_SPEED).toLong())
-    if (end - start < MIN_SESSION_MS) return@mapIndexedNotNull null
-    SummaryPart(
-      kind = SummaryKind.Session,
-      key = "session:${first.id}",
-      startMs = start,
-      endMs = end,
-      startedAt = Instant.ofEpochMilli(first.atMillis),
-    )
-  }.asReversed().take(MAX_SESSIONS)
+  return sessions
+    .mapIndexedNotNull { index, session ->
+      val first = session.first()
+      val asleep = session.firstOrNull { it.type == ListeningEvent.Type.FellAsleep }
+      val last = asleep ?: session.last()
+      val stillPlaying =
+        asleep == null && index == sessions.lastIndex && last.type == ListeningEvent.Type.Play
+      val endedAt = if (stillPlaying) max(nowMillis, last.atMillis) else last.atMillis
+      val end =
+        if (stillPlaying) {
+          this.position
+        } else {
+          positionOf(last.toChapterId, last.toTime) ?: positionOf(last.chapterId, last.time)
+        } ?: return@mapIndexedNotNull null
+      val earliest =
+        session
+          .takeWhile { it !== asleep }
+          .ifEmpty { listOf(first) }
+          .mapNotNull { positionOf(it.chapterId, it.time) }
+          .minOrNull() ?: return@mapIndexedNotNull null
+      // a slip to the start of the book would make the session look far longer than it was
+      val start = max(earliest, end - ((endedAt - first.atMillis) * FASTEST_SPEED).toLong())
+      if (end - start < MIN_SESSION_MS) return@mapIndexedNotNull null
+      SummaryPart(
+        kind = SummaryKind.Session,
+        key = "session:${first.id}",
+        startMs = start,
+        endMs = end,
+        startedAt = Instant.ofEpochMilli(first.atMillis),
+      )
+    }
+    .asReversed()
+    .take(MAX_SESSIONS)
 }
 
 private const val COMBINED_PREFIX = "combined:"
 
 /**
- * One part from the start of the earlier of two sessions to the end of the later, with everything in between: the
- * listener picks only the first and the last.
+ * One part from the start of the earlier of two sessions to the end of the later, with everything
+ * in between: the listener picks only the first and the last.
  */
 public fun combinedPart(
   first: SummaryPart,
@@ -145,20 +152,24 @@ public fun combinedPart(
 private fun combinedPart(
   startMs: Long,
   endMs: Long,
-) = SummaryPart(
-  kind = SummaryKind.Combined,
-  key = "$COMBINED_PREFIX$startMs-$endMs",
-  startMs = startMs,
-  endMs = endMs,
-)
+) =
+  SummaryPart(
+    kind = SummaryKind.Combined,
+    key = "$COMBINED_PREFIX$startMs-$endMs",
+    startMs = startMs,
+    endMs = endMs,
+  )
 
 /** The combined parts among saved summary [keys], latest in the book first. */
-public fun combinedParts(keys: Collection<String>): List<SummaryPart> = keys
-  .filter { it.startsWith(COMBINED_PREFIX) }
-  .mapNotNull { key ->
-    val (start, end) = key.removePrefix(COMBINED_PREFIX).split('-').takeIf { it.size == 2 } ?: return@mapNotNull null
-    val startMs = start.toLongOrNull() ?: return@mapNotNull null
-    val endMs = end.toLongOrNull()?.takeIf { it > startMs } ?: return@mapNotNull null
-    combinedPart(startMs, endMs)
-  }
-  .sortedWith(compareByDescending<SummaryPart> { it.endMs }.thenByDescending { it.startMs })
+public fun combinedParts(keys: Collection<String>): List<SummaryPart> =
+  keys
+    .filter { it.startsWith(COMBINED_PREFIX) }
+    .mapNotNull { key ->
+      val (start, end) =
+        key.removePrefix(COMBINED_PREFIX).split('-').takeIf { it.size == 2 }
+          ?: return@mapNotNull null
+      val startMs = start.toLongOrNull() ?: return@mapNotNull null
+      val endMs = end.toLongOrNull()?.takeIf { it > startMs } ?: return@mapNotNull null
+      combinedPart(startMs, endMs)
+    }
+    .sortedWith(compareByDescending<SummaryPart> { it.endMs }.thenByDescending { it.startMs })

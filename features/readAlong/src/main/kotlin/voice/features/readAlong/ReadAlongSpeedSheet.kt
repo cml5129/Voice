@@ -23,17 +23,18 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import voice.core.strings.R
-import voice.core.ui.icons.VoiceIcons
 import java.text.DecimalFormat
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import voice.core.strings.R
+import voice.core.ui.R as UiR
 
 private const val MIN_SPEED = 0.5F
 private const val MAX_SPEED = 2.5F
@@ -45,7 +46,8 @@ private val SPEED_PRESETS = listOf(1F, 1.1F, 1.2F, 1.3F, 1.5F)
 internal fun formatSpeed(speed: Float): String = DecimalFormat("0.0#").format(speed) + "×"
 
 /**
- * Picks the read-along speed. It is its own speed: the book keeps its listening speed for when the screen is left.
+ * Picks the read-along speed. It is its own speed: the book keeps its listening speed for when the
+ * screen is left.
  */
 @Composable
 internal fun ReadAlongSpeedSheet(
@@ -58,10 +60,7 @@ internal fun ReadAlongSpeedSheet(
     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
   ) {
     Column(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 24.dp)
-        .padding(bottom = 32.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
       Text(
@@ -90,12 +89,13 @@ internal fun ReadAlongSpeedSheet(
           onClick = { onSpeedChange((speed - SPEED_STEP).snapToStep()) },
           enabled = speed > MIN_SPEED,
         ) {
-          Icon(VoiceIcons.Remove, contentDescription = stringResource(R.string.playback_speed_decrease))
+          Icon(
+            painterResource(UiR.drawable.ic_remove),
+            contentDescription = stringResource(R.string.playback_speed_decrease),
+          )
         }
         Slider(
-          modifier = Modifier
-            .weight(1F)
-            .padding(horizontal = 12.dp),
+          modifier = Modifier.weight(1F).padding(horizontal = 12.dp),
           value = speed.coerceIn(MIN_SPEED, MAX_SPEED),
           valueRange = MIN_SPEED..MAX_SPEED,
           onValueChange = { onSpeedChange(it.snapToStep()) },
@@ -104,7 +104,10 @@ internal fun ReadAlongSpeedSheet(
           onClick = { onSpeedChange((speed + SPEED_STEP).snapToStep()) },
           enabled = speed < MAX_SPEED,
         ) {
-          Icon(VoiceIcons.Add, contentDescription = stringResource(R.string.playback_speed_increase))
+          Icon(
+            painterResource(UiR.drawable.ic_add),
+            contentDescription = stringResource(R.string.playback_speed_increase),
+          )
         }
       }
       Spacer(Modifier.height(16.dp))
@@ -116,14 +119,13 @@ internal fun ReadAlongSpeedSheet(
           ToggleButton(
             checked = abs(speed - preset) < 0.01F,
             onCheckedChange = { onSpeedChange(preset) },
-            modifier = Modifier
-              .weight(1F)
-              .semantics { role = Role.RadioButton },
-            shapes = when (index) {
-              0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-              SPEED_PRESETS.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-              else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-            },
+            modifier = Modifier.weight(1F).semantics { role = Role.RadioButton },
+            shapes =
+              when (index) {
+                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                SPEED_PRESETS.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+              },
           ) {
             Text(DecimalFormat("0.0#").format(preset), maxLines = 1)
           }

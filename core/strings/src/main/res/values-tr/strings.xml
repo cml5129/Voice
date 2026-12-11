@@ -58,6 +58,7 @@
     <string name="audiobookshelf.status.needs_login">Sunucu yeniden oturum açmanızı istiyor</string>
     <string name="audiobookshelf.status.offline">Sunucuya şu anda ulaşılamıyor. İndirilen kitaplar yine de oynatılabilir.</string>
     <string name="audiobookshelf.status.syncing">Eşitleniyor…</string>
+    <string name="author.wikipedia">Vikipedi\'de devamını oku</string>
     <string name="book.category.action.mark_completed">Tamamlandı olarak işaretle</string>
     <string name="book.category.action.mark_current">Dinleniyor olarak işaretle</string>
     <string name="book.category.action.mark_not_started">Henüz başlanmadı olarak işaretle</string>
@@ -73,10 +74,17 @@
     <string name="book.download.stop">İndirmeyi durdur</string>
     <string name="book.download.waiting_for_connection">Bağlantı bekleniyor</string>
     <string name="book.download.waiting_for_wifi">Wi-Fi bekleniyor</string>
+    <string name="book.edit.author.label">Yazar</string>
     <string name="book.edit.cover.file">Dosyalardan kapak</string>
     <string name="book.edit.cover.internet">İnternetten kitap kapağı</string>
-    <string name="book.edit.name.label">Ad</string>
-    <string name="book.edit.rename">Yeniden adlandır</string>
+    <string name="book.edit.part.label">Cilt</string>
+    <string name="book.edit.series.label">Seri</string>
+    <string name="book.edit.server.failed">Sunucunuza kaydedilemedi. Tekrar deneyin.</string>
+    <string name="book.edit.server.not_allowed">Sunucudaki hesabınız kitapları değiştiremez.</string>
+    <string name="book.edit.title.label">Başlık</string>
+    <string name="book.hide">Kitaplıktan gizle</string>
+    <string name="book.select">Seç</string>
+    <string name="book.show">Kitaplıkta göster</string>
     <string name="book.source.device">Bu cihazda</string>
     <string name="book.source.server_downloaded">%s · indirildi</string>
     <string name="bookmark.action.add_note">Not ekle</string>
@@ -123,7 +131,6 @@
     <string name="common.action.save">Kaydet</string>
     <string name="common.dialog.cancel">İptal</string>
     <string name="common.dialog.confirm">Ayarla</string>
-    <string name="common.dialog.ok">Tamam</string>
     <string name="common.error.generic.message">Bir şeyler ters gitti 😢</string>
     <string name="common.error.generic.retry">Tekrar dene</string>
     <string name="cover.crop.hint">Taşımak için sürükleyin; boyutlandırmak için sıkıştırın veya bir köşeyi sürükleyin.</string>
@@ -146,8 +153,14 @@
     <string name="folder.add.action.audiobookshelf">Audiobookshelf\'e bağlan</string>
     <string name="folder.add.action.file">Bunun yerine tek bir dosya ekle</string>
     <string name="folder.add.action.folder">Klasör seç</string>
+    <string name="folder.add.help.answer.no_files">Henüz sesli kitabım yok</string>
+    <string name="folder.add.help.answer.not_found">Bulamıyorum</string>
+    <string name="folder.add.help.answer.other_app">Başka bir uygulamadalar</string>
     <string name="folder.add.help.computer">Sesli kitaplarınız hâlâ bilgisayarınızda mı? Önce onları telefonunuza kopyalayın, örneğin Audiobooks klasörüne.</string>
     <string name="folder.add.help.download">Android, uygulamaların Download klasörünü doğrudan açmasına izin vermez. İçindeki bir klasörü seçin.</string>
+    <string name="folder.add.help.no_files">Voice, telefonunuzdaki sesli kitap dosyalarını oynatır. LibriVox\'ta indirebileceğiniz binlerce ücretsiz sesli kitap var.</string>
+    <string name="folder.add.help.other_app">Audible veya Spotify gibi uygulamalardaki kitaplar yalnızca o uygulamalarda oynatılabilir. Voice ise MP3 veya M4B gibi sesli kitap dosyalarını oynatır.</string>
+    <string name="folder.add.help.survey">Daha fazlasını anlat</string>
     <string name="folder.add.help.title">Sesli kitaplarınızı bulamadınız mı?</string>
     <string name="folder.add.no_picker.message">Voice, sesli kitaplarınızı Android\'in dosya seçicisiyle açar. Dosya seçici olmadan klasörlerinizi veya dosyalarınızı açamaz.</string>
     <string name="folder.add.no_picker.title">Bu cihazda dosya seçici yok</string>
@@ -227,7 +240,13 @@
     <string name="history.source.unplugged">Ses bağlantısı kesildi</string>
     <string name="history.source.watch">Akıllı saat</string>
     <string name="history.source.widget">Widget</string>
+    <plurals name="library.author.series_count">
+        <item quantity="one">%d seri</item>
+        <item quantity="other">%d seri</item>
+    </plurals>
     <string name="library.book.downloading">İndiriliyor</string>
+    <string name="library.book.hidden">Gizli</string>
+    <string name="library.book.hidden.message">%1$s gizlendi</string>
     <string name="library.book.offline">Çevrimdışı kullanılamaz</string>
     <string name="library.category.completed.title">Tamamlandı</string>
     <string name="library.category.current.title">Dinleniyor</string>
@@ -237,9 +256,14 @@
     <string name="library.empty.title">Sesli kitap bulunamadı</string>
     <string name="library.empty.message">Voice, klasörlerinizde hiç sesli kitap bulamıyor. Dosyaların hâlâ yerinde olup olmadığını kontrol edin veya bir klasör ekleyin.</string>
     <string name="library.empty.action">Klasörleri göster</string>
+    <string name="library.filter">Filtrele</string>
+    <string name="library.filter.group_by">Grupla</string>
+    <string name="library.filter.group_by.author">Yazar</string>
+    <string name="library.filter.group_by.series">Seri</string>
+    <string name="library.filter.hidden_books">Gizli kitaplar</string>
+    <string name="library.filter.not_downloaded">İndirilmemiş</string>
+    <string name="library.filter.show">Göster</string>
     <string name="library.folders.title">Sesli kitap klasörleri</string>
-    <string name="library.folders.moved.dialog.title">Sesli kitap klasörleri taşındı</string>
-    <string name="library.folders.moved.dialog.message">Sesli kitap klasörlerini artık Ayarlar\'da yönetebilirsiniz.</string>
     <string name="library.folders.no_access">Erişim yok</string>
     <string name="library.folders.no_access.action">Erişime izin ver</string>
     <string name="library.folders.no_access.badge">Klasörlerinize yeniden erişim izni verin</string>
@@ -251,7 +275,12 @@
         <item quantity="one">%d kitap devam ediyor</item>
         <item quantity="other">%d kitap devam ediyor</item>
     </plurals>
-    <string name="library.search.browse.title">Göz at</string>
+    <string name="library.header.listened_this_week">Bu hafta %s</string>
+    <plurals name="library.hidden_books">
+        <item quantity="one">%d gizli kitap</item>
+        <item quantity="other">%d gizli kitap</item>
+    </plurals>
+    <string name="library.no_author">Yazar yok</string>
     <plurals name="library.search.browse.book_count">
         <item quantity="one">%d kitap</item>
         <item quantity="other">%d kitap</item>
@@ -260,28 +289,42 @@
         <item quantity="one">%d tamamlandı</item>
         <item quantity="other">%d tamamlandı</item>
     </plurals>
-    <plurals name="library.search.browse.in_progress">
-        <item quantity="one">%d devam ediyor</item>
-        <item quantity="other">%d devam ediyor</item>
-    </plurals>
     <string name="library.search.clear">Aramayı temizle</string>
-    <string name="library.search.field.all">Tümü</string>
-    <string name="library.search.field.authors">Yazarlar</string>
-    <string name="library.search.field.genres">Türler</string>
-    <string name="library.search.field.narrators">Seslendirenler</string>
-    <string name="library.search.field.series">Seriler</string>
-    <string name="library.search.field.titles">Başlıklar</string>
     <string name="library.search.hint">Kitaplığınızda arayın</string>
+    <string name="library.search.match.chapter">Bölüm · %s</string>
     <string name="library.search.match.genre">Tür · %s</string>
     <string name="library.search.match.narrator">Seslendiren: %s</string>
     <string name="library.search.match.series">Seri · %s</string>
     <string name="library.search.no_results.folders_hint">Listede yok mu? Klasörü henüz Voice\'a eklenmemiş olabilir.</string>
-    <string name="library.search.no_results.message">Başlıklar, yazarlar, seslendirenler, seriler ve türler içinde arama yapılır.</string>
-    <string name="library.search.no_results.search_everything">Her yerde ara</string>
+    <string name="library.search.no_results.message">Başlıklar, yazarlar, seslendirenler, seriler, türler ve bölümler içinde arama yapılır.</string>
     <string name="library.search.no_results.title">“%s” ile eşleşen kitap yok</string>
     <string name="library.search.recent.clear_all">Tümünü temizle</string>
     <string name="library.search.recent.remove">Kaldır: %s</string>
     <string name="library.search.recent.title">Son aramalar</string>
+    <plurals name="library.selection.author_saved">
+        <item quantity="one">%d kitabın yazarı güncellendi</item>
+        <item quantity="other">%d kitabın yazarı güncellendi</item>
+    </plurals>
+    <plurals name="library.selection.count">
+        <item quantity="one">%d seçildi</item>
+        <item quantity="other">%d seçildi</item>
+    </plurals>
+    <plurals name="library.selection.hidden">
+        <item quantity="one">%d kitap gizlendi</item>
+        <item quantity="other">%d kitap gizlendi</item>
+    </plurals>
+    <string name="library.selection.hide">Gizle</string>
+    <string name="library.selection.select_all">Tümünü seç</string>
+    <plurals name="library.selection.series_saved">
+        <item quantity="one">%d kitabın serisi güncellendi</item>
+        <item quantity="other">%d kitabın serisi güncellendi</item>
+    </plurals>
+    <plurals name="library.selection.server_failed">
+        <item quantity="one">%d kitap sunucunuza kaydedilemedi</item>
+        <item quantity="other">%d kitap sunucunuza kaydedilemedi</item>
+    </plurals>
+    <string name="library.selection.show">Göster</string>
+    <string name="library.series.hidden.message">%1$s gizlendi</string>
     <string name="library.storage_permission_bug.action">İzin ver</string>
     <string name="library.storage_permission_bug.message">Belirli cihazlarda, bir sistem uygulamasının harici depolamaya erişim için gerekli izni yoktur. Bu erişim, Voice\'un sesli kitaplarınızı okuyabilmesi için gereklidir.</string>
     <string name="library.storage_permission_bug.title">İzin gerekli</string>
@@ -289,6 +332,93 @@
     <string name="library.survey.message">Birkaç kısa soru, sırada ne olacağına karar vermeye yardımcı olur.</string>
     <string name="library.survey.open">Ankete katıl</string>
     <string name="library.survey.title">Voice\'u birlikte şekillendirelim</string>
+    <string name="listening_stats.all_time">Tüm zamanlar</string>
+    <string name="listening_stats.books_finished">Biten kitaplar</string>
+    <string name="listening_stats.change.less_month">geçen aydan daha az</string>
+    <string name="listening_stats.change.less_month_before">önceki aydan daha az</string>
+    <string name="listening_stats.change.less_week">geçen haftadan daha az</string>
+    <string name="listening_stats.change.less_week_before">önceki haftadan daha az</string>
+    <string name="listening_stats.change.less_year">geçen yıldan daha az</string>
+    <string name="listening_stats.change.less_year_before">önceki yıldan daha az</string>
+    <string name="listening_stats.change.more_month">geçen aydan daha fazla</string>
+    <string name="listening_stats.change.more_month_before">önceki aydan daha fazla</string>
+    <string name="listening_stats.change.more_week">geçen haftadan daha fazla</string>
+    <string name="listening_stats.change.more_week_before">önceki haftadan daha fazla</string>
+    <string name="listening_stats.change.more_year">geçen yıldan daha fazla</string>
+    <string name="listening_stats.change.more_year_before">önceki yıldan daha fazla</string>
+    <string name="listening_stats.counts_since">Voice %s tarihinden beri sayıyor.</string>
+    <plurals name="listening_stats.days">
+        <item quantity="one">%d günde</item>
+        <item quantity="other">%d günde</item>
+    </plurals>
+    <plurals name="listening_stats.days_of">
+        <item quantity="one">%2$d günün %1$d gününde</item>
+        <item quantity="other">%2$d günün %1$d gününde</item>
+    </plurals>
+    <string name="listening_stats.earlier">Daha önce</string>
+    <string name="listening_stats.empty">Henüz burada bir şey yok. Oynatmaya başlayın, burası dolsun.</string>
+    <string name="listening_stats.forecast.date">Bu tempoyla %s tarihinde bitirirsiniz</string>
+    <string name="listening_stats.forecast.left">%s kaldı</string>
+    <string name="listening_stats.forecast.today">Bu tempoyla bugün bitirirsiniz</string>
+    <string name="listening_stats.forecast.tomorrow">Bu tempoyla yarın bitirirsiniz</string>
+    <string name="listening_stats.forecast.weekday">Bu tempoyla %s günü bitirirsiniz</string>
+    <string name="listening_stats.later">Daha sonra</string>
+    <string name="listening_stats.longest.date">%s</string>
+    <string name="listening_stats.longest.month">%s ayında</string>
+    <string name="listening_stats.longest.weekday">%s günü</string>
+    <string name="listening_stats.month">Ay</string>
+    <string name="listening_stats.most_listened">En çok dinlenen</string>
+    <string name="listening_stats.name.afternoon">Öğleden sonraları dinliyorsunuz</string>
+    <string name="listening_stats.name.afternoon_reason">Öğleden sonra dinleme payınız: %s</string>
+    <string name="listening_stats.name.audiomaniac">Bir dinleme tutkunusunuz</string>
+    <string name="listening_stats.name.audiomaniac_reason">Ortalama bir günde %s</string>
+    <string name="listening_stats.name.commuter">Yolda dinliyorsunuz</string>
+    <string name="listening_stats.name.commuter_reason">Hafta içi sabahları ve akşamüstleri</string>
+    <string name="listening_stats.name.early_bird">Erkenci bir kuşsunuz</string>
+    <string name="listening_stats.name.early_bird_reason">Sabah 9\'dan önce dinleme payınız: %s</string>
+    <string name="listening_stats.name.evening">Akşamları dinliyorsunuz</string>
+    <string name="listening_stats.name.evening_reason">Akşam dinleme payınız: %s</string>
+    <string name="listening_stats.name.habit">Alışkanlıklarınıza bağlısınız</string>
+    <string name="listening_stats.name.habit_reason">Her gün dinlediniz</string>
+    <string name="listening_stats.name.juggler">Kitaplar arasında mekik dokuyorsunuz</string>
+    <plurals name="listening_stats.name.juggler_reason">
+        <item quantity="one">Aynı anda %d kitap</item>
+        <item quantity="other">Aynı anda %d kitap</item>
+    </plurals>
+    <string name="listening_stats.name.marathon">Maraton gibi dinliyorsunuz</string>
+    <string name="listening_stats.name.marathon_reason">Aralıksız %s</string>
+    <string name="listening_stats.name.morning">Sabahları dinliyorsunuz</string>
+    <string name="listening_stats.name.morning_reason">Sabah dinleme payınız: %s</string>
+    <string name="listening_stats.name.night_owl">Bir gece kuşusunuz</string>
+    <string name="listening_stats.name.night_owl_reason">Gece dinleme payınız: %s</string>
+    <string name="listening_stats.name.speedster">Gaza basıyorsunuz</string>
+    <string name="listening_stats.name.speedster_reason">%s hızında dinliyorsunuz</string>
+    <string name="listening_stats.name.weekend">Hafta sonları dinliyorsunuz</string>
+    <string name="listening_stats.name.weekend_reason">Cumartesi ve pazar dinleme payınız: %s</string>
+    <string name="listening_stats.part.afternoon">Öğleden sonra</string>
+    <string name="listening_stats.part.evening">Akşam</string>
+    <string name="listening_stats.part.morning">Sabah</string>
+    <string name="listening_stats.part.night">Gece</string>
+    <string name="listening_stats.saved_at">%s hızıyla kazanıldı</string>
+    <plurals name="listening_stats.streak.days">
+        <item quantity="one">%d gün</item>
+        <item quantity="other">%d gün</item>
+    </plurals>
+    <string name="listening_stats.streak.longest">en uzun seriniz</string>
+    <plurals name="listening_stats.streak.row">
+        <item quantity="one">üst üste. En uzun seri: %d gün</item>
+        <item quantity="other">üst üste. En uzun seri: %d gün</item>
+    </plurals>
+    <string name="listening_stats.streak.row_longest">üst üste, en uzun seriniz</string>
+    <string name="listening_stats.stretch">aralıksız</string>
+    <string name="listening_stats.this_month">Bu ay</string>
+    <string name="listening_stats.this_week">Bu hafta</string>
+    <string name="listening_stats.this_year">Bu yıl</string>
+    <string name="listening_stats.title">Dinlemeleriniz</string>
+    <string name="listening_stats.week">Hafta</string>
+    <string name="listening_stats.when">Ne zaman dinliyorsunuz</string>
+    <string name="listening_stats.year">Yıl</string>
+    <string name="listening_stats.your_day">sizin gününüz</string>
     <string name="media_session.library.recent">Son açılanlar</string>
     <string name="media_session.library.root">Tüm sesli kitaplar</string>
     <string name="morning_check.channel">Sabah sorusu</string>
@@ -328,6 +458,12 @@
     <string name="playback.jump_back.chapter">Böl. %1$d · %2$s konumuna dön</string>
     <string name="playback.option.skip_silence">Sessizliği geç</string>
     <string name="playback.option.volume_boost">Ses yükseltme</string>
+    <string name="playback.seek_bar">Konum</string>
+    <string name="playback.seek_bar.position">%1$s, toplam %2$s</string>
+    <plurals name="playback.seek_bar.position_minutes">
+        <item quantity="one">%1$d dakika, toplam %2$s</item>
+        <item quantity="other">%1$d dakika, toplam %2$s</item>
+    </plurals>
     <string name="playback.speed.decrease">Daha yavaş</string>
     <string name="playback.speed.increase">Daha hızlı</string>
     <string name="playback.speed.title">Oynatma hızı</string>
@@ -356,6 +492,21 @@
     <string name="review.prompt.stat.hours">Dinlenen saatler</string>
     <string name="review.prompt.thanks.message">Google Play\'e yönlendiriliyorsunuz…</string>
     <string name="review.prompt.thanks.title">Teşekkürler!</string>
+    <string name="series.continue">Devam et</string>
+    <string name="series.continue_book">Kitap %s ile devam et</string>
+    <string name="series.mark_completed">Tamamlandı olarak işaretle</string>
+    <plurals name="series.mark_completed.confirm">
+        <item quantity="one">%d kitapta kaldığınız yeri kaybedersiniz.</item>
+        <item quantity="other">%d kitapta kaldığınız yeri kaybedersiniz.</item>
+    </plurals>
+    <string name="series.mark_not_started">Henüz başlanmadı olarak işaretle</string>
+    <plurals name="series.mark_not_started.confirm">
+        <item quantity="one">%d kitaptaki ilerlemenizi kaybedersiniz.</item>
+        <item quantity="other">%d kitaptaki ilerlemenizi kaybedersiniz.</item>
+    </plurals>
+    <string name="series.start">Başla</string>
+    <string name="series.start_book">Kitap %s ile başla</string>
+    <string name="series.up_next">Sıradaki</string>
     <string name="settings.about.app_version.title">Uygulama sürümü</string>
     <string name="settings.action.open">Ayarlar</string>
     <string name="settings.analytics_consent.description">Uygulamayı iyileştirmeye katkı sağlaması için anonim kullanım verileri toplanmasına izin ver</string>
@@ -458,6 +609,9 @@
     <string name="support.badge.tip_jar">Bahşiş kavanozu</string>
     <string name="support.badges.title">Rozetiniz, destek olduğunuz her ay büyür</string>
     <string name="support.action.donate_kofi">Ko-fi üzerinden bağış yap</string>
+    <string name="support.card.book.message">Voice ücretsiz ve reklamsız. Sizin gibi dinleyiciler sayesinde de öyle kalıyor.</string>
+    <string name="support.card.letter.action">Paul\'a bir çay ısmarla</string>
+    <string name="support.card.letter.message">Voice\'u tek başıma geliştiriyorum ve ücretsiz, reklamsız tutuyorum. Sizin için bir bardak çay değerindeyse devam etmeme yardımcı olur.</string>
     <string name="support.description.maintenance">Voice ücretsiz, açık kaynaklıdır ve tek bir geliştirici tarafından sürdürülür.</string>
     <string name="support.description.monthly">Aylık destek, sadece bir sonraki düzeltmeyi değil, bir sonraki sürümü planlamamı sağlıyor.</string>
     <string name="support.fine_print">Bu bir teşekkür: hiçbir şeyin kilidini açmaz. Google Play\'den istediğiniz zaman iptal edebilirsiniz.</string>
@@ -476,6 +630,7 @@
     <string name="support.price.monthly">Ayda %1$s</string>
     <string name="support.price.yearly">Yılda %1$s</string>
     <string name="support.price.once">Tek seferlik %1$s</string>
+    <string name="support.supporter.count">%1$d\'den fazla dinleyici Voice\'u destekledi</string>
     <string name="support.supporter.since">%1$s tarihinden beri destekçi</string>
     <string name="support.supporter.title">Bir destekçisiniz</string>
     <string name="support.thank_you.action">Dinlemeye dön</string>
@@ -495,7 +650,7 @@
     <string name="sleep_timer.dialog.action.decrement">Daha kısa</string>
     <string name="sleep_timer.dialog.action.increment">Daha uzun</string>
     <string name="sleep_timer.dialog.minutes_short">dk</string>
-    <string name="sleep_timer.dialog.shake_hint">Zamanlayıcıyı yeniden başlatmak için süre dolduktan hemen sonra telefonunuzu sallayın.</string>
+    <string name="sleep_timer.dialog.shake_hint">Zamanlayıcıyı yeniden başlatmak için ses azalırken telefonunuzu sallayın ya da hemen ardından oynatmaya devam edin.</string>
     <string name="sleep_timer.dialog.title">Uyku zamanlayıcısı</string>
     <string name="sleep_timer.end_of_chapter">Bölüm sonu</string>
     <string name="sleep_timer.rewind.dismiss">Geri sarma</string>

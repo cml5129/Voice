@@ -3,7 +3,6 @@
 package voice.features.bookOverview.search
 
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,12 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -43,18 +40,22 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import java.text.NumberFormat
+import voice.core.data.BookCategory
 import voice.core.data.BookId
 import voice.core.search.BookSearchField
+import voice.core.strings.R as StringsR
 import voice.core.ui.PlayButton
+import voice.core.ui.R as UiR
 import voice.core.ui.VoiceTheme
+import voice.core.ui.authorSharedBoundsModifier
 import voice.core.ui.bookText
-import voice.core.ui.icons.VoiceIcons
 import voice.core.ui.playButtonSharedElementModifier
 import voice.core.ui.segmentedShape
-import voice.features.bookOverview.overview.BookOverviewCategory
+import voice.features.bookOverview.views.AuthorCovers
 import voice.features.bookOverview.views.BookCover
-import java.text.NumberFormat
-import voice.core.strings.R as StringsR
+import voice.features.bookOverview.views.HiddenLabel
+import voice.features.bookOverview.views.SeriesCover
 
 @Composable
 internal fun SearchResults(
@@ -68,15 +69,6 @@ internal fun SearchResults(
     contentPadding = contentPadding,
     verticalArrangement = Arrangement.spacedBy(2.dp),
   ) {
-    if (viewState.filters.isNotEmpty()) {
-      item(key = "filters", contentType = "filters") {
-        Filters(
-          filters = viewState.filters,
-          onClick = listener::onFilterClick,
-          modifier = Modifier.padding(bottom = 10.dp),
-        )
-      }
-    }
     item(key = viewState.topResult.id.value, contentType = "topResult") {
       TopResult(
         result = viewState.topResult,
@@ -84,9 +76,20 @@ internal fun SearchResults(
         onClick = { listener.onBookClick(viewState.topResult.id) },
         onLongClick = { listener.onBookLongClick(viewState.topResult.id) },
         onPlayClick = { listener.onPlayClick(viewState.topResult.id) },
-        modifier = Modifier
-          .animateItem()
-          .padding(bottom = 10.dp),
+        modifier = Modifier.animateItem().padding(bottom = 10.dp),
+      )
+    }
+    itemsIndexed(
+      items = viewState.groups,
+      key = { _, group -> "${group.kind}-${group.key}" },
+      contentType = { _, _ -> "group" },
+    ) { index, group ->
+      val last = index == viewState.groups.lastIndex
+      GroupRow(
+        group = group,
+        shape = segmentedShape(index, viewState.groups.size),
+        onClick = { listener.onGroupClick(group) },
+        modifier = Modifier.animateItem().padding(bottom = if (last) 10.dp else 0.dp),
       )
     }
     itemsIndexed(
@@ -106,44 +109,79 @@ internal fun SearchResults(
 }
 
 @Composable
-private fun Filters(
-  filters: List<BookSearchViewState.Filter>,
-  onClick: (BookSearchField?) -> Unit,
+private fun GroupRow(
+  group: SearchGroupViewState,
+  shape: Shape,
+  onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Row(
-    modifier = modifier
-      .fillMaxWidth()
-      .horizontalScroll(rememberScrollState())
-      .padding(horizontal = 4.dp),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    onClick = onClick,
+    modifier = modifier.fillMaxWidth(),
+    shape = shape,
+    color = colors.surfaceBright,
   ) {
-    filters.forEach { filter ->
-      FilterChip(
-        selected = filter.selected,
-        onClick = { onClick(filter.field) },
-        label = {
-          Text(filter.field?.label() ?: stringResource(StringsR.string.library_search_field_all))
-          Spacer(Modifier.width(6.dp))
-          Text(
-            text = filter.count.toString(),
-            fontWeight = FontWeight.SemiBold,
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      when (group.kind) {
+        SearchGroupViewState.Kind.Author ->
+          AuthorCovers(
+            covers = group.covers,
+            modifier = Modifier.size(56.dp).authorSharedBoundsModifier(group.key),
           )
-        },
-        leadingIcon = if (filter.selected) {
-          {
-            Icon(
-              imageVector = VoiceIcons.Check,
-              contentDescription = null,
-              modifier = Modifier.size(FilterChipDefaults.IconSize),
-            )
-          }
-        } else {
-          null
-        },
+        SearchGroupViewState.Kind.Series ->
+          SeriesCover(
+            seriesKey = group.key,
+            covers = group.covers,
+            modifier = Modifier.size(56.dp),
+            gapColor = colors.surfaceBright,
+          )
+      }
+      Spacer(Modifier.width(16.dp))
+      Column(Modifier.weight(1F)) {
+        Text(
+          text = group.name,
+          style = MaterialTheme.typography.titleMediumEmphasized.bookText(),
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          text = groupSummary(group),
+          style = MaterialTheme.typography.bodyMedium,
+          color = colors.onSurfaceVariant,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      Spacer(Modifier.width(12.dp))
+      Icon(
+        painter = painterResource(UiR.drawable.ic_chevron_right),
+        contentDescription = null,
+        tint = colors.onSurfaceVariant,
       )
     }
   }
+}
+
+@Composable
+private fun groupSummary(group: SearchGroupViewState): String {
+  val kind =
+    stringResource(
+      when (group.kind) {
+        SearchGroupViewState.Kind.Author -> StringsR.string.book_edit_author_label
+        SearchGroupViewState.Kind.Series -> StringsR.string.book_edit_series_label
+      },
+    )
+  val books =
+    pluralStringResource(
+      StringsR.plurals.library_search_browse_book_count,
+      group.bookCount,
+      group.bookCount,
+    )
+  return "$kind · $books"
 }
 
 @Composable
@@ -155,13 +193,14 @@ private fun TopResult(
   onPlayClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val shape = RoundedCornerShape(28.dp)
+  val shape = MaterialTheme.shapes.extraLarge
   val colors = MaterialTheme.colorScheme
   Surface(
-    modifier = modifier
-      .fillMaxWidth()
-      .clip(shape)
-      .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .clip(shape)
+        .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     shape = shape,
     color = colors.primaryContainer,
     contentColor = colors.onPrimaryContainer,
@@ -170,20 +209,28 @@ private fun TopResult(
       BookCover(
         bookId = result.id,
         cover = result.cover,
-        finished = result.category == BookOverviewCategory.FINISHED,
+        finished = result.category == BookCategory.FINISHED,
+        unavailable = result.unavailable,
+        download = result.download,
         modifier = Modifier.size(96.dp),
       )
       Spacer(Modifier.width(16.dp))
       Column(Modifier.weight(1F)) {
         Text(
-          text = result.title.annotated(SpanStyle(background = colors.primary, color = colors.onPrimary)),
+          text =
+            result.title.annotated(
+              SpanStyle(background = colors.primary, color = colors.onPrimary),
+            ),
           style = MaterialTheme.typography.titleLargeEmphasized.bookText(),
           maxLines = 2,
           overflow = TextOverflow.Ellipsis,
         )
         if (result.author != null) {
           Text(
-            text = result.author.annotated(SpanStyle(background = colors.primary, color = colors.onPrimary)),
+            text =
+              result.author.annotated(
+                SpanStyle(background = colors.primary, color = colors.onPrimary),
+              ),
             style = MaterialTheme.typography.bodyMedium.bookText(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -198,19 +245,25 @@ private fun TopResult(
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
           Column(Modifier.weight(1F)) {
-            if (result.category == BookOverviewCategory.CURRENT) {
+            if (result.category == BookCategory.CURRENT) {
               LinearProgressIndicator(
                 progress = { result.progress },
-                modifier = Modifier
-                  .fillMaxWidth()
-                  .padding(bottom = 6.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
               )
             }
             Text(
-              text = stringResource(StringsR.string.playback_book_progress_remaining, result.remainingTime),
+              text =
+                stringResource(
+                  StringsR.string.playback_book_progress_remaining,
+                  result.remainingTime,
+                ),
               style = MaterialTheme.typography.labelMedium,
               maxLines = 1,
             )
+          }
+          if (result.hidden) {
+            Spacer(Modifier.width(12.dp))
+            HiddenLabel()
           }
           Spacer(Modifier.width(12.dp))
           PlayButton(
@@ -235,10 +288,11 @@ private fun SearchResultRow(
 ) {
   val colors = MaterialTheme.colorScheme
   Surface(
-    modifier = modifier
-      .fillMaxWidth()
-      .clip(shape)
-      .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .clip(shape)
+        .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     shape = shape,
     color = colors.surfaceBright,
   ) {
@@ -249,12 +303,15 @@ private fun SearchResultRow(
       BookCover(
         bookId = result.id,
         cover = result.cover,
-        finished = result.category == BookOverviewCategory.FINISHED,
+        finished = result.category == BookCategory.FINISHED,
+        unavailable = result.unavailable,
+        download = result.download,
         modifier = Modifier.size(56.dp),
       )
       Spacer(Modifier.width(16.dp))
       Column(Modifier.weight(1F)) {
-        val highlight = SpanStyle(background = colors.primaryContainer, color = colors.onPrimaryContainer)
+        val highlight =
+          SpanStyle(background = colors.primaryContainer, color = colors.onPrimaryContainer)
         Text(
           text = result.title.annotated(highlight),
           style = MaterialTheme.typography.titleMediumEmphasized.bookText(),
@@ -273,7 +330,7 @@ private fun SearchResultRow(
         if (result.matchTag != null) {
           Surface(
             modifier = Modifier.padding(top = 4.dp),
-            shape = RoundedCornerShape(6.dp),
+            shape = MaterialTheme.shapes.small,
             color = colors.tertiaryContainer,
             contentColor = colors.onTertiaryContainer,
           ) {
@@ -284,6 +341,10 @@ private fun SearchResultRow(
           }
         }
       }
+      if (result.hidden) {
+        Spacer(Modifier.width(12.dp))
+        HiddenLabel()
+      }
       Spacer(Modifier.width(12.dp))
       ResultTrailing(result)
     }
@@ -293,7 +354,7 @@ private fun SearchResultRow(
 @Composable
 private fun ResultTrailing(result: SearchResultViewState) {
   when (result.category) {
-    BookOverviewCategory.CURRENT -> {
+    BookCategory.CURRENT -> {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         CircularProgressIndicator(
           progress = { result.progress },
@@ -303,13 +364,14 @@ private fun ResultTrailing(result: SearchResultViewState) {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-          text = remember(result.progress) { NumberFormat.getPercentInstance().format(result.progress) },
+          text =
+            remember(result.progress) { NumberFormat.getPercentInstance().format(result.progress) },
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }
-    BookOverviewCategory.NOT_STARTED -> {
+    BookCategory.NOT_STARTED -> {
       Text(
         text = result.remainingTime,
         style = MaterialTheme.typography.labelMedium,
@@ -317,7 +379,7 @@ private fun ResultTrailing(result: SearchResultViewState) {
       )
     }
     // the cover shows a check
-    BookOverviewCategory.FINISHED -> Unit
+    BookCategory.FINISHED -> Unit
   }
 }
 
@@ -326,26 +388,25 @@ private fun MatchTagText(
   tag: MatchTag,
   modifier: Modifier = Modifier,
 ) {
-  val label = stringResource(
-    when (tag.field) {
-      BookSearchField.Series -> StringsR.string.library_search_match_series
-      BookSearchField.Narrator -> StringsR.string.library_search_match_narrator
-      else -> StringsR.string.library_search_match_genre
-    },
-    tag.text.text,
-  )
-  val text = remember(label, tag) {
-    val offset = label.indexOf(tag.text.text)
-    HighlightedText(
-      text = label,
-      highlights = if (offset < 0) emptyList() else tag.text.highlights.map { it.first + offset..it.last + offset },
+  val template =
+    stringResource(
+      when (tag.field) {
+        BookSearchField.Series -> StringsR.string.library_search_match_series
+        BookSearchField.Narrator -> StringsR.string.library_search_match_narrator
+        BookSearchField.Chapters -> StringsR.string.library_search_match_chapter
+        else -> StringsR.string.library_search_match_genre
+      },
+      PLACEHOLDER,
     )
-  }
+  val text = remember(template, tag) { tag.text.inLabel(template) }
   Text(
-    text = text.annotated(SpanStyle(fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)),
+    text =
+      text.annotated(
+        SpanStyle(fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline),
+      ),
     modifier = modifier,
     style = MaterialTheme.typography.labelMedium,
-    maxLines = 1,
+    maxLines = if (tag.field == BookSearchField.Chapters) 2 else 1,
     overflow = TextOverflow.Ellipsis,
   )
 }
@@ -370,64 +431,93 @@ private fun SearchResultsPreview() {
   fun result(
     title: String,
     author: String,
-    category: BookOverviewCategory,
+    category: BookCategory,
     titleHighlights: List<IntRange> = emptyList(),
     authorHighlights: List<IntRange> = emptyList(),
     matchTag: MatchTag? = null,
-  ) = SearchResultViewState(
-    id = BookId(title),
-    title = HighlightedText(title, titleHighlights),
-    author = HighlightedText(author, authorHighlights),
-    cover = null,
-    category = category,
-    progress = 0.34F,
-    remainingTime = "28:12:00",
-    matchTag = matchTag,
-  )
+  ) =
+    SearchResultViewState(
+      id = BookId(title),
+      title = HighlightedText(title, titleHighlights),
+      author = HighlightedText(author, authorHighlights),
+      cover = null,
+      category = category,
+      progress = 0.34F,
+      remainingTime = "28:12:00",
+      matchTag = matchTag,
+    )
   VoiceTheme {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
       SearchResults(
-        viewState = BookSearchViewState.Results(
-          filters = listOf(
-            BookSearchViewState.Filter(field = null, count = 5, selected = true),
-            BookSearchViewState.Filter(field = BookSearchField.Title, count = 2, selected = false),
-            BookSearchViewState.Filter(field = BookSearchField.Author, count = 2, selected = false),
-            BookSearchViewState.Filter(field = BookSearchField.Series, count = 1, selected = false),
+        viewState =
+          BookSearchViewState.Results(
+            topResult =
+              result(
+                title = "The Way of Kings",
+                author = "Brandon Sanderson",
+                category = BookCategory.CURRENT,
+                titleHighlights = listOf(11..14),
+              ),
+            topResultPlaying = false,
+            groups =
+              listOf(
+                SearchGroupViewState(
+                  kind = SearchGroupViewState.Kind.Author,
+                  key = "stephenking",
+                  name = "Stephen King",
+                  bookCount = 2,
+                  covers = listOf(null, null),
+                ),
+                SearchGroupViewState(
+                  kind = SearchGroupViewState.Kind.Series,
+                  key = "kingkillerchronicle",
+                  name = "Kingkiller Chronicle",
+                  bookCount = 2,
+                  covers = listOf(null, null),
+                ),
+              ),
+            otherResults =
+              listOf(
+                result(
+                  title = "The King of Elfland's Daughter",
+                  author = "Lord Dunsany",
+                  category = BookCategory.NOT_STARTED,
+                  titleHighlights = listOf(4..7),
+                ),
+                result(
+                  title = "Fairy Tale",
+                  author = "Stephen King",
+                  category = BookCategory.CURRENT,
+                  authorHighlights = listOf(8..11),
+                ),
+                result(
+                  title = "The Stand",
+                  author = "Stephen King",
+                  category = BookCategory.FINISHED,
+                  authorHighlights = listOf(8..11),
+                ),
+                result(
+                  title = "The Name of the Wind",
+                  author = "Patrick Rothfuss",
+                  category = BookCategory.NOT_STARTED,
+                  matchTag =
+                    MatchTag(
+                      BookSearchField.Series,
+                      HighlightedText("Kingkiller Chronicle 1", listOf(0..3)),
+                    ),
+                ),
+                result(
+                  title = "The Adventures of Sherlock Holmes",
+                  author = "Arthur Conan Doyle",
+                  category = BookCategory.NOT_STARTED,
+                  matchTag =
+                    MatchTag(
+                      BookSearchField.Chapters,
+                      HighlightedText("The King of Bohemia", listOf(4..7)),
+                    ),
+                ),
+              ),
           ),
-          topResult = result(
-            title = "The Way of Kings",
-            author = "Brandon Sanderson",
-            category = BookOverviewCategory.CURRENT,
-            titleHighlights = listOf(11..14),
-          ),
-          topResultPlaying = false,
-          otherResults = listOf(
-            result(
-              title = "The King of Elfland's Daughter",
-              author = "Lord Dunsany",
-              category = BookOverviewCategory.NOT_STARTED,
-              titleHighlights = listOf(4..7),
-            ),
-            result(
-              title = "Fairy Tale",
-              author = "Stephen King",
-              category = BookOverviewCategory.CURRENT,
-              authorHighlights = listOf(8..11),
-            ),
-            result(
-              title = "The Stand",
-              author = "Stephen King",
-              category = BookOverviewCategory.FINISHED,
-              authorHighlights = listOf(8..11),
-            ),
-            result(
-              title = "The Name of the Wind",
-              author = "Patrick Rothfuss",
-              category = BookOverviewCategory.NOT_STARTED,
-              matchTag = MatchTag(BookSearchField.Series, HighlightedText("Kingkiller Chronicle 1", listOf(0..3))),
-            ),
-          ),
-        ),
         contentPadding = PaddingValues(12.dp),
         listener = BookSearchListener.Noop,
       )

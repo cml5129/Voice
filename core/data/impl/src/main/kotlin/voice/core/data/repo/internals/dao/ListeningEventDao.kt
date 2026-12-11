@@ -11,8 +11,7 @@ import voice.core.data.ListeningEvent
 @Dao
 public interface ListeningEventDao {
 
-  @Insert
-  public suspend fun insert(event: ListeningEvent)
+  @Insert public suspend fun insert(event: ListeningEvent)
 
   @Query("SELECT * FROM listening_event WHERE bookId = :bookId ORDER BY atMillis DESC, id DESC")
   public fun events(bookId: BookId): Flow<List<ListeningEvent>>
@@ -23,8 +22,7 @@ public interface ListeningEventDao {
     limit: Int,
   ): List<ListeningEvent>
 
-  @Query("SELECT MAX(id) FROM listening_event")
-  public fun newestId(): Flow<Long?>
+  @Query("SELECT MAX(id) FROM listening_event") public fun newestId(): Flow<Long?>
 
   /**
    * The nights from the sleep timer's bookmarks are older than anything recorded and no more come,
@@ -56,7 +54,9 @@ public interface ListeningEventDao {
     newChapterId: ChapterId,
   )
 
-  @Query("UPDATE listening_event SET toChapterId = :newChapterId WHERE bookId = :bookId AND toChapterId = :oldChapterId")
+  @Query(
+    "UPDATE listening_event SET toChapterId = :newChapterId WHERE bookId = :bookId AND toChapterId = :oldChapterId",
+  )
   public suspend fun moveJumpTarget(
     bookId: BookId,
     oldChapterId: ChapterId,

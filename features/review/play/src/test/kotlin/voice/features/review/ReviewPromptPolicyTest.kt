@@ -1,15 +1,14 @@
 package voice.features.review
 
-import voice.core.data.BookId
-import voice.core.data.repo.FinishedBook
-import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.toJavaDuration
+import kotlin.time.Instant
+import voice.core.data.BookId
+import voice.core.data.repo.FinishedBook
 
 class ReviewPromptPolicyTest {
 
@@ -22,13 +21,14 @@ class ReviewPromptPolicyTest {
     listened: Duration = 7.hours,
     listeningDays: Int = 4,
     finishedBooks: List<FinishedBook> = emptyList(),
-  ) = ReviewSignals(
-    now = now,
-    installedAt = installedAt,
-    listened = listened,
-    listeningDays = listeningDays,
-    finishedBooks = finishedBooks,
-  )
+  ) =
+    ReviewSignals(
+      now = now,
+      installedAt = installedAt,
+      listened = listened,
+      listeningDays = listeningDays,
+      finishedBooks = finishedBooks,
+    )
 
   private fun trigger(
     state: ReviewPromptState = ReviewPromptState(),
@@ -37,12 +37,15 @@ class ReviewPromptPolicyTest {
 
   @Test
   fun `a milestone is celebrated once the listener got to know Voice`() {
-    assertEquals(expected = ReviewTrigger.Milestone(5), actual = trigger())
+    assertEquals(expected = ReviewTrigger.Milestone(5.hours), actual = trigger())
   }
 
   @Test
   fun `the highest milestone reached is celebrated`() {
-    assertEquals(expected = ReviewTrigger.Milestone(25), actual = trigger(signals = signals(listened = 31.hours)))
+    assertEquals(
+      expected = ReviewTrigger.Milestone(25.hours),
+      actual = trigger(signals = signals(listened = 31.hours)),
+    )
   }
 
   @Test
@@ -75,14 +78,14 @@ class ReviewPromptPolicyTest {
     val finished = FinishedBook(dune, at = now - 4.days)
 
     assertEquals(
-      expected = ReviewTrigger.Milestone(5),
+      expected = ReviewTrigger.Milestone(5.hours),
       actual = trigger(signals = signals(finishedBooks = listOf(finished))),
     )
   }
 
   @Test
   fun `a celebrated milestone is not celebrated again`() {
-    val state = ReviewPromptState(celebratedMilestoneHours = 5)
+    val state = ReviewPromptState(celebratedMilestone = 5.hours)
 
     assertNull(trigger(state))
   }
@@ -94,13 +97,14 @@ class ReviewPromptPolicyTest {
     val state = ReviewPromptPolicy.asked(ReviewPromptState(), signals)
 
     assertEquals(
-      expected = ReviewPromptState(
-        asks = 1,
-        lastAskedAtMillis = now.toEpochMilli(),
-        listenedAtLastAskMillis = 12.hours.inWholeMilliseconds,
-        celebratedMilestoneHours = 10,
-        snoozedUntilMillis = (now + 30.days).toEpochMilli(),
-      ),
+      expected =
+        ReviewPromptState(
+          asks = 1,
+          lastAskedAt = now,
+          listenedAtLastAsk = 12.hours,
+          celebratedMilestone = 10.hours,
+          snoozedUntil = now + 30.days,
+        ),
       actual = state,
     )
   }
@@ -111,22 +115,36 @@ class ReviewPromptPolicyTest {
     val finishedLater = listOf(FinishedBook(dune, at = now + 40.days))
 
     // still snoozed
-    assertNull(trigger(asked, signals(now = now + 29.days, listened = 20.hours, finishedBooks = finishedLater)))
+    assertNull(
+      trigger(
+        asked,
+        signals(now = now + 29.days, listened = 20.hours, finishedBooks = finishedLater),
+      ),
+    )
     // not listened since
-    assertNull(trigger(asked, signals(now = now + 41.days, listened = 11.hours, finishedBooks = finishedLater)))
+    assertNull(
+      trigger(
+        asked,
+        signals(now = now + 41.days, listened = 11.hours, finishedBooks = finishedLater),
+      ),
+    )
     assertEquals(
       expected = ReviewTrigger.BookFinished(dune),
-      actual = trigger(asked, signals(now = now + 41.days, listened = 12.hours, finishedBooks = finishedLater)),
+      actual =
+        trigger(
+          asked,
+          signals(now = now + 41.days, listened = 12.hours, finishedBooks = finishedLater),
+        ),
     )
   }
 
   @Test
   fun `a book finished before the last ask is not celebrated again`() {
-    val state = ReviewPromptState(asks = 1, lastAskedAtMillis = (now - 1.days).toEpochMilli())
+    val state = ReviewPromptState(asks = 1, lastAskedAt = now - 1.days)
     val finished = listOf(FinishedBook(dune, at = now - 2.days))
 
     assertEquals(
-      expected = ReviewTrigger.Milestone(5),
+      expected = ReviewTrigger.Milestone(5.hours),
       actual = trigger(state, signals(finishedBooks = finished)),
     )
   }
@@ -146,12 +164,12 @@ class ReviewPromptPolicyTest {
     val asked = ReviewPromptPolicy.asked(ReviewPromptState(), signals())
 
     assertEquals(
-      expected = (now + 90.days).toEpochMilli(),
-      actual = ReviewPromptPolicy.answered(asked, ReviewAnswer.Idea, now).snoozedUntilMillis,
+      expected = now + 90.days,
+      actual = ReviewPromptPolicy.answered(asked, ReviewAnswer.Idea, now).snoozedUntil,
     )
     assertEquals(
-      expected = (now + 30.days).toEpochMilli(),
-      actual = ReviewPromptPolicy.answered(asked, ReviewAnswer.Later, now).snoozedUntilMillis,
+      expected = now + 30.days,
+      actual = ReviewPromptPolicy.answered(asked, ReviewAnswer.Later, now).snoozedUntil,
     )
   }
 
@@ -160,8 +178,8 @@ class ReviewPromptPolicyTest {
     val state = ReviewPromptState(asks = 2)
 
     assertEquals(
-      expected = (now + 90.days).toEpochMilli(),
-      actual = ReviewPromptPolicy.answered(state, ReviewAnswer.Later, now).snoozedUntilMillis,
+      expected = now + 90.days,
+      actual = ReviewPromptPolicy.answered(state, ReviewAnswer.Later, now).snoozedUntil,
     )
   }
 
@@ -172,7 +190,3 @@ class ReviewPromptPolicyTest {
     assertNull(trigger(state, signals(listened = 1000.hours)))
   }
 }
-
-private operator fun Instant.plus(duration: Duration): Instant = plus(duration.toJavaDuration())
-
-private operator fun Instant.minus(duration: Duration): Instant = minus(duration.toJavaDuration())

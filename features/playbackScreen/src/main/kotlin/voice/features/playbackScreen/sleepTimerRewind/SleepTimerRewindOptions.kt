@@ -1,11 +1,11 @@
 package voice.features.playbackScreen.sleepTimerRewind
 
-import voice.core.data.Book
-import voice.core.data.ChapterId
-import voice.core.sleeptimer.SleepTimerRewind
 import kotlin.math.ceil
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import voice.core.data.Book
+import voice.core.data.ChapterId
+import voice.core.sleeptimer.SleepTimerRewind
 
 internal data class RewindOption(
   /** How far back to go, in sleep timer time. */
@@ -17,14 +17,15 @@ internal data class RewindOption(
 private const val MAX_OPTIONS = 6
 
 /**
- * The first option goes back to where the countdown started, followed by evenly spaced shorter amounts:
- * 30 min gives 30, 25, 20, 15, 10, 5 and 60 min gives 60, 50, 40, 30, 20, 10.
+ * The first option goes back to where the countdown started, followed by evenly spaced shorter
+ * amounts: 30 min gives 30, 25, 20, 15, 10, 5 and 60 min gives 60, 50, 40, 30, 20, 10.
  */
 internal fun SleepTimerRewind.rewindOptions(): List<RewindOption> {
   val step = rewindStep(timerDuration)
-  val shorterAmounts = generateSequence(step * ((timerDuration - 1.minutes) / step).toInt()) { it - step }
-    .takeWhile { it > Duration.ZERO }
-    .take(MAX_OPTIONS - 1)
+  val shorterAmounts =
+    generateSequence(step * ((timerDuration - 1.minutes) / step).toInt()) { it - step }
+      .takeWhile { it > Duration.ZERO }
+      .take(MAX_OPTIONS - 1)
   return (sequenceOf(timerDuration) + shorterAmounts)
     .map { amount ->
       // the timer counts in wall clock time, while the book moves at the playback speed
