@@ -38,9 +38,10 @@ class SleepModeTest {
 
   @Test
   fun switchingBackToTheSleepHoursClearsTheOverride() {
-    val switched = preference
-      .withSleepMode(on = false, now = at(5), zone = zone)
-      .withSleepMode(on = true, now = at(5, 10), zone = zone)
+    val switched =
+      preference
+        .withSleepMode(on = false, now = at(5), zone = zone)
+        .withSleepMode(on = true, now = at(5, 10), zone = zone)
     assertNull(switched.sleepModeOverride)
   }
 }

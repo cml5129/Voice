@@ -517,15 +517,14 @@ class BookPlayViewModel(
   }
 
   /**
-   * Switching sleep mode off, like for a drive during the sleep hours, also stops a running sleep timer. Switching
-   * it on while playing starts one, as playing during the sleep hours would.
+   * Switching sleep mode off, like for a drive during the sleep hours, also stops a running sleep
+   * timer. Switching it on while playing starts one, as playing during the sleep hours would.
    */
   fun onSleepModeChange(on: Boolean) {
     updateSleepTimeViewState { viewState ->
-      val preference =
-        sleepTimerPreferenceStore.updateData {
-          it.withSleepMode(on, clock.now().toJavaInstant(), ZoneId.systemDefault())
-        }
+      val preference = sleepTimerPreferenceStore.updateData {
+        it.withSleepMode(on, clock.now().toJavaInstant(), ZoneId.systemDefault())
+      }
       if (!on) {
         if (sleepTimer.state.value.enabled) sleepTimer.disable()
       } else if (
