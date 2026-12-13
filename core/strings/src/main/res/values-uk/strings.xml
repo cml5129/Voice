@@ -747,4 +747,7 @@
     <string name="widget.shelf.play">Відтворити %1$s</string>
     <string name="widget.shelf.title">Продовжити слухання</string>
     <string name="widget.sleep_timer.stops_at">Зупиниться о %1$s</string>
+    <string name="read_along.mini_window">Міні-вікно</string>
+    <string name="read_along.speed.title">Швидкість читання</string>
+    <string name="read_along.speed.explanation">Діє лише під час читання разом. Прослуховування зберігає власну швидкість.</string>
 </resources>

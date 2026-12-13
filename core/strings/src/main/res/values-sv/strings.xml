@@ -683,4 +683,7 @@
     <string name="widget.shelf.play">Spela %1$s</string>
     <string name="widget.shelf.title">Fortsätt lyssna</string>
     <string name="widget.sleep_timer.stops_at">Stoppar kl. %1$s</string>
+    <string name="read_along.mini_window">Minifönster</string>
+    <string name="read_along.speed.title">Läshastighet</string>
+    <string name="read_along.speed.explanation">Gäller bara när du läser med. Lyssnandet behåller sin egen hastighet.</string>
 </resources>

@@ -104,8 +104,8 @@ class SummariesViewModel(
     val parts = combined + sessions
     val position = book.position
     return SummariesViewState(
-      bookName = book.content.name,
-      cover = book.content.coverUrl,
+      bookName = book.name,
+      cover = book.coverUrl,
       tab = tab,
       parts =
         parts.map { part ->

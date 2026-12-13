@@ -715,4 +715,7 @@
     <string name="widget.shelf.play">Reprodueix %1$s</string>
     <string name="widget.shelf.title">Continua escoltant</string>
     <string name="widget.sleep_timer.stops_at">S\'atura a les %1$s</string>
+    <string name="read_along.mini_window">Finestra petita</string>
+    <string name="read_along.speed.title">Velocitat de lectura</string>
+    <string name="read_along.speed.explanation">Només s\'aplica mentre llegeixes alhora. L\'escolta manté la seva pròpia velocitat.</string>
 </resources>
