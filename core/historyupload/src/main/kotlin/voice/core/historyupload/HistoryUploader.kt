@@ -92,7 +92,7 @@ internal fun ListeningEvent.toUpload(book: Book?): UploadEvent {
   return UploadEvent(
     id = id,
     bookId = bookId.value,
-    bookName = book?.content?.name,
+    bookName = book?.name,
     author = book?.content?.metadata?.author,
     type = type.name,
     source = source.name,

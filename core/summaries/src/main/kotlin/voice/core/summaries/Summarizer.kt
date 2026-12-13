@@ -210,7 +210,7 @@ internal fun combineSystem(words: Int): String =
 
 private fun Book.title(): String {
   val author = content.metadata.author?.takeIf { it.isNotBlank() }
-  return if (author == null) content.name else "${content.name} by $author"
+  return if (author == null) name else "${name} by $author"
 }
 
 private fun Book.about(): String = "Book: ${title()}"
