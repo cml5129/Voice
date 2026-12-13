@@ -16,5 +16,7 @@ internal data class ReadAlongViewState(
   val cues: List<TranscriptCue>?,
   /** The line being read, -1 before the first one. */
   val currentIndex: Int,
+  /** The speed while reading along, kept apart from the book's own listening speed. */
+  val speed: Float,
   val playing: Boolean,
 )

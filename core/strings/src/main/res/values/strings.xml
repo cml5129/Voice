@@ -810,6 +810,10 @@
     <string name="read_along.mini_window">Mini window</string>
     <!-- Shown on the read-along screen when the audio file playing now has no transcript. Transcripts come from the listener's own server, set up in Settings. -->
     <string name="read_along.no_transcript">This part of the book has no transcript yet. Voice gets transcripts from your server, which you can set up in Settings.</string>
+    <!-- Title of the read-along screen's speed sheet. Read along has a speed of its own, separate from the book's listening speed. -->
+    <string name="read_along.speed.title">Reading speed</string>
+    <!-- Explanation in the read-along speed sheet: this speed only plays while the read-along screen is open, the book's own speed plays otherwise. -->
+    <string name="read_along.speed.explanation">Plays only while you read along. Listening keeps its own speed.</string>
     <!-- Title of the screen that shows the book's transcript in time with the audio, highlighting the line being read, and of the player button that opens it. -->
     <string name="read_along.title">Read along</string>
     <!-- Button in the rating prompt that opens the ways to share feedback. -->

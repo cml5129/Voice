@@ -21,6 +21,7 @@ import voice.core.data.store.CurrentBookStore
 import voice.core.logging.api.Logger
 import voice.core.playback.AutoRewindAmountStore
 import voice.core.playback.LastPlaybackSpeedStore
+import voice.core.playback.ReadAlongSpeed
 import voice.core.playback.SeekTimeStore
 import voice.core.playback.di.PlaybackScope
 import voice.core.playback.history.CommandSource
@@ -47,6 +48,7 @@ class VoicePlayer(
   private val seekTimeStore: SeekTimeStore,
   private val autoRewindAmountStore: AutoRewindAmountStore,
   private val lastPlaybackSpeedStore: LastPlaybackSpeedStore,
+  private val readAlongSpeed: ReadAlongSpeed,
   private val scope: CoroutineScope,
   private val volumeGain: VolumeGain,
   private val sleepTimer: SleepTimer,
@@ -129,6 +131,11 @@ class VoicePlayer(
       }
     }
 
+  // the read-along speed plays while the read-along screen is in sight, see ReadAlongSpeed
+  private val readAlongSpeedListener: (Float?) -> Unit = { speedOverride ->
+    scope.launch { applySpeed(speedOverride) }
+  }
+
   init {
     player.addListener(endOfChapterSleepTimerListener)
     player.addListener(autoRewindListener)
@@ -143,6 +150,25 @@ class VoicePlayer(
         player.setSkipSilenceEnabled(false)
       }
     }
+    // switches between the book's own speed and the read-along one as the read-along screen comes
+    // and goes
+    readAlongSpeed.addOverrideListener(readAlongSpeedListener)
+  }
+
+  override fun release() {
+    readAlongSpeed.removeOverrideListener(readAlongSpeedListener)
+    super.release()
+  }
+
+  private suspend fun applySpeed(readAlongSpeed: Float?) {
+    val speed =
+      readAlongSpeed
+        ?: run {
+          val bookId = player.currentBookId() ?: return
+          repo.get(bookId)?.content?.playbackSpeed ?: return
+        }
+    // the inner player, so the book keeps its own speed
+    player.setPlaybackSpeed(speed)
   }
 
   // Next and previous from headsets, cars and watches skip instead of changing the chapter, so
@@ -299,7 +325,9 @@ class VoicePlayer(
 
     if (playWhenReady) {
       updateLastPlayedAt()
-      rememberSpeed(playbackParameters.speed)
+      if (!readAlongSpeed.active.value) {
+        rememberSpeed(playbackParameters.speed)
+      }
     } else {
       analytics.event("pause")
     }
@@ -365,7 +393,7 @@ class VoicePlayer(
    * them, as they already are the book's own.
    */
   fun applySettings(content: BookContent) {
-    player.setPlaybackSpeed(content.playbackSpeed)
+    player.setPlaybackSpeed(readAlongSpeed.speedOverride ?: content.playbackSpeed)
     skipSilence = content.skipSilence
     player.setSkipSilenceEnabled(content.skipSilence)
     volumeGain.gain = Decibel(content.gain)
@@ -373,6 +401,12 @@ class VoicePlayer(
 
   override fun setPlaybackSpeed(speed: Float) {
     super.setPlaybackSpeed(speed)
+    if (readAlongSpeed.active.value) {
+      // picked while reading along, from that screen or the notification: the book keeps its
+      // listening speed
+      readAlongSpeed.set(speed)
+      return
+    }
     scope.launch {
       updateBook { it.copy(playbackSpeed = speed) }
     }

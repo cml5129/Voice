@@ -34,7 +34,9 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -56,6 +58,7 @@ import voice.core.data.store.CurrentBookStore
 import voice.core.playback.AutoRewindAmountStore
 import voice.core.playback.LastPlaybackSpeedStore
 import voice.core.playback.MemoryDataStore
+import voice.core.playback.ReadAlongSpeed
 import voice.core.playback.SeekTimeStore
 import voice.core.playback.history.AutomaticPauseRecorder
 import voice.core.playback.history.CommandSource
@@ -84,6 +87,7 @@ class VoicePlayerTest {
   private val seekTimeStore = MemoryDataStore(2.seconds)
   private val autoRewindAmountStore = MemoryDataStore(2.seconds)
   private val lastPlaybackSpeedStore = MemoryDataStore(1F)
+  private val readAlongSpeedStore = MemoryDataStore<Float?>(null)
 
   private val internalPlayer =
     TestExoPlayerBuilder(ApplicationProvider.getApplicationContext())
@@ -114,6 +118,9 @@ class VoicePlayerTest {
       .build()
 
   private val scope = TestScope()
+  // its own scope on the test's clock, as it keeps listening for as long as the app runs
+  private val readAlongSpeed =
+    ReadAlongSpeed(readAlongSpeedStore, CoroutineScope(StandardTestDispatcher(scope.testScheduler)))
   private val mediaItemProvider =
     MediaItemProvider(mockk(), mockk(), mockk(relaxed = true), mockk())
   private val bookId = BookId(Uuid.random().toString())
@@ -161,6 +168,7 @@ class VoicePlayerTest {
       player = chapterMarkPlayer,
       repo =
         mockk {
+          coEvery { get(any()) } answers { currentBook }
           coEvery { updateBook(any(), any()) } answers
             {
               currentBook = currentBook.update(secondArg<(BookContent) -> BookContent>())
@@ -170,6 +178,7 @@ class VoicePlayerTest {
       seekTimeStore = SeekTimeStore(seekTimeStore),
       autoRewindAmountStore = AutoRewindAmountStore(autoRewindAmountStore),
       lastPlaybackSpeedStore = LastPlaybackSpeedStore(lastPlaybackSpeedStore),
+      readAlongSpeed = readAlongSpeed,
       scope = scope,
       volumeGain = VolumeGain(VolumeGainSetter()),
       sleepTimer = sleepTimer,
@@ -688,6 +697,56 @@ class VoicePlayerTest {
     )
 
     assertEquals(expected = 1F, actual = lastPlaybackSpeedStore.data.first())
+  }
+
+  @Test
+  fun `the read-along screen plays at its own speed and leaves the book's speed alone`() =
+    scope.runTest {
+      readAlongSpeedStore.updateData { 1.3F }
+      setMediaItems(oneChapter(), playbackSpeed = 1.1F, lastPlayedAt = Instant.fromEpochSeconds(1))
+
+      readAlongSpeed.onScreenVisible()
+      runCurrent()
+      assertEquals(expected = 1.3F, actual = internalPlayer.playbackParameters.speed)
+
+      readAlongSpeed.onScreenHidden()
+      runCurrent()
+      assertEquals(expected = 1.1F, actual = internalPlayer.playbackParameters.speed)
+      assertEquals(expected = 1.1F, actual = currentBook.content.playbackSpeed)
+    }
+
+  @Test
+  fun `changing the speed while reading along changes the read-along speed`() = scope.runTest {
+    setMediaItems(oneChapter(), playbackSpeed = 1.1F, lastPlayedAt = Instant.fromEpochSeconds(1))
+    readAlongSpeed.onScreenVisible()
+    runCurrent()
+    // no read-along speed picked yet: it reads at the book's speed
+    assertEquals(expected = 1.1F, actual = internalPlayer.playbackParameters.speed)
+
+    player.setPlaybackSpeed(1.25F)
+    player.play()
+    runCurrent()
+
+    assertEquals(expected = 1.25F, actual = readAlongSpeedStore.data.first())
+    assertEquals(expected = 1.25F, actual = internalPlayer.playbackParameters.speed)
+    assertEquals(expected = 1.1F, actual = currentBook.content.playbackSpeed)
+    assertEquals(expected = 1F, actual = lastPlaybackSpeedStore.data.first())
+
+    readAlongSpeed.onScreenHidden()
+    runCurrent()
+    assertEquals(expected = 1.1F, actual = internalPlayer.playbackParameters.speed)
+  }
+
+  @Test
+  fun `a book loaded while reading along plays at the read-along speed`() = scope.runTest {
+    readAlongSpeedStore.updateData { 1.3F }
+    readAlongSpeed.onScreenVisible()
+    runCurrent()
+
+    setMediaItems(oneChapter(), playbackSpeed = 1.1F, lastPlayedAt = Instant.fromEpochSeconds(1))
+
+    assertEquals(expected = 1.3F, actual = internalPlayer.playbackParameters.speed)
+    assertEquals(expected = 1.1F, actual = currentBook.content.playbackSpeed)
   }
 
   @Test
