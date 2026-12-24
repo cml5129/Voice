@@ -683,4 +683,7 @@
     <string name="widget.shelf.play">%1$s abspielen</string>
     <string name="widget.shelf.title">Weiterhören</string>
     <string name="widget.sleep_timer.stops_at">Stoppt um %1$s</string>
+    <string name="read_along.mini_window">Mini-Fenster</string>
+    <string name="read_along.speed.title">Lesetempo</string>
+    <string name="read_along.speed.explanation">Gilt nur beim Mitlesen. Beim Hören bleibt das eigene Tempo.</string>
 </resources>

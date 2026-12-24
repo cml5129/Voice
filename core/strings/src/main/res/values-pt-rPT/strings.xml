@@ -715,4 +715,7 @@
     <string name="widget.shelf.play">Reproduzir %1$s</string>
     <string name="widget.shelf.title">Continuar a ouvir</string>
     <string name="widget.sleep_timer.stops_at">Desliga às %1$s</string>
+    <string name="read_along.mini_window">Minijanela</string>
+    <string name="read_along.speed.title">Velocidade de leitura</string>
+    <string name="read_along.speed.explanation">Só se aplica enquanto lês em simultâneo. A audição mantém a sua velocidade.</string>
 </resources>

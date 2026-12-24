@@ -683,4 +683,7 @@
     <string name="widget.shelf.play">Пушти %1$s</string>
     <string name="widget.shelf.title">Продолжи со слушање</string>
     <string name="widget.sleep_timer.stops_at">Запира во %1$s</string>
+    <string name="read_along.mini_window">Мал прозорец</string>
+    <string name="read_along.speed.title">Брзина на читање</string>
+    <string name="read_along.speed.explanation">Важи само додека читаш заедно. Слушањето ја задржува својата брзина.</string>
 </resources>

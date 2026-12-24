@@ -683,4 +683,7 @@
     <string name="widget.shelf.play">%1$s चलाएँ</string>
     <string name="widget.shelf.title">सुनना जारी रखें</string>
     <string name="widget.sleep_timer.stops_at">%1$s बजे रुकेगा</string>
+    <string name="read_along.mini_window">छोटी विंडो</string>
+    <string name="read_along.speed.title">पढ़ने की गति</string>
+    <string name="read_along.speed.explanation">केवल साथ में पढ़ते समय चलती है। सुनने की गति अलग रहती है।</string>
 </resources>
