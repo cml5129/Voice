@@ -207,6 +207,24 @@
     <!-- Title for bookmark screens and bookmark actions. -->
     <string name="bookmark.title">Bookmark</string>
     <string name="bookmark.you_are_here">You are here</string>
+    <!-- Label on a short listening session in the night, under 10 minutes, which the listener likely heard half asleep. -->
+    <string name="catch_up.drowsy">Short listen in the night</string>
+    <!-- Button on a short night listening session. Moves the book back to where it was before that session. -->
+    <string name="catch_up.go_back">Go back to before this</string>
+    <!-- Button that keeps the book where it is after short listens in the night, and stops offering to go back. -->
+    <string name="catch_up.keep_going">Keep going</string>
+    <!-- Shown on the catch-up screen when there is no listening to summarize. -->
+    <string name="catch_up.none">Nothing to catch up on yet</string>
+    <!-- Card on the player in the morning after a short listen in the night. The argument is when it started, like 3:02 AM. Tapping it opens summaries of that listen. -->
+    <string name="catch_up.offer">You listened a little at %1$s. Remember it?</string>
+    <!-- Title of the summary of the 30 minutes of the book before where the listener is now. -->
+    <string name="catch_up.recent">The 30 minutes before your spot</string>
+    <!-- Title of the screen with summaries of what was heard yesterday, of short listens in the night and of the last 30 minutes, and of the buttons and card that open it. -->
+    <string name="catch_up.title">Catch me up</string>
+    <!-- Shown on a short night listening session after the book went back to before it. -->
+    <string name="catch_up.went_back">Back to before this</string>
+    <!-- Title of the summary of everything heard yesterday. -->
+    <string name="catch_up.yesterday">Yesterday</string>
     <!-- Generic add action and content description. -->
     <string name="common.action.add">Add</string>
     <string name="common.action.back">Back</string>

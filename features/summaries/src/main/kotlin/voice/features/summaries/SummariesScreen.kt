@@ -97,6 +97,7 @@ fun SummariesScreen(bookId: BookId) {
     SummariesScreen(
       viewState = viewState,
       onClose = viewModel::onCloseClick,
+      onCatchUpClick = viewModel::onCatchUpClick,
       onTabChange = viewModel::onTabChange,
       onSummarize = viewModel::onSummarize,
       onModelClick = viewModel::onModelClick,
@@ -120,6 +121,7 @@ private val tabs = listOf(SummaryKind.Chapter, SummaryKind.HalfHour, SummaryKind
 private fun SummariesScreen(
   viewState: SummariesViewState,
   onClose: () -> Unit,
+  onCatchUpClick: () -> Unit,
   onTabChange: (SummaryKind) -> Unit,
   onSummarize: (SummaryPart) -> Unit,
   onModelClick: () -> Unit,
@@ -151,6 +153,12 @@ private fun SummariesScreen(
             }
           },
           actions = {
+            IconButton(onClick = onCatchUpClick) {
+              Icon(
+                painterResource(UiR.drawable.ic_history),
+                contentDescription = stringResource(R.string.catch_up_title),
+              )
+            }
             TextButton(onClick = onModelClick) {
               Text(providerName(viewState.settings.provider))
             }
@@ -341,7 +349,7 @@ private fun PartCard(
 }
 
 @Composable
-private fun Message(
+internal fun Message(
   text: String,
   contentPadding: PaddingValues,
   action: Pair<String, () -> Unit>? = null,

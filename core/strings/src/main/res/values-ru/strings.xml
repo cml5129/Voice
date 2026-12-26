@@ -126,6 +126,15 @@
     <string name="bookmark.tab.history">История</string>
     <string name="bookmark.title">Закладка</string>
     <string name="bookmark.you_are_here">Вы здесь</string>
+    <string name="catch_up.drowsy">Короткое прослушивание ночью</string>
+    <string name="catch_up.go_back">Вернуться к началу этого</string>
+    <string name="catch_up.keep_going">Продолжить</string>
+    <string name="catch_up.none">Пока нечего наверстывать</string>
+    <string name="catch_up.offer">Вы немного слушали в %1$s. Помните это?</string>
+    <string name="catch_up.recent">30 минут до вашего места</string>
+    <string name="catch_up.title">Напомни мне</string>
+    <string name="catch_up.went_back">Возврат к началу этого</string>
+    <string name="catch_up.yesterday">Вчера</string>
     <string name="common.action.add">Добавить</string>
     <string name="common.action.back">Назад</string>
     <string name="common.action.close">Закрыть</string>

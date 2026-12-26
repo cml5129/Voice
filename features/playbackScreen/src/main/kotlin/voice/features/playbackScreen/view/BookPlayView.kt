@@ -52,6 +52,8 @@ internal fun BookPlayView(
   onJumpBack: (id: Long) -> Unit,
   onJumpBackExpire: (id: Long) -> Unit,
   onUpNextClick: (BookId) -> Unit,
+  onCatchUpClick: () -> Unit,
+  onCatchUpDismiss: () -> Unit,
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
   val clock = rememberAnimationClock(running = viewState.playing)
@@ -117,6 +119,8 @@ internal fun BookPlayView(
             onJumpBack = onJumpBack,
             onJumpBackExpire = onJumpBackExpire,
             onUpNextClick = onUpNextClick,
+            onCatchUpClick = onCatchUpClick,
+            onCatchUpDismiss = onCatchUpDismiss,
           )
         }
       },
@@ -155,6 +159,8 @@ private fun BookPlayPreview(
         onJumpBack = {},
         onJumpBackExpire = {},
         onUpNextClick = {},
+        onCatchUpClick = {},
+        onCatchUpDismiss = {},
       )
     }
   }

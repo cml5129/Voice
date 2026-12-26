@@ -168,6 +168,7 @@ class BookPlayViewModelTest {
       serverLibrary = serverLibrary,
       lastPlaybackSpeedStore = LastPlaybackSpeedStore(MemoryDataStore(1F)),
       analytics = analytics,
+      catchUp = mockk { every { offer(any()) } returns flowOf(emptyList()) },
     )
 
   @Test
@@ -1093,6 +1094,7 @@ class BookPlayViewModelTest {
         },
       lastPlaybackSpeedStore = LastPlaybackSpeedStore(MemoryDataStore(lastPlaybackSpeed)),
       analytics = analytics,
+      catchUp = mockk { every { offer(any()) } returns flowOf(emptyList()) },
     )
   }
 }

@@ -117,6 +117,15 @@
     <string name="bookmark.tab.history">記錄</string>
     <string name="bookmark.title">書籤</string>
     <string name="bookmark.you_are_here">你在這裡</string>
+    <string name="catch_up.drowsy">夜裡短暫收聽</string>
+    <string name="catch_up.go_back">回到這段之前</string>
+    <string name="catch_up.keep_going">繼續</string>
+    <string name="catch_up.none">目前沒有需要回顧的內容</string>
+    <string name="catch_up.offer">你在 %1$s 聽了一下。還記得嗎？</string>
+    <string name="catch_up.recent">你目前位置前的 30 分鐘</string>
+    <string name="catch_up.title">幫我回顧</string>
+    <string name="catch_up.went_back">已回到這段之前</string>
+    <string name="catch_up.yesterday">昨天</string>
     <string name="common.action.add">新增</string>
     <string name="common.action.back">返回</string>
     <string name="common.action.close">關閉</string>

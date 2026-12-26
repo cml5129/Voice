@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">Историја</string>
     <string name="bookmark.title">Обележувачи</string>
     <string name="bookmark.you_are_here">Вие сте тука</string>
+    <string name="catch_up.drowsy">Кратко слушање ноќе</string>
+    <string name="catch_up.go_back">Врати се пред ова</string>
+    <string name="catch_up.keep_going">Продолжи</string>
+    <string name="catch_up.none">Сè уште нема што да се надомести</string>
+    <string name="catch_up.offer">Слушавте малку во %1$s. Дали се сеќавате?</string>
+    <string name="catch_up.recent">30-те минути пред вашето место</string>
+    <string name="catch_up.title">Потсети ме</string>
+    <string name="catch_up.went_back">Вратено пред ова</string>
+    <string name="catch_up.yesterday">Вчера</string>
     <string name="common.action.add">Додај</string>
     <string name="common.action.back">Назад</string>
     <string name="common.action.close">Затвори</string>

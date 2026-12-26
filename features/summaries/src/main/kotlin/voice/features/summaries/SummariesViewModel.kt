@@ -40,6 +40,7 @@ import voice.core.summaries.halfHourParts
 import voice.core.summaries.heardUntil
 import voice.core.summaries.sessionParts
 import voice.core.transcript.TranscriptRepository
+import voice.navigation.Destination
 import voice.navigation.Navigator
 
 @AssistedInject
@@ -237,6 +238,10 @@ class SummariesViewModel(
 
   internal fun onCloseClick() {
     navigator.goBack()
+  }
+
+  internal fun onCatchUpClick() {
+    navigator.goTo(Destination.CatchUp(bookId))
   }
 
   @AssistedFactory

@@ -126,6 +126,15 @@
     <string name="bookmark.tab.history">Historie</string>
     <string name="bookmark.title">Záložka</string>
     <string name="bookmark.you_are_here">Jste tady</string>
+    <string name="catch_up.drowsy">Krátký poslech v noci</string>
+    <string name="catch_up.go_back">Vrátit se před tuto část</string>
+    <string name="catch_up.keep_going">Pokračovat</string>
+    <string name="catch_up.none">Zatím není co dohánět</string>
+    <string name="catch_up.offer">V %1$s jste chvíli poslouchali. Pamatujete si to?</string>
+    <string name="catch_up.recent">30 minut před vaším místem</string>
+    <string name="catch_up.title">Shrň mi to</string>
+    <string name="catch_up.went_back">Zpět před touto částí</string>
+    <string name="catch_up.yesterday">Včera</string>
     <string name="common.action.add">Přidat</string>
     <string name="common.action.back">Zpět</string>
     <string name="common.action.close">Zavřít</string>

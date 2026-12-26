@@ -132,6 +132,15 @@
     <string name="bookmark.tab.history">السجل</string>
     <string name="bookmark.title">العلامات المرجعية</string>
     <string name="bookmark.you_are_here">أنت هنا</string>
+    <string name="catch_up.drowsy">استماع قصير في الليل</string>
+    <string name="catch_up.go_back">العودة إلى ما قبل هذا</string>
+    <string name="catch_up.keep_going">متابعة</string>
+    <string name="catch_up.none">لا شيء لاستدراكه بعد</string>
+    <string name="catch_up.offer">تم الاستماع قليلًا عند %1$s. هل يمكنك تذكّر ذلك؟</string>
+    <string name="catch_up.recent">الدقائق الـ30 قبل موضعك</string>
+    <string name="catch_up.title">تذكير بما فات</string>
+    <string name="catch_up.went_back">تمت العودة إلى ما قبل هذا</string>
+    <string name="catch_up.yesterday">أمس</string>
     <string name="common.action.add">إضافة</string>
     <string name="common.action.back">رجوع</string>
     <string name="common.action.close">إغلاق</string>

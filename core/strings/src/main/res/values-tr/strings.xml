@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">Geçmiş</string>
     <string name="bookmark.title">Yer imi</string>
     <string name="bookmark.you_are_here">Buradasınız</string>
+    <string name="catch_up.drowsy">Gece kısa dinleme</string>
+    <string name="catch_up.go_back">Bunun öncesine dön</string>
+    <string name="catch_up.keep_going">Devam et</string>
+    <string name="catch_up.none">Henüz yetişilecek bir şey yok</string>
+    <string name="catch_up.offer">Saat %1$s civarında biraz dinlediniz. Hatırlıyor musunuz?</string>
+    <string name="catch_up.recent">Konumunuzdan önceki 30 dakika</string>
+    <string name="catch_up.title">Özetle</string>
+    <string name="catch_up.went_back">Bunun öncesine dönüldü</string>
+    <string name="catch_up.yesterday">Dün</string>
     <string name="common.action.add">Ekle</string>
     <string name="common.action.back">Geri</string>
     <string name="common.action.close">Kapat</string>

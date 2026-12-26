@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">Historik</string>
     <string name="bookmark.title">Bogmærke</string>
     <string name="bookmark.you_are_here">Du er her</string>
+    <string name="catch_up.drowsy">Kort lytning om natten</string>
+    <string name="catch_up.go_back">Gå tilbage til før dette</string>
+    <string name="catch_up.keep_going">Fortsæt</string>
+    <string name="catch_up.none">Intet at indhente endnu</string>
+    <string name="catch_up.offer">Du lyttede lidt kl. %1$s. Kan du huske det?</string>
+    <string name="catch_up.recent">De 30 minutter før dit sted</string>
+    <string name="catch_up.title">Hjælp mig med at følge med</string>
+    <string name="catch_up.went_back">Tilbage til før dette</string>
+    <string name="catch_up.yesterday">I går</string>
     <string name="common.action.add">Tilføj</string>
     <string name="common.action.back">Tilbage</string>
     <string name="common.action.close">Luk</string>

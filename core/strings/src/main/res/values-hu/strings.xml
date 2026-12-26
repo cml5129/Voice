@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">Előzmények</string>
     <string name="bookmark.title">Könyvjelző</string>
     <string name="bookmark.you_are_here">Itt tart</string>
+    <string name="catch_up.drowsy">Rövid hallgatás éjjel</string>
+    <string name="catch_up.go_back">Vissza ez elé</string>
+    <string name="catch_up.keep_going">Folytatás</string>
+    <string name="catch_up.none">Még nincs mit pótolni</string>
+    <string name="catch_up.offer">%1$s-kor hallgatott egy keveset. Emlékszik rá?</string>
+    <string name="catch_up.recent">A helye előtti 30 perc</string>
+    <string name="catch_up.title">Összefoglaló</string>
+    <string name="catch_up.went_back">Visszaugrott ez elé</string>
+    <string name="catch_up.yesterday">Tegnap</string>
     <string name="common.action.add">Hozzáadás</string>
     <string name="common.action.back">Vissza</string>
     <string name="common.action.close">Bezárás</string>

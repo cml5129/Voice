@@ -123,6 +123,15 @@
     <string name="bookmark.tab.history">Istoric</string>
     <string name="bookmark.title">Semn de carte</string>
     <string name="bookmark.you_are_here">Ești aici</string>
+    <string name="catch_up.drowsy">Ascultare scurtă noaptea</string>
+    <string name="catch_up.go_back">Înapoi la dinainte de asta</string>
+    <string name="catch_up.keep_going">Continuă</string>
+    <string name="catch_up.none">Încă nimic de recuperat</string>
+    <string name="catch_up.offer">Ai ascultat puțin la %1$s. Îți amintești?</string>
+    <string name="catch_up.recent">Cele 30 de minute dinaintea locului tău</string>
+    <string name="catch_up.title">Pune-mă la curent</string>
+    <string name="catch_up.went_back">Înapoi la dinainte de asta</string>
+    <string name="catch_up.yesterday">Ieri</string>
     <string name="common.action.add">Adaugă</string>
     <string name="common.action.back">Înapoi</string>
     <string name="common.action.close">Închide</string>

@@ -41,6 +41,20 @@ class SummaryPartsTest {
   }
 
   @Test
+  fun `a long stretch of playing without events stays one session`() {
+    val events =
+      listOf(
+        event(1, Type.Play, atMinute = 0, chapterId = fileA, time = 0),
+        event(2, Type.Pause, atMinute = 60, chapterId = fileA, time = 60 * MINUTE),
+      )
+
+    val parts = book.sessionParts(events, nowMillis = 200 * MINUTE)
+
+    assertEquals(listOf("session:1"), parts.map { it.key })
+    assertEquals(60 * MINUTE, parts.single().endMs)
+  }
+
+  @Test
   fun `a long pause starts a new session, newest first`() {
     val events =
       listOf(
