@@ -16,11 +16,15 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue.Expanded
+import androidx.compose.material3.SheetValue.Hidden
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -57,7 +61,8 @@ internal fun ReadAlongSpeedSheet(
 ) {
   ModalBottomSheet(
     onDismissRequest = onDismiss,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    sheetState =
+      rememberBottomSheetState(initialValue = Hidden, enabledValues = setOf(Hidden, Expanded)),
   ) {
     Column(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
@@ -94,11 +99,16 @@ internal fun ReadAlongSpeedSheet(
             contentDescription = stringResource(R.string.playback_speed_decrease),
           )
         }
+        val sliderState = rememberSliderState(value = speed, trackRange = MIN_SPEED..MAX_SPEED)
+        SideEffect { sliderState.value = speed.coerceIn(MIN_SPEED, MAX_SPEED) }
         Slider(
           modifier = Modifier.weight(1F).padding(horizontal = 12.dp),
-          value = speed.coerceIn(MIN_SPEED, MAX_SPEED),
-          valueRange = MIN_SPEED..MAX_SPEED,
-          onValueChange = { onSpeedChange(it.snapToStep()) },
+          state = sliderState,
+          onValueChange = {
+            val snapped = it.snapToStep()
+            sliderState.value = snapped
+            onSpeedChange(snapped)
+          },
         )
         FilledTonalIconButton(
           onClick = { onSpeedChange((speed + SPEED_STEP).snapToStep()) },

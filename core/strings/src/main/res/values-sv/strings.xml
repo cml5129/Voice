@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">Historik</string>
     <string name="bookmark.title">Bokmärke</string>
     <string name="bookmark.you_are_here">Du är här</string>
+    <string name="catch_up.drowsy">Kort lyssning på natten</string>
+    <string name="catch_up.go_back">Gå tillbaka till före detta</string>
+    <string name="catch_up.keep_going">Fortsätt</string>
+    <string name="catch_up.none">Inget att komma ikapp med än</string>
+    <string name="catch_up.offer">Du lyssnade lite kl. %1$s. Minns du det?</string>
+    <string name="catch_up.recent">De 30 minuterna före din plats</string>
+    <string name="catch_up.title">Uppdatera mig</string>
+    <string name="catch_up.went_back">Tillbaka till före detta</string>
+    <string name="catch_up.yesterday">I går</string>
     <string name="common.action.add">Lägg till</string>
     <string name="common.action.back">Tillbaka</string>
     <string name="common.action.close">Stäng</string>
@@ -683,4 +692,7 @@
     <string name="widget.shelf.play">Spela %1$s</string>
     <string name="widget.shelf.title">Fortsätt lyssna</string>
     <string name="widget.sleep_timer.stops_at">Stoppar kl. %1$s</string>
+    <string name="read_along.mini_window">Minifönster</string>
+    <string name="read_along.speed.title">Läshastighet</string>
+    <string name="read_along.speed.explanation">Gäller bara när du läser med. Lyssnandet behåller sin egen hastighet.</string>
 </resources>

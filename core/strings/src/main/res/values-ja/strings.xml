@@ -117,6 +117,15 @@
     <string name="bookmark.tab.history">履歴</string>
     <string name="bookmark.title">ブックマーク</string>
     <string name="bookmark.you_are_here">現在地</string>
+    <string name="catch_up.drowsy">夜中の短い再生</string>
+    <string name="catch_up.go_back">この前に戻る</string>
+    <string name="catch_up.keep_going">このまま続ける</string>
+    <string name="catch_up.none">まだ振り返る内容はありません</string>
+    <string name="catch_up.offer">%1$s に少し聴きました。覚えていますか？</string>
+    <string name="catch_up.recent">今の位置の前の 30 分</string>
+    <string name="catch_up.title">おさらい</string>
+    <string name="catch_up.went_back">この前に戻りました</string>
+    <string name="catch_up.yesterday">昨日</string>
     <string name="common.action.add">追加</string>
     <string name="common.action.back">戻る</string>
     <string name="common.action.close">閉じる</string>
@@ -651,4 +660,7 @@
     <string name="widget.shelf.play">%1$s を再生</string>
     <string name="widget.shelf.title">続きを聴く</string>
     <string name="widget.sleep_timer.stops_at">%1$s に停止します</string>
+    <string name="read_along.mini_window">ミニウィンドウ</string>
+    <string name="read_along.speed.title">読む速度</string>
+    <string name="read_along.speed.explanation">一緒に読んでいる間だけ使われます。聴くときは別の速度のままです。</string>
 </resources>

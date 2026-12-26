@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">வரலாறு</string>
     <string name="bookmark.title">புக்மார்க்</string>
     <string name="bookmark.you_are_here">நீங்கள் இங்கே இருக்கிறீர்கள்</string>
+    <string name="catch_up.drowsy">இரவில் சிறிது நேரம் கேட்டது</string>
+    <string name="catch_up.go_back">இதற்கு முன்பு திரும்பு</string>
+    <string name="catch_up.keep_going">தொடர்க</string>
+    <string name="catch_up.none">இன்னும் நினைவுபடுத்த எதுவும் இல்லை</string>
+    <string name="catch_up.offer">%1$s மணிக்கு சிறிது கேட்டீர்கள். நினைவிருக்கிறதா?</string>
+    <string name="catch_up.recent">உங்கள் இடத்துக்கு முந்தைய 30 நிமிடங்கள்</string>
+    <string name="catch_up.title">நினைவுபடுத்து</string>
+    <string name="catch_up.went_back">இதற்கு முன்பு திரும்பியது</string>
+    <string name="catch_up.yesterday">நேற்று</string>
     <string name="common.action.add">சேர்</string>
     <string name="common.action.back">பின்செல்</string>
     <string name="common.action.close">மூடு</string>
@@ -683,4 +692,7 @@
     <string name="widget.shelf.play">%1$s-ஐ இயக்கு</string>
     <string name="widget.shelf.title">தொடர்ந்து கேளுங்கள்</string>
     <string name="widget.sleep_timer.stops_at">%1$s மணிக்கு நிற்கும்</string>
+    <string name="read_along.mini_window">சிறு சாளரம்</string>
+    <string name="read_along.speed.title">வாசிப்பு வேகம்</string>
+    <string name="read_along.speed.explanation">சேர்ந்து படிக்கும்போது மட்டும் பொருந்தும். கேட்பது தனது வேகத்தையே வைத்திருக்கும்.</string>
 </resources>

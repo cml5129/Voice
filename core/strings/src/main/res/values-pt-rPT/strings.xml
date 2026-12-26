@@ -123,6 +123,15 @@
     <string name="bookmark.tab.history">Histórico</string>
     <string name="bookmark.title">Marcador</string>
     <string name="bookmark.you_are_here">Está aqui</string>
+    <string name="catch_up.drowsy">Audição curta durante a noite</string>
+    <string name="catch_up.go_back">Voltar para antes disto</string>
+    <string name="catch_up.keep_going">Continuar</string>
+    <string name="catch_up.none">Ainda nada para recuperar</string>
+    <string name="catch_up.offer">Ouviu um pouco às %1$s. Lembra-se?</string>
+    <string name="catch_up.recent">Os 30 minutos antes do ponto onde está</string>
+    <string name="catch_up.title">Pôr-me a par</string>
+    <string name="catch_up.went_back">De volta a antes disto</string>
+    <string name="catch_up.yesterday">Ontem</string>
     <string name="common.action.add">Adicionar</string>
     <string name="common.action.back">Voltar</string>
     <string name="common.action.close">Fechar</string>
@@ -715,4 +724,7 @@
     <string name="widget.shelf.play">Reproduzir %1$s</string>
     <string name="widget.shelf.title">Continuar a ouvir</string>
     <string name="widget.sleep_timer.stops_at">Desliga às %1$s</string>
+    <string name="read_along.mini_window">Minijanela</string>
+    <string name="read_along.speed.title">Velocidade de leitura</string>
+    <string name="read_along.speed.explanation">Só se aplica enquanto lês em simultâneo. A audição mantém a sua velocidade.</string>
 </resources>

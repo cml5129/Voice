@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">इतिहास</string>
     <string name="bookmark.title">बुकमार्क</string>
     <string name="bookmark.you_are_here">आप यहाँ हैं</string>
+    <string name="catch_up.drowsy">रात में थोड़ी देर सुना</string>
+    <string name="catch_up.go_back">इससे पहले पर लौटें</string>
+    <string name="catch_up.keep_going">सुनना जारी रखें</string>
+    <string name="catch_up.none">अभी पकड़ने को कुछ नहीं है</string>
+    <string name="catch_up.offer">%1$s पर थोड़ी देर सुना गया। क्या याद है?</string>
+    <string name="catch_up.recent">आपकी जगह से पहले के 30 मिनट</string>
+    <string name="catch_up.title">मुझे याद दिलाएँ</string>
+    <string name="catch_up.went_back">इससे पहले पर लौट आए</string>
+    <string name="catch_up.yesterday">कल</string>
     <string name="common.action.add">जोड़ें</string>
     <string name="common.action.back">वापस</string>
     <string name="common.action.close">बंद करें</string>
@@ -683,4 +692,7 @@
     <string name="widget.shelf.play">%1$s चलाएँ</string>
     <string name="widget.shelf.title">सुनना जारी रखें</string>
     <string name="widget.sleep_timer.stops_at">%1$s बजे रुकेगा</string>
+    <string name="read_along.mini_window">छोटी विंडो</string>
+    <string name="read_along.speed.title">पढ़ने की गति</string>
+    <string name="read_along.speed.explanation">केवल साथ में पढ़ते समय चलती है। सुनने की गति अलग रहती है।</string>
 </resources>

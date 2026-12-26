@@ -123,6 +123,15 @@
     <string name="bookmark.tab.history">Historial</string>
     <string name="bookmark.title">Punt de llibre</string>
     <string name="bookmark.you_are_here">Sou aquí</string>
+    <string name="catch_up.drowsy">Escolta curta a la nit</string>
+    <string name="catch_up.go_back">Torna a abans d\'això</string>
+    <string name="catch_up.keep_going">Continua</string>
+    <string name="catch_up.none">Encara no hi ha res per posar-se al dia</string>
+    <string name="catch_up.offer">Vau escoltar una mica a les %1$s. Us en recordeu?</string>
+    <string name="catch_up.recent">Els 30 minuts abans del vostre punt</string>
+    <string name="catch_up.title">Posa\'m al dia</string>
+    <string name="catch_up.went_back">De nou abans d\'això</string>
+    <string name="catch_up.yesterday">Ahir</string>
     <string name="common.action.add">Afegeix</string>
     <string name="common.action.back">Enrere</string>
     <string name="common.action.close">Tanca</string>
@@ -715,4 +724,7 @@
     <string name="widget.shelf.play">Reprodueix %1$s</string>
     <string name="widget.shelf.title">Continua escoltant</string>
     <string name="widget.sleep_timer.stops_at">S\'atura a les %1$s</string>
+    <string name="read_along.mini_window">Finestra petita</string>
+    <string name="read_along.speed.title">Velocitat de lectura</string>
+    <string name="read_along.speed.explanation">Només s\'aplica mentre llegeixes alhora. L\'escolta manté la seva pròpia velocitat.</string>
 </resources>

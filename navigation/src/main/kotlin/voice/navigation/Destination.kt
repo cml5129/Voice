@@ -34,6 +34,12 @@ sealed interface Destination {
   }
 
   @Serializable
+  data class CatchUp(val bookId: BookId) : Compose {
+    override val trackingName: String
+      get() = "CatchUp"
+  }
+
+  @Serializable
   data class ReadAlong(val bookId: BookId) : Compose {
     override val trackingName: String
       get() = "ReadAlong"

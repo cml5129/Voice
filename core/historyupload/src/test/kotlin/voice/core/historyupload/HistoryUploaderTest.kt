@@ -20,6 +20,7 @@ import voice.core.data.BookId
 import voice.core.data.BookMetadata
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
+import voice.core.data.CustomMetadata
 import voice.core.data.ListeningEvent
 import voice.core.data.repo.BookRepository
 import voice.core.data.repo.ListeningHistoryRepo
@@ -92,7 +93,7 @@ class HistoryUploaderTest {
     assertEquals(1, api.batches.size)
     val (play, seek) = api.batches.single().events
     assertEquals("Play", play.type)
-    assertEquals(book.content.name, play.bookName)
+    assertEquals(book.name, play.bookName)
     assertEquals("one", play.chapterName)
     assertEquals(1_000L, play.bookTime)
     assertEquals("two", seek.toChapterName)
@@ -228,6 +229,16 @@ private class MemoryBookRepository(private val book: Book) : BookRepository {
     id: BookId,
     update: (BookContent) -> BookContent,
   ) {}
+
+  override suspend fun updateBooks(
+    ids: Set<BookId>,
+    update: (BookContent) -> BookContent,
+  ) {}
+
+  override suspend fun updateCustomMetadata(
+    id: BookId,
+    update: (CustomMetadata) -> CustomMetadata,
+  ) {}
 }
 
 private fun book(chapters: List<Chapter>): Book {
@@ -236,11 +247,11 @@ private fun book(chapters: List<Chapter>): Book {
       BookContent(
         positionInChapter = 0,
         playbackSpeed = 1F,
-        addedAt = Instant.EPOCH,
+        addedAt = kotlin.time.Instant.fromEpochMilliseconds(0),
         chapters = chapters.map { it.id },
         currentChapter = chapters.first().id,
         isActive = true,
-        lastPlayedAt = Instant.EPOCH,
+        lastPlayedAt = kotlin.time.Instant.fromEpochMilliseconds(0),
         skipSilence = false,
         id = BookId("book"),
         gain = 0F,
@@ -257,10 +268,9 @@ private fun book(chapters: List<Chapter>): Book {
             cover = null,
             fileLastModified = null,
           ),
-        customName = null,
-        customCover = null,
       ),
     chapters = chapters,
+    custom = CustomMetadata(BookId("book")),
   )
 }
 
@@ -272,7 +282,7 @@ private fun chapter(
     id = ChapterId(name),
     name = name,
     duration = duration,
-    fileLastModified = Instant.EPOCH,
+    fileLastModified = kotlin.time.Instant.fromEpochMilliseconds(0),
     markData = emptyList(),
     fileSize = 0,
   )

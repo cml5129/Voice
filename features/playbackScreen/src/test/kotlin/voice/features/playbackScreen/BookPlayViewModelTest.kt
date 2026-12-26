@@ -148,6 +148,7 @@ class BookPlayViewModelTest {
           every { flow() } returns MutableStateFlow(listOf(book))
         },
       currentBookResolver = currentBookResolver,
+      transcriptRepository = mockk(relaxed = true),
       player = player,
       sleepTimer = sleepTimer,
       playStateManager = playStateManager,
@@ -167,6 +168,7 @@ class BookPlayViewModelTest {
       serverLibrary = serverLibrary,
       lastPlaybackSpeedStore = LastPlaybackSpeedStore(MemoryDataStore(1F)),
       analytics = analytics,
+      catchUp = mockk { every { offer(any()) } returns flowOf(emptyList()) },
     )
 
   @Test
@@ -1092,6 +1094,7 @@ class BookPlayViewModelTest {
         },
       lastPlaybackSpeedStore = LastPlaybackSpeedStore(MemoryDataStore(lastPlaybackSpeed)),
       analytics = analytics,
+      catchUp = mockk { every { offer(any()) } returns flowOf(emptyList()) },
     )
   }
 }

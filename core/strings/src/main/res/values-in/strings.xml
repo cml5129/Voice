@@ -117,6 +117,15 @@
     <string name="bookmark.tab.history">Riwayat</string>
     <string name="bookmark.title">Markah</string>
     <string name="bookmark.you_are_here">Anda di sini</string>
+    <string name="catch_up.drowsy">Mendengar sebentar di malam hari</string>
+    <string name="catch_up.go_back">Kembali ke sebelum ini</string>
+    <string name="catch_up.keep_going">Lanjutkan</string>
+    <string name="catch_up.none">Belum ada yang perlu dikejar</string>
+    <string name="catch_up.offer">Anda mendengarkan sebentar pukul %1$s. Masih ingat?</string>
+    <string name="catch_up.recent">30 menit sebelum posisi Anda</string>
+    <string name="catch_up.title">Ingatkan saya</string>
+    <string name="catch_up.went_back">Kembali ke sebelum ini</string>
+    <string name="catch_up.yesterday">Kemarin</string>
     <string name="common.action.add">Tambah</string>
     <string name="common.action.back">Kembali</string>
     <string name="common.action.close">Tutup</string>
@@ -651,4 +660,7 @@
     <string name="widget.shelf.play">Putar %1$s</string>
     <string name="widget.shelf.title">Lanjutkan mendengarkan</string>
     <string name="widget.sleep_timer.stops_at">Berhenti pukul %1$s</string>
+    <string name="read_along.mini_window">Jendela mini</string>
+    <string name="read_along.speed.title">Kecepatan baca</string>
+    <string name="read_along.speed.explanation">Hanya dipakai saat membaca bersama. Mendengarkan tetap memakai kecepatannya sendiri.</string>
 </resources>

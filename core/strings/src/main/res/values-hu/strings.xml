@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">Előzmények</string>
     <string name="bookmark.title">Könyvjelző</string>
     <string name="bookmark.you_are_here">Itt tart</string>
+    <string name="catch_up.drowsy">Rövid hallgatás éjjel</string>
+    <string name="catch_up.go_back">Vissza ez elé</string>
+    <string name="catch_up.keep_going">Folytatás</string>
+    <string name="catch_up.none">Még nincs mit pótolni</string>
+    <string name="catch_up.offer">%1$s-kor hallgatott egy keveset. Emlékszik rá?</string>
+    <string name="catch_up.recent">A helye előtti 30 perc</string>
+    <string name="catch_up.title">Összefoglaló</string>
+    <string name="catch_up.went_back">Visszaugrott ez elé</string>
+    <string name="catch_up.yesterday">Tegnap</string>
     <string name="common.action.add">Hozzáadás</string>
     <string name="common.action.back">Vissza</string>
     <string name="common.action.close">Bezárás</string>
@@ -683,4 +692,7 @@
     <string name="widget.shelf.play">%1$s lejátszása</string>
     <string name="widget.shelf.title">Hallgatás folytatása</string>
     <string name="widget.sleep_timer.stops_at">Leáll ekkor: %1$s</string>
+    <string name="read_along.mini_window">Mini ablak</string>
+    <string name="read_along.speed.title">Olvasási sebesség</string>
+    <string name="read_along.speed.explanation">Csak együtt olvasás közben érvényes. A hallgatás megtartja a saját sebességét.</string>
 </resources>
