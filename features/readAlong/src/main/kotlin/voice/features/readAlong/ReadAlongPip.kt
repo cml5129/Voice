@@ -50,7 +50,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.util.Consumer
 import voice.core.logging.api.Logger
 import voice.core.strings.R
-import voice.core.transcript.TranscriptCue
+import voice.core.transcript.ReadAlongBlock
 import voice.core.ui.R as UiR
 
 /*
@@ -266,15 +266,21 @@ internal fun ReadAlongPip(viewState: ReadAlongViewState) {
           style = MaterialTheme.typography.bodySmall,
           modifier = Modifier.padding(8.dp),
         )
-      else -> PipLines(cues = cues, currentIndex = viewState.currentIndex)
+      else ->
+        PipLines(
+          cues = cues,
+          currentIndex = viewState.currentIndex,
+          currentWordIndex = viewState.currentWordIndex,
+        )
     }
   }
 }
 
 @Composable
 private fun PipLines(
-  cues: List<TranscriptCue>,
+  cues: List<ReadAlongBlock>,
   currentIndex: Int,
+  currentWordIndex: Int,
 ) {
   val listState =
     rememberLazyListState(initialFirstVisibleItemIndex = (currentIndex - 1).coerceAtLeast(0))
@@ -301,7 +307,7 @@ private fun PipLines(
       itemsIndexed(cues, key = { index, _ -> index }) { index, cue ->
         val current = index == currentIndex
         Text(
-          text = cue.text.trim(),
+          text = cue.textWithWord(if (current) currentWordIndex else -1, colors),
           style = style,
           color =
             when {
