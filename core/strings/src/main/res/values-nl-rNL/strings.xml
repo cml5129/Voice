@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">Geschiedenis</string>
     <string name="bookmark.title">Bladwijzers</string>
     <string name="bookmark.you_are_here">Je bent hier</string>
+    <string name="catch_up.drowsy">Kort geluisterd in de nacht</string>
+    <string name="catch_up.go_back">Terug naar ervoor</string>
+    <string name="catch_up.keep_going">Doorgaan</string>
+    <string name="catch_up.none">Nog niets om in te halen</string>
+    <string name="catch_up.offer">Je luisterde even om %1$s. Weet je het nog?</string>
+    <string name="catch_up.recent">De 30 minuten voor jouw plek</string>
+    <string name="catch_up.title">Praat me bij</string>
+    <string name="catch_up.went_back">Terug naar ervoor</string>
+    <string name="catch_up.yesterday">Gisteren</string>
     <string name="common.action.add">Toevoegen</string>
     <string name="common.action.back">Terug</string>
     <string name="common.action.close">Sluiten</string>

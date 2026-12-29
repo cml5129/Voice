@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">Verlauf</string>
     <string name="bookmark.title">Lesezeichen</string>
     <string name="bookmark.you_are_here">Du bist hier</string>
+    <string name="catch_up.drowsy">Kurz gehört in der Nacht</string>
+    <string name="catch_up.go_back">Zurück zu davor</string>
+    <string name="catch_up.keep_going">Weiterhören</string>
+    <string name="catch_up.none">Noch nichts zum Nachholen</string>
+    <string name="catch_up.offer">Du hast um %1$s kurz zugehört. Weißt Du es noch?</string>
+    <string name="catch_up.recent">Die 30 Minuten vor Deiner Stelle</string>
+    <string name="catch_up.title">Bring mich auf den Stand</string>
+    <string name="catch_up.went_back">Zurück zu davor</string>
+    <string name="catch_up.yesterday">Gestern</string>
     <string name="common.action.add">Hinzufügen</string>
     <string name="common.action.back">Zurück</string>
     <string name="common.action.close">Schließen</string>

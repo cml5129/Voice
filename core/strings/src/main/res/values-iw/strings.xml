@@ -123,6 +123,15 @@
     <string name="bookmark.tab.history">היסטוריה</string>
     <string name="bookmark.title">סימנייה</string>
     <string name="bookmark.you_are_here">אתם כאן</string>
+    <string name="catch_up.drowsy">האזנה קצרה בלילה</string>
+    <string name="catch_up.go_back">חזרה לפני זה</string>
+    <string name="catch_up.keep_going">להמשיך</string>
+    <string name="catch_up.none">עדיין אין מה להשלים</string>
+    <string name="catch_up.offer">הייתה האזנה קצרה ב־%1$s. זוכרים?</string>
+    <string name="catch_up.recent">30 הדקות שלפני המקום שלכם</string>
+    <string name="catch_up.title">תזכורת למה שהיה</string>
+    <string name="catch_up.went_back">חזרה לפני זה</string>
+    <string name="catch_up.yesterday">אתמול</string>
     <string name="common.action.add">הוספה</string>
     <string name="common.action.back">חזרה</string>
     <string name="common.action.close">סגירה</string>

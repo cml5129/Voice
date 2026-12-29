@@ -31,7 +31,12 @@ data class BookPlayViewState(
   /** The book has a transcript, so it can be summarized. */
   val showSummaries: Boolean = false,
   val upNext: UpNextViewState? = null,
+  /** Offers to catch up on short listens of last night, which likely went by half asleep. */
+  val catchUp: CatchUpViewState? = null,
 ) {
+
+  /** @param startedAt when the first short listen started, like 3:02 AM */
+  @Immutable data class CatchUpViewState(val startedAt: String)
 
   @Immutable
   data class UpNextViewState(

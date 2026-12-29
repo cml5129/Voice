@@ -123,6 +123,15 @@
     <string name="bookmark.tab.history">Historique</string>
     <string name="bookmark.title">Marque-page</string>
     <string name="bookmark.you_are_here">Vous êtes ici</string>
+    <string name="catch_up.drowsy">Courte écoute dans la nuit</string>
+    <string name="catch_up.go_back">Revenir avant ce passage</string>
+    <string name="catch_up.keep_going">Continuer</string>
+    <string name="catch_up.none">Rien à rattraper pour l’instant</string>
+    <string name="catch_up.offer">Vous avez écouté un peu à %1$s. Vous en souvenez-vous ?</string>
+    <string name="catch_up.recent">Les 30 minutes avant votre position</string>
+    <string name="catch_up.title">Me remettre à jour</string>
+    <string name="catch_up.went_back">Retour avant ce passage</string>
+    <string name="catch_up.yesterday">Hier</string>
     <string name="common.action.add">Ajouter</string>
     <string name="common.action.back">Retour</string>
     <string name="common.action.close">Fermer</string>

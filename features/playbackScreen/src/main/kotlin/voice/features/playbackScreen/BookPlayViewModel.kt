@@ -11,6 +11,8 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import java.time.Instant
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -64,6 +66,7 @@ import voice.core.sleeptimer.SleepTimerMode.TimedWithDuration
 import voice.core.sleeptimer.SleepTimerPreference
 import voice.core.sleeptimer.SleepTimerPreferenceStore
 import voice.core.sleeptimer.SleepTimerState
+import voice.core.summaries.CatchUp
 import voice.core.transcript.TranscriptRepository
 import voice.core.ui.formatTime
 import voice.features.playbackScreen.batteryOptimization.BatteryOptimization
@@ -92,6 +95,7 @@ class BookPlayViewModel(
   private val serverLibrary: ServerLibrary,
   private val lastPlaybackSpeedStore: LastPlaybackSpeedStore,
   private val analytics: Analytics,
+  private val catchUp: CatchUp,
   @Assisted private val bookId: BookId,
 ) {
 
@@ -178,6 +182,8 @@ class BookPlayViewModel(
       } else {
         null
       }
+    val catchUpOffer =
+      remember(bookId) { catchUp.offer(bookId) }.collectAsState(initial = emptyList()).value
     return BookPlayViewState(
       sleepTimerState = sleepTime.toViewState(),
       playing = isPlaying,
@@ -209,6 +215,13 @@ class BookPlayViewModel(
             series = next.seriesLine,
             cover = next.coverUrl,
             unavailable = next.id in unavailableBooks,
+          )
+        },
+      catchUp =
+        catchUpOffer.firstOrNull()?.startedAt?.let { startedAt ->
+          BookPlayViewState.CatchUpViewState(
+            DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+              .format(startedAt.atZone(ZoneId.systemDefault())),
           )
         },
     )
@@ -379,6 +392,16 @@ class BookPlayViewModel(
 
   fun onSummariesClick() {
     navigator.goTo(Destination.Summaries(bookId))
+  }
+
+  fun onCatchUpClick() {
+    navigator.goTo(Destination.CatchUp(bookId))
+  }
+
+  fun onCatchUpDismiss() {
+    scope.launch {
+      catchUp.offer(bookId).first().lastOrNull()?.let { catchUp.onDecided(it) }
+    }
   }
 
   fun onReadAlongClick() {

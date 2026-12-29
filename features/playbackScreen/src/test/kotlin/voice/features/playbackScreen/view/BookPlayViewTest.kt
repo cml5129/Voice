@@ -201,6 +201,8 @@ class BookPlayViewTest {
               onJumpBack = {},
               onJumpBackExpire = {},
               onUpNextClick = onUpNextClick,
+              onCatchUpClick = {},
+              onCatchUpDismiss = {},
             )
           }
         }

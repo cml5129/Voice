@@ -75,6 +75,8 @@ internal fun BookPlayContent(
   onJumpBack: (id: Long) -> Unit,
   onJumpBackExpire: (id: Long) -> Unit,
   onUpNextClick: (BookId) -> Unit,
+  onCatchUpClick: () -> Unit,
+  onCatchUpDismiss: () -> Unit,
 ) {
   val entrance = rememberEntranceState()
   val cover: @Composable (Modifier) -> Unit = { modifier ->
@@ -148,20 +150,30 @@ internal fun BookPlayContent(
           )
         }
       Control.UpNext -> {
-        val transition = updateTransition(viewState.upNext)
-        transition.AnimatedVisibility(
-          visible = { it != null },
-          enter = fadeIn() + expandVertically(),
-          exit = fadeOut() + shrinkVertically(),
-        ) {
-          // while the card leaves, it keeps the book it showed
-          val upNext = transition.targetState ?: transition.currentState
-          if (upNext != null) {
-            UpNextCard(
-              upNext = upNext,
-              onClick = { onUpNextClick(upNext.id) },
-              modifier = Modifier.fillMaxWidth().entrance(entrance, 3),
-            )
+        val catchUp = viewState.catchUp
+        if (viewState.upNext == null && catchUp != null) {
+          CatchUpCard(
+            catchUp = catchUp,
+            onClick = onCatchUpClick,
+            onDismiss = onCatchUpDismiss,
+            modifier = Modifier.fillMaxWidth().entrance(entrance, 3),
+          )
+        } else {
+          val transition = updateTransition(viewState.upNext)
+          transition.AnimatedVisibility(
+            visible = { it != null },
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+          ) {
+            // while the card leaves, it keeps the book it showed
+            val upNext = transition.targetState ?: transition.currentState
+            if (upNext != null) {
+              UpNextCard(
+                upNext = upNext,
+                onClick = { onUpNextClick(upNext.id) },
+                modifier = Modifier.fillMaxWidth().entrance(entrance, 3),
+              )
+            }
           }
         }
       }

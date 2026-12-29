@@ -3,6 +3,7 @@ package voice.core.summaries
 import java.time.Instant
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import voice.core.data.Book
 import voice.core.data.ChapterId
@@ -29,12 +30,17 @@ public data class SummaryPart(
   val name: String? = null,
   /** When the listening began, for [SummaryKind.Session]. */
   val startedAt: Instant? = null,
+  /** When the listening ended, for a [SummaryKind.Session] that isn't playing anymore. */
+  val endedAt: Instant? = null,
 )
 
 internal val HALF_HOUR_MS = 30.minutes.inWholeMilliseconds
 
 /** Shorter pauses don't end a listening session, like in the history. */
 internal val SESSION_GAP_MS = 30.minutes.inWholeMilliseconds
+
+/** Longer without an event, the app most likely stopped without recording a pause. */
+private val MAX_PLAYING_GAP_MS = 12.hours.inWholeMilliseconds
 
 /** Shorter listening isn't worth a summary. */
 internal val MIN_SESSION_MS = 1.minutes.inWholeMilliseconds
@@ -95,13 +101,24 @@ public fun Book.sessionParts(
 
   val sorted = events.filter { it.bookId == id }.sortedWith(compareBy({ it.atMillis }, { it.id }))
   val sessions = mutableListOf<MutableList<ListeningEvent>>()
+  var playing = false
   sorted.forEachIndexed { index, event ->
     val previous = sorted.getOrNull(index - 1)
-    if (previous == null || event.atMillis - previous.atMillis >= SESSION_GAP_MS) {
+    val gap = previous?.let { event.atMillis - it.atMillis }
+    // a long stretch of playing records nothing in between
+    if (gap == null || gap >= SESSION_GAP_MS && (!playing || gap >= MAX_PLAYING_GAP_MS)) {
       sessions += mutableListOf(event)
     } else {
       sessions.last() += event
     }
+    playing =
+      when (event.type) {
+        ListeningEvent.Type.Play -> true
+        ListeningEvent.Type.Pause,
+        ListeningEvent.Type.FellAsleep,
+        ListeningEvent.Type.SleepTimerEnded -> false
+        else -> playing
+      }
   }
   return sessions
     .mapIndexedNotNull { index, session ->
@@ -132,6 +149,7 @@ public fun Book.sessionParts(
         startMs = start,
         endMs = end,
         startedAt = Instant.ofEpochMilli(first.atMillis),
+        endedAt = if (stillPlaying) null else Instant.ofEpochMilli(endedAt),
       )
     }
     .asReversed()
@@ -149,7 +167,7 @@ public fun combinedPart(
   last: SummaryPart,
 ): SummaryPart = combinedPart(min(first.startMs, last.startMs), max(first.endMs, last.endMs))
 
-private fun combinedPart(
+internal fun combinedPart(
   startMs: Long,
   endMs: Long,
 ) =

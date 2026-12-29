@@ -120,6 +120,15 @@
     <string name="bookmark.tab.history">Historia</string>
     <string name="bookmark.title">Kirjanmerkki</string>
     <string name="bookmark.you_are_here">Olet tässä</string>
+    <string name="catch_up.drowsy">Lyhyt kuuntelu yöllä</string>
+    <string name="catch_up.go_back">Palaa tätä edeltävään kohtaan</string>
+    <string name="catch_up.keep_going">Jatka</string>
+    <string name="catch_up.none">Ei vielä kiinni otettavaa</string>
+    <string name="catch_up.offer">Kuuntelit vähän kello %1$s. Muistatko sen?</string>
+    <string name="catch_up.recent">30 minuuttia ennen kohtaasi</string>
+    <string name="catch_up.title">Kertaa minulle</string>
+    <string name="catch_up.went_back">Palattu tätä edeltävään kohtaan</string>
+    <string name="catch_up.yesterday">Eilen</string>
     <string name="common.action.add">Lisää</string>
     <string name="common.action.back">Takaisin</string>
     <string name="common.action.close">Sulje</string>
