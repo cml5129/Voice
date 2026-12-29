@@ -1,0 +1,2 @@
+# Books to transcribe again, one audio file name per line (with or without .m4b).
+# update.sh asks the worker for each new line once. A line can stay here after it is done.

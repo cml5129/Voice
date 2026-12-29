@@ -8,8 +8,12 @@ worker was first started (.known-books lists those). File dates can't tell: Liba
 Audible's original dates, so a new download can look years old. The rest of the library is left alone unless
 --all is given. Every book is summarized right after its transcript (summarize.py), and
 books transcribed before summaries existed get theirs at the end of the pass. Files whose
-output is current are skipped. When a pass finds nothing to do, the worker sleeps, and
-wakes early for a new request.
+output is current are skipped, unless a request says "force" (to redo a book, for example
+to add word times). When a pass finds nothing to do, the worker sleeps, and wakes early for
+a new request.
+
+When update.sh installs new code, the worker notices between books (or while idle) and exits
+with code 75, so systemd starts it again on the new code without cutting a book short.
 """
 
 import argparse
@@ -27,7 +31,26 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_LIBRARY = Path("/mnt/f/Libation")
 DEFAULT_PRIORITY = HERE / "priority.txt"
 
+RESTART_EXIT = 75
+
 log = logging.getLogger("voice-transcriber")
+
+
+def code_stamp() -> dict[str, float]:
+    """Modification times of the worker's own code, to notice when update.sh replaces it."""
+    return {p.name: p.stat().st_mtime for p in HERE.glob("*.py")}
+
+
+class CodeChanged(Exception):
+    pass
+
+
+STARTED_WITH: dict[str, float] = {}
+
+
+def check_code() -> None:
+    if STARTED_WITH and code_stamp() != STARTED_WITH:
+        raise CodeChanged
 
 
 def read_priority(path: Path) -> list[Path]:
@@ -60,21 +83,25 @@ def requests_dir(out_dir: Path) -> Path:
     return out_dir / "requests"
 
 
-def read_requests(out_dir: Path, library: Path) -> list[Path]:
-    """The library books the app asked for, oldest request first. Requests for a book that is
-    already transcribed, or that isn't in the library, are removed."""
+def read_requests(out_dir: Path, library: Path) -> tuple[list[Path], set[Path]]:
+    """The library books the app (or redo.txt) asked for, oldest request first, and those of
+    them to transcribe again even though their transcript is current. Requests for a book that
+    is already transcribed, or that isn't in the library, are removed."""
     folder = requests_dir(out_dir)
     if not folder.is_dir():
-        return []
+        return [], set()
     files = sorted(folder.glob("*.json"), key=lambda f: f.stat().st_mtime)
     if not files:
-        return []
+        return [], set()
     by_key = {match_key(p.stem): p for p in library.rglob("*.m4b")}
     books = []
+    forced = set()
     for file in files:
         try:
-            name = str(json.loads(file.read_text(encoding="utf-8"))["name"])
-        except (OSError, ValueError, KeyError, TypeError):
+            request = json.loads(file.read_text(encoding="utf-8"))
+            name = str(request["name"])
+            force = request.get("force") is True
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             log.warning("unreadable request %s", file)
             file.unlink(missing_ok=True)
             continue
@@ -82,16 +109,18 @@ def read_requests(out_dir: Path, library: Path) -> list[Path]:
         if audio is None:
             log.warning("requested book not in the library: %s", name)
             file.unlink(missing_ok=True)
-        elif is_up_to_date(audio, out_dir):
+        elif not force and is_up_to_date(audio, out_dir):
             file.unlink(missing_ok=True)
-        else:
-            log.info("requested %s", audio)
+        elif audio not in books:
+            log.info("requested %s%s", audio, " (again)" if force else "")
             books.append(audio)
-    return books
+        if force and audio is not None:
+            forced.add(audio)
+    return books, forced
 
 
-def build_queue(library: Path, out_dir: Path, priority_file: Path, everything: bool) -> list[Path]:
-    requested = read_requests(out_dir, library)
+def build_queue(library: Path, out_dir: Path, priority_file: Path, everything: bool) -> tuple[list[Path], set[Path]]:
+    requested, forced = read_requests(out_dir, library)
     priority = [p for p in read_priority(priority_file) if p.is_file()]
     seen = {p.resolve() for p in requested}
     priority = [p for p in priority if p.resolve() not in seen]
@@ -101,7 +130,7 @@ def build_queue(library: Path, out_dir: Path, priority_file: Path, everything: b
         (p for p in library.rglob("*.m4b") if p.resolve() not in seen and str(p.resolve()) not in known),
         key=lambda p: str(p),
     )
-    return requested + priority + rest
+    return requested + priority + rest, forced
 
 
 def summarize_book(audio: Path, out_dir: Path) -> bool:
@@ -125,12 +154,14 @@ def summarize_book(audio: Path, out_dir: Path) -> bool:
 
 def run_pass(library: Path, out_dir: Path, priority_file: Path, everything: bool = False) -> int:
     done = 0
-    queue = build_queue(library, out_dir, priority_file, everything)
+    queue, forced = build_queue(library, out_dir, priority_file, everything)
     for audio in queue:
-        if not is_up_to_date(audio, out_dir):
+        check_code()
+        force = audio in forced
+        if force or not is_up_to_date(audio, out_dir):
             log.info("start %s", audio)
             try:
-                stats = transcribe(audio, out_dir)
+                stats = transcribe(audio, out_dir, force=force)
             except Exception:
                 log.exception("failed %s", audio)
                 continue
@@ -159,6 +190,7 @@ def run_pass(library: Path, out_dir: Path, priority_file: Path, everything: bool
     else:
         # books transcribed before summaries existed
         for audio in transcribed_books(library, out_dir):
+            check_code()
             if summarize_book(audio, out_dir):
                 done += 1
             if any(requests_dir(out_dir).glob("*.json")) if requests_dir(out_dir).is_dir() else False:
@@ -195,6 +227,7 @@ def idle(out_dir: Path, seconds: int) -> None:
     while time.monotonic() < deadline:
         if folder.is_dir() and any(folder.glob("*.json")):
             return
+        check_code()
         time.sleep(30)
 
 
@@ -209,13 +242,19 @@ def main() -> int:
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    while True:
-        done = run_pass(args.library, args.out, args.priority, args.all)
-        log.info("pass complete, %d transcribed", done)
-        if args.once:
-            return 0
-        if done == 0:
-            idle(args.out, args.idle_sleep)
+    if not args.once:
+        STARTED_WITH.update(code_stamp())
+    try:
+        while True:
+            done = run_pass(args.library, args.out, args.priority, args.all)
+            log.info("pass complete, %d transcribed", done)
+            if args.once:
+                return 0
+            if done == 0:
+                idle(args.out, args.idle_sleep)
+    except CodeChanged:
+        log.info("new code installed, restarting")
+        return RESTART_EXIT
 
 
 if __name__ == "__main__":
