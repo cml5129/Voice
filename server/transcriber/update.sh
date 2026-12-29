@@ -69,7 +69,7 @@ if [ -f "$NEW/redo.txt" ]; then
     mkdir -p "$REQUESTS"
     id=$(printf '%s' "$line" | sha1sum | cut -c1-16)
     "$ROOT/venv/bin/python" -c 'import json, sys; print(json.dumps({"name": sys.argv[1], "force": True}))' \
-      "$line" >"$REQUESTS/.redo-$id.tmp"
+      "${line%.m4b}" >"$REQUESTS/.redo-$id.tmp"
     mv "$REQUESTS/.redo-$id.tmp" "$REQUESTS/redo-$id.json"
     printf '%s\n' "$line" >>"$done_file"
     echo "$commit: asked to transcribe again: $line"

@@ -70,9 +70,9 @@ One time setup, after the steps above:
 apt-get install -y git
 cp server/transcriber/voice-transcriber.service /etc/systemd/system/
 bash server/transcriber/update.sh
-cp /opt/voice-transcriber/repo/server/transcriber/voice-updater.* /etc/systemd/system/
-systemctl daemon-reload
 systemctl enable --now voice-updater.timer
+# once, so the worker runs the code that restarts itself
+systemctl restart voice-transcriber
 journalctl -u voice-updater -n 20
 ```
 
