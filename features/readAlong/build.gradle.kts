@@ -8,4 +8,5 @@ dependencies {
   implementation(projects.core.transcript)
   implementation(projects.core.logging.api)
   implementation(libs.lifecycle.compose)
+  implementation(libs.datastore)
 }

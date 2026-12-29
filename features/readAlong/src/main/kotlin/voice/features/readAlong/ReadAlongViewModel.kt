@@ -7,7 +7,12 @@ import androidx.compose.runtime.remember
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import voice.core.data.BookId
 import voice.core.data.ChapterId
 import voice.core.data.ListeningEvent
@@ -17,10 +22,13 @@ import voice.core.playback.PlayerController
 import voice.core.playback.ReadAlongSpeed
 import voice.core.playback.overlay
 import voice.core.playback.playstate.PlayStateManager
-import voice.core.transcript.TranscriptCue
+import voice.core.transcript.ReadAlongBlock
+import voice.core.transcript.ReadAlongTextSettings
+import voice.core.transcript.ReadAlongTextStore
 import voice.core.transcript.TranscriptRepository
-import voice.core.transcript.cueIndexAt
+import voice.core.transcript.blockIndexAt
 import voice.core.transcript.readAlongBlocks
+import voice.core.transcript.wordIndexAt
 import voice.navigation.Navigator
 
 @AssistedInject
@@ -31,8 +39,11 @@ class ReadAlongViewModel(
   private val transcripts: TranscriptRepository,
   private val navigator: Navigator,
   private val readAlongSpeed: ReadAlongSpeed,
+  private val textStore: ReadAlongTextStore,
   @Assisted private val bookId: BookId,
 ) {
+
+  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
   @Composable
   internal fun viewState(): ReadAlongViewState? {
@@ -46,12 +57,26 @@ class ReadAlongViewModel(
     val managerPlayState = remember { playStateManager.playStateFlow }.collectAsState().value
     val book = if (live != null) persistedBook.overlay(live) else persistedBook
     val chapterId = book.currentChapter.id
+    val textSettings = remember {
+      textStore.data
+    }
+      .collectAsState(initial = ReadAlongTextSettings())
+      .value
     val cues =
-      produceState<List<TranscriptCue>?>(initialValue = null, chapterId) {
-          value = transcripts.cues(chapterId).orEmpty().readAlongBlocks()
+      produceState<List<ReadAlongBlock>?>(
+          initialValue = null,
+          chapterId,
+          textSettings.wordsPerBlock,
+        ) {
+          val transcript = transcripts.cues(chapterId).orEmpty()
+          value =
+            withContext(Dispatchers.Default) {
+              transcript.readAlongBlocks(textSettings.wordsPerBlock)
+            }
         }
         .value
     val position = book.content.positionInChapter
+    val currentIndex = cues?.blockIndexAt(position) ?: -1
     // until the listener picks a read-along speed, it reads at the book's own one
     val speed =
       remember { readAlongSpeed.speed }.collectAsState().value
@@ -66,7 +91,15 @@ class ReadAlongViewModel(
         },
       chapterId = chapterId,
       cues = cues,
-      currentIndex = cues?.cueIndexAt(position) ?: -1,
+      currentIndex = currentIndex,
+      currentWordIndex =
+        if (textSettings.highlightWords) {
+          cues?.getOrNull(currentIndex)?.wordIndexAt(position) ?: -1
+        } else {
+          -1
+        },
+      textSettings = textSettings,
+      hasWordTimes = remember(cues) { cues?.any { it.wordTimes } == true },
       speed = speed,
       playing = live?.isPlaying ?: (managerPlayState is PlayStateManager.PlayState.Playing),
     )
@@ -74,7 +107,7 @@ class ReadAlongViewModel(
 
   internal fun onCueClick(
     chapterId: ChapterId,
-    cue: TranscriptCue,
+    cue: ReadAlongBlock,
   ) {
     player.setPosition(cue.timestampStartMs, chapterId, ListeningEvent.Type.Seek)
   }
@@ -89,6 +122,10 @@ class ReadAlongViewModel(
 
   internal fun fastForward() {
     player.fastForward()
+  }
+
+  internal fun onTextSettingsChange(settings: ReadAlongTextSettings) {
+    scope.launch { textStore.updateData { settings } }
   }
 
   internal fun onSpeedChange(speed: Float) {

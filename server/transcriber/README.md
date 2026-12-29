@@ -6,8 +6,10 @@ service inside the `mediasite` WSL distro (outside Docker) and uses faster-whisp
 
 For every `<book>.m4b` it writes to `/mnt/f/Transcripts`:
 
-- `<book>.json`: an array of `{"timestamp_start": ms, "timestamp_end": ms, "text": "..."}`,
-  one per segment, the format `core/transcript`'s `TranscriptParser` reads.
+- `<book>.json`: an array of `{"timestamp_start": ms, "timestamp_end": ms, "text": "...",
+  "words": [{"s": ms, "e": ms, "w": "..."}]}`, one per segment, the format
+  `core/transcript`'s `TranscriptParser` reads. The read-along screen uses the word times to
+  light up each word. Transcripts made before 2026-12-28 have no `words`.
 - `<book>.lrc`: `[mm:ss.xx]text` lines, which Jellyfin can serve as lyrics.
 
 - `<book>.summaries.json`: a short summary of every chapter (the m4b's chapter marks) and
@@ -58,6 +60,9 @@ so no system CUDA toolkit is needed. The WSL GPU driver comes from Windows.
 ```bash
 # One book
 /opt/voice-transcriber/app/run.sh transcribe.py "/mnt/f/Libation/Books/Some Book/Some Book.m4b"
+
+# Again, to add word times to an older transcript
+/opt/voice-transcriber/app/run.sh transcribe.py --force "/mnt/f/Libation/Books/Some Book/Some Book.m4b"
 
 # Summaries of one transcribed book
 /opt/voice-transcriber/app/run.sh summarize.py "/mnt/f/Libation/Books/Some Book/Some Book.m4b"

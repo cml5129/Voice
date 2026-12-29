@@ -20,6 +20,7 @@ class ReadAlongBlocksTest {
           cue(2_000, 4_000, "and saw before them a grey-green bank."),
         )
         .readAlongBlocks()
+        .asCues()
     assertEquals(
       listOf(
         cue(
@@ -129,6 +130,63 @@ class ReadAlongBlocksTest {
     val blocks =
       listOf(cue(0, 1_000, "One."), cue(1_000, 2_000, "  "), cue(2_000, 3_000, "Two."))
         .readAlongBlocks()
+        .asCues()
     assertEquals(listOf(cue(0, 1_000, "One."), cue(2_000, 3_000, "Two.")), blocks)
+  }
+
+  @Test
+  fun `blocks of a number of words close early at a sentence end past half`() {
+    val blocks =
+      listOf(
+          cue(0, 1_000, "One two three four five six seven. Eight nine ten"),
+          cue(1_000, 2_000, "eleven twelve. Thirteen fourteen fifteen."),
+        )
+        .readAlongBlocks(wordsPerBlock = 4)
+    assertEquals(
+      listOf(
+        "One two three four",
+        "five six seven.",
+        "Eight nine ten eleven",
+        "twelve. Thirteen fourteen fifteen.",
+      ),
+      blocks.map { it.text },
+    )
+  }
+
+  @Test
+  fun `the transcriber's word times are used and lit word by word`() {
+    val cue =
+      TranscriptCue(
+        0,
+        3_000,
+        "'\"Run, Frodo.",
+        words =
+          listOf(
+            TranscriptWord(100, 500, " '\"Run,"),
+            TranscriptWord(900, 2_000, " Frodo."),
+          ),
+      )
+    val block = listOf(cue).readAlongBlocks().single()
+    assertEquals("Run, Frodo.", block.text)
+    assertTrue(block.wordTimes)
+    assertEquals(listOf(100L, 900L), block.words.map { it.startMs })
+    assertEquals(
+      listOf("Run,", "Frodo."),
+      block.words.map { block.text.substring(it.start, it.end) },
+    )
+    assertEquals(-1, block.wordIndexAt(50))
+    assertEquals(0, block.wordIndexAt(600))
+    assertEquals(1, block.wordIndexAt(2_500))
+  }
+
+  @Test
+  fun `guessed word times are not lit`() {
+    val block = listOf(cue(0, 1_000, "One two.")).readAlongBlocks().single()
+    assertEquals(false, block.wordTimes)
+    assertEquals(-1, block.wordIndexAt(900))
+  }
+
+  private fun List<ReadAlongBlock>.asCues() = map {
+    cue(it.timestampStartMs, it.timestampEndMs, it.text)
   }
 }
