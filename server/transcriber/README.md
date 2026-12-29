@@ -78,3 +78,19 @@ journalctl -u voice-transcriber -f
 To jump the queue, list `.m4b` paths (one per line, `#` for comments) in
 `/opt/voice-transcriber/app/priority.txt`. The worker reads it at the start of each pass.
 Each finished book is logged with its audio duration, wall time and speed factor.
+
+## Speech to text for podcasts
+
+`speech_server.py` lets PinePods, the podcast server in the MediaSite stack, transcribe
+episodes with the same model on the same GPU. It serves OpenAI's `POST /v1/audio/transcriptions`
+on `127.0.0.1:8178` and frees the GPU after two idle minutes. It has no password: the MediaSite
+`host-bridge` container is the only way in from Docker, as `host.docker.internal:28178`.
+
+```bash
+cp server/transcriber/voice-speech.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now voice-speech
+curl http://127.0.0.1:8178/health
+```
+
+PinePods and the audiobook worker can both have the model loaded at once.
