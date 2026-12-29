@@ -3,8 +3,10 @@
 
 Usage: transcribe.py <m4b path> [--out DIR]
 
-The JSON is an array of {"timestamp_start": ms, "timestamp_end": ms, "text": str},
-one object per segment, which is what core/transcript's TranscriptParser reads.
+The JSON is an array of {"timestamp_start": ms, "timestamp_end": ms, "text": str,
+"words": [{"s": ms, "e": ms, "w": str}]}, one object per segment, which is what
+core/transcript's TranscriptParser reads. The read-along screen lights up each word by
+its "words" times; app versions without that ignore them.
 """
 
 import argparse
@@ -94,7 +96,9 @@ def transcribe(audio: Path, out_dir: Path = DEFAULT_OUT, force: bool = False) ->
             break
         # No initial_prompt or hotwords: both fixed name spellings but made Whisper merge
         # sentences into 15-30 s segments, which is worse for following along.
-        segments, _ = load_model().transcribe(samples, language="en", vad_filter=True)
+        segments, _ = load_model().transcribe(
+            samples, language="en", vad_filter=True, word_timestamps=True
+        )
         for segment in segments:
             text = segment.text.strip()
             if not text:
@@ -104,12 +108,25 @@ def transcribe(audio: Path, out_dir: Path = DEFAULT_OUT, force: bool = False) ->
                     "timestamp_start": int(round((offset + segment.start) * 1000)),
                     "timestamp_end": int(round((offset + segment.end) * 1000)),
                     "text": text,
+                    "words": [
+                        {
+                            "s": int(round((offset + word.start) * 1000)),
+                            "e": int(round((offset + word.end) * 1000)),
+                            "w": word.word.strip(),
+                        }
+                        for word in segment.words or []
+                        if word.word.strip()
+                    ],
                 }
             )
     wall = time.monotonic() - started
 
     json_path, lrc_path = output_paths(audio, out_dir)
-    write_atomic(json_path, json.dumps(entries, ensure_ascii=False, indent=1))
+    # one segment per line: word times make an indented file several times bigger
+    write_atomic(
+        json_path,
+        "[\n" + ",\n".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in entries) + "\n]\n",
+    )
     write_atomic(
         lrc_path,
         "".join(f"{lrc_timestamp(e['timestamp_start'])}{e['text']}\n" for e in entries),

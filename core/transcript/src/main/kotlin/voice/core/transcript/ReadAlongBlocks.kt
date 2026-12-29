@@ -1,69 +1,70 @@
 package voice.core.transcript
 
 /**
- * The transcript as the read-along screen shows it: one block per sentence instead of one per
- * whisper segment.
+ * One block of text on the read-along screen: a sentence, or a number of words, depending on the
+ * listener's choice of text length.
+ */
+data class ReadAlongBlock(
+  val timestampStartMs: Long,
+  val timestampEndMs: Long,
+  /** The block's words, joined by single spaces. */
+  val text: String,
+  val words: List<ReadAlongWord>,
+  /**
+   * Whether the word times are the transcriber's own. Without them they are guessed from how far
+   * into a segment a word is, which is fine for cutting blocks but too rough to light up each word.
+   */
+  val wordTimes: Boolean,
+)
+
+/** A word of [ReadAlongBlock.text], from [start] to [end] (exclusive), said at [startMs]. */
+data class ReadAlongWord(
+  val start: Int,
+  val end: Int,
+  val startMs: Long,
+)
+
+/**
+ * The transcript as the read-along screen shows it.
  *
  * Whisper cuts its segments wherever the voice pauses, so a sentence can run over two segments and
- * a segment can hold the end of one sentence and the start of the next. Segments are cut where a
- * sentence ends and glued together until one does. A cut inside a segment gets a time in proportion
- * to how far into the segment's text it falls, which is close enough to follow the voice and to
- * seek to.
+ * a segment can hold the end of one sentence and the start of the next. The segments are taken
+ * apart into words and put together again into blocks:
+ * - with [wordsPerBlock] null, one block per sentence. A block that never reaches a sentence end is
+ *   still closed at the end of a segment once it has [MAX_BLOCK_CHARS], so a transcript without
+ *   punctuation does not become one endless block.
+ * - otherwise blocks of [wordsPerBlock] words. A sentence end closes a block early once it has at
+ *   least half that many, so blocks rarely start with the last few words of a sentence.
+ *
+ * Words get the transcriber's times where the transcript has them. Otherwise a word gets a time in
+ * proportion to how far into its segment's text it starts, which is close enough to follow the
+ * voice and to seek to.
  *
  * In quoted passages whisper also repeats stray quote marks (like `'"`) at the start of every
  * segment. Those runs of two or more marks are dropped; a single opening quote is kept.
- *
- * A block that never reaches a sentence end is still closed after [MAX_BLOCK_CHARS], so a
- * transcript without punctuation does not become one endless block.
  */
-fun List<TranscriptCue>.readAlongBlocks(): List<TranscriptCue> {
-  val blocks = mutableListOf<TranscriptCue>()
-  var text = StringBuilder()
-  var startMs = 0L
-  var endMs = 0L
-
-  fun close() {
-    val blockText = text.toString().trim()
-    if (blockText.isNotEmpty()) blocks += TranscriptCue(startMs, endMs, blockText)
-    text = StringBuilder()
+fun List<TranscriptCue>.readAlongBlocks(wordsPerBlock: Int? = null): List<ReadAlongBlock> {
+  val words = spokenWords()
+  val blocks = mutableListOf<ReadAlongBlock>()
+  var from = 0
+  fun close(until: Int) {
+    if (until > from) blocks += block(words.subList(from, until))
+    from = until
   }
-
-  fun add(
-    piece: String,
-    pieceStartMs: Long,
-    pieceEndMs: Long,
-  ) {
-    val trimmed = piece.trim()
-    if (trimmed.isEmpty()) return
-    if (text.isEmpty()) {
-      startMs = pieceStartMs
-    } else {
-      text.append(' ')
-    }
-    text.append(trimmed)
-    endMs = pieceEndMs
+  words.forEachIndexed { index, word ->
+    val count = index + 1 - from
+    val sentenceEnd = word.endsSentence(words.getOrNull(index + 1))
+    val full =
+      if (wordsPerBlock == null) {
+        sentenceEnd ||
+          (word.endsCue &&
+            words.subList(from, index + 1).sumOf { it.text.length + 1 } > MAX_BLOCK_CHARS)
+      } else {
+        count >= wordsPerBlock || (sentenceEnd && count * 2 >= wordsPerBlock)
+      }
+    if (full) close(index + 1)
   }
-
-  val texts = map { it.text.trim().withoutStrayQuotes() }
-  forEachIndexed { index, cue ->
-    val cueText = texts[index]
-    if (cueText.isEmpty()) return@forEachIndexed
-    val following = texts.subList(index + 1, texts.size).firstOrNull { it.isNotEmpty() }
-    val cuts = sentenceEnds(cueText, following)
-    val duration = (cue.timestampEndMs - cue.timestampStartMs).coerceAtLeast(0)
-    fun timeAt(offset: Int): Long = cue.timestampStartMs + duration * offset / cueText.length
-    var from = 0
-    for (cut in cuts) {
-      add(cueText.substring(from, cut), timeAt(from), timeAt(cut))
-      close()
-      from = cut
-    }
-    if (from < cueText.length) {
-      add(cueText.substring(from), timeAt(from), cue.timestampEndMs)
-      if (text.length >= MAX_BLOCK_CHARS) close()
-    }
-  }
-  close()
+  close(words.size)
   return blocks
 }
 
@@ -77,6 +78,84 @@ private const val TERMINATORS = ".!?…"
 private val ABBREVIATIONS =
   "mr mrs ms dr st mt jr sr vs etc prof capt col gen lt sgt".split(' ').toSet()
 
+private class SpokenWord(
+  val text: String,
+  val startMs: Long,
+  val endMs: Long,
+  val timed: Boolean,
+  /** The last word of its segment. */
+  val endsCue: Boolean,
+)
+
+private fun block(words: List<SpokenWord>): ReadAlongBlock {
+  val text = StringBuilder()
+  val spans = words.map { word ->
+    if (text.isNotEmpty()) text.append(' ')
+    val start = text.length
+    text.append(word.text)
+    ReadAlongWord(start, text.length, word.startMs)
+  }
+  return ReadAlongBlock(
+    timestampStartMs = words.first().startMs,
+    timestampEndMs = words.last().endMs,
+    text = text.toString(),
+    words = spans,
+    wordTimes = words.all { it.timed },
+  )
+}
+
+private fun List<TranscriptCue>.spokenWords(): List<SpokenWord> {
+  val result = mutableListOf<SpokenWord>()
+  forEach { cue ->
+    val words = cue.words?.takeIf { it.isNotEmpty() }
+    val cueWords = if (words != null) timedWords(cue, words) else guessedWords(cue)
+    cueWords.forEachIndexed { index, (text, startMs, endMs) ->
+      result +=
+        SpokenWord(
+          text,
+          startMs,
+          endMs,
+          timed = words != null,
+          endsCue = index == cueWords.lastIndex,
+        )
+    }
+  }
+  return result
+}
+
+/** The transcriber's words, without the stray quote marks at their start. */
+private fun timedWords(
+  cue: TranscriptCue,
+  words: List<TranscriptWord>,
+): List<Triple<String, Long, Long>> {
+  var dropQuotes = cue.text.trim() != cue.text.trim().withoutStrayQuotes()
+  return words.mapNotNull { word ->
+    var text = word.text.trim()
+    if (dropQuotes) {
+      text = text.dropWhile { it in QUOTES }
+      if (text.isNotEmpty()) dropQuotes = false
+    }
+    text.takeIf { it.isNotEmpty() }?.let { Triple(it, word.startMs, word.endMs) }
+  }
+}
+
+/** The segment's words, each timed by how far into the text it starts. */
+private fun guessedWords(cue: TranscriptCue): List<Triple<String, Long, Long>> {
+  val text = cue.text.trim().withoutStrayQuotes()
+  if (text.isEmpty()) return emptyList()
+  val duration = (cue.timestampEndMs - cue.timestampStartMs).coerceAtLeast(0)
+  fun timeAt(offset: Int): Long = cue.timestampStartMs + duration * offset / text.length
+  val matches = Regex("\\S+").findAll(text).toList()
+  return matches.mapIndexed { index, match ->
+    val next = matches.getOrNull(index + 1)
+    Triple(
+      match.value,
+      timeAt(match.range.first),
+      if (next == null) cue.timestampEndMs else timeAt(next.range.first),
+    )
+  }
+}
+
 /**
  * Drops a leading run of two or more quote marks, which whisper repeats on every segment of a
  * quoted passage.
@@ -88,35 +167,17 @@ internal fun String.withoutStrayQuotes(): String {
 }
 
 /**
- * The offsets in [text] where each next sentence starts, after any closing quotes and spaces. A
- * sentence ends at `.`, `!`, `?` or `…` when the next word starts a sentence (a capital, a quote or
- * a number), so `"Help!" said Sam` and `well... no` carry on, and not after an abbreviation or an
- * initial like the "R." in "J. R. R. Tolkien". [following] is what comes after [text], from the
- * next segment; at the very end of the transcript it is null, which ends the sentence.
+ * A sentence ends at `.`, `!`, `?` or `…` (and any closing quotes after it) when the next word
+ * starts a sentence (a capital, a quote or a number), so `"Help!" said Sam` and `well... no` carry
+ * on, and not after an abbreviation or an initial like the "R." in "J. R. R. Tolkien". At the very
+ * end of the transcript, with no [next] word, the sentence ends.
  */
-internal fun sentenceEnds(
-  text: String,
-  following: String?,
-): List<Int> {
-  val ends = mutableListOf<Int>()
-  var i = 0
-  while (i < text.length) {
-    if (text[i] !in TERMINATORS) {
-      i++
-      continue
-    }
-    var end = i + 1
-    while (end < text.length && (text[end] in TERMINATORS || text[end] in CLOSERS)) end++
-    val rest = text.substring(end)
-    if ((rest.isEmpty() || rest[0].isWhitespace()) && !isAbbreviation(text, i)) {
-      val next = rest.trimStart().ifEmpty { following?.trimStart() }?.firstOrNull()
-      // cut at the start of the next sentence, so the space between them belongs to neither
-      if (next == null || next.startsSentence())
-        ends += end + rest.takeWhile { it.isWhitespace() }.length
-    }
-    i = end
-  }
-  return ends
+private fun SpokenWord.endsSentence(next: SpokenWord?): Boolean {
+  val bare = text.trimEnd { it in CLOSERS }
+  if (bare.isEmpty() || bare.last() !in TERMINATORS) return false
+  if (isAbbreviation(bare, bare.lastIndex)) return false
+  val nextStart = next?.text?.firstOrNull() ?: return true
+  return nextStart.startsSentence()
 }
 
 private fun Char.startsSentence() = isUpperCase() || isDigit() || this in QUOTES || this == '('

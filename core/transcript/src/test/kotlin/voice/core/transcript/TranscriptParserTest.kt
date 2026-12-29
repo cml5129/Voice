@@ -47,4 +47,23 @@ class TranscriptParserTest {
       actual = TranscriptParser.parse(json.byteInputStream()),
     )
   }
+
+  @Test
+  fun `reads the word times the server writes`() {
+    val json =
+      """[{"timestamp_start":0,"timestamp_end":900,"text":"Hello there.","words":[{"s":0,"e":400,"w":" Hello"},{"s":450,"e":900,"w":" there."}]}]"""
+
+    assertEquals(
+      expected =
+        listOf(
+          TranscriptCue(
+            0,
+            900,
+            "Hello there.",
+            listOf(TranscriptWord(0, 400, " Hello"), TranscriptWord(450, 900, " there.")),
+          ),
+        ),
+      actual = TranscriptParser.parse(json),
+    )
+  }
 }

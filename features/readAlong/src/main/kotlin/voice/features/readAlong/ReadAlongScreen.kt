@@ -59,7 +59,8 @@ import dev.zacsweers.metro.Provides
 import voice.core.common.rootGraphAs
 import voice.core.data.BookId
 import voice.core.strings.R
-import voice.core.transcript.TranscriptCue
+import voice.core.transcript.ReadAlongBlock
+import voice.core.transcript.ReadAlongTextSettings
 import voice.core.ui.CoverTheme
 import voice.core.ui.R as UiR
 import voice.navigation.Destination
@@ -119,6 +120,7 @@ fun ReadAlongScreen(bookId: BookId) {
         onRewind = viewModel::rewind,
         onFastForward = viewModel::fastForward,
         onSpeedChange = viewModel::onSpeedChange,
+        onTextSettingsChange = viewModel::onTextSettingsChange,
       )
     }
   }
@@ -143,11 +145,12 @@ private fun ReadAlongScreen(
   viewState: ReadAlongViewState,
   onClose: () -> Unit,
   onPictureInPicture: (() -> Unit)?,
-  onCueClick: (TranscriptCue) -> Unit,
+  onCueClick: (ReadAlongBlock) -> Unit,
   onPlayPause: () -> Unit,
   onRewind: () -> Unit,
   onFastForward: () -> Unit,
   onSpeedChange: (Float) -> Unit,
+  onTextSettingsChange: (ReadAlongTextSettings) -> Unit,
 ) {
   var showSpeedSheet by remember { mutableStateOf(false) }
   if (showSpeedSheet) {
@@ -155,6 +158,15 @@ private fun ReadAlongScreen(
       speed = viewState.speed,
       onSpeedChange = onSpeedChange,
       onDismiss = { showSpeedSheet = false },
+    )
+  }
+  var showTextSheet by remember { mutableStateOf(false) }
+  if (showTextSheet) {
+    ReadAlongTextSheet(
+      settings = viewState.textSettings,
+      hasWordTimes = viewState.hasWordTimes,
+      onSettingsChange = onTextSettingsChange,
+      onDismiss = { showTextSheet = false },
     )
   }
   // follows the voice until the listener scrolls away, and again once they tap a line or "Back to
@@ -205,6 +217,7 @@ private fun ReadAlongScreen(
         playing = viewState.playing,
         speed = viewState.speed,
         onSpeedClick = { showSpeedSheet = true },
+        onTextClick = { showTextSheet = true },
         onPlayPause = onPlayPause,
         onRewind = onRewind,
         onFastForward = onFastForward,
@@ -242,6 +255,7 @@ private fun ReadAlongScreen(
         Lines(
           cues = cues,
           currentIndex = viewState.currentIndex,
+          currentWordIndex = viewState.currentWordIndex,
           following = following,
           onFollowingChange = { following = it },
           contentPadding = contentPadding,
@@ -256,12 +270,13 @@ private fun ReadAlongScreen(
 
 @Composable
 private fun Lines(
-  cues: List<TranscriptCue>,
+  cues: List<ReadAlongBlock>,
   currentIndex: Int,
+  currentWordIndex: Int,
   following: Boolean,
   onFollowingChange: (Boolean) -> Unit,
   contentPadding: PaddingValues,
-  onCueClick: (TranscriptCue) -> Unit,
+  onCueClick: (ReadAlongBlock) -> Unit,
 ) {
   val listState =
     rememberLazyListState(initialFirstVisibleItemIndex = currentIndex.coerceAtLeast(0))
@@ -298,6 +313,7 @@ private fun Lines(
         Line(
           cue = cue,
           current = index == currentIndex,
+          wordIndex = if (index == currentIndex) currentWordIndex else -1,
           read = index < currentIndex,
           onClick = { onCueClick(cue) },
         )
@@ -308,14 +324,15 @@ private fun Lines(
 
 @Composable
 private fun Line(
-  cue: TranscriptCue,
+  cue: ReadAlongBlock,
   current: Boolean,
+  wordIndex: Int,
   read: Boolean,
   onClick: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
   Text(
-    text = cue.text.trim(),
+    text = cue.textWithWord(wordIndex, colors),
     style = MaterialTheme.typography.titleMedium,
     color =
       when {
@@ -337,6 +354,7 @@ private fun Controls(
   playing: Boolean,
   speed: Float,
   onSpeedClick: () -> Unit,
+  onTextClick: () -> Unit,
   onPlayPause: () -> Unit,
   onRewind: () -> Unit,
   onFastForward: () -> Unit,
@@ -369,6 +387,15 @@ private fun Controls(
             contentDescription = stringResource(R.string.playback_action_fast_forward),
           )
         }
+      }
+      IconButton(
+        onClick = onTextClick,
+        modifier = Modifier.align(Alignment.CenterStart).padding(start = 8.dp),
+      ) {
+        Icon(
+          TextOptionsIcon,
+          contentDescription = stringResource(R.string.read_along_text_button),
+        )
       }
       TextButton(
         onClick = onSpeedClick,
