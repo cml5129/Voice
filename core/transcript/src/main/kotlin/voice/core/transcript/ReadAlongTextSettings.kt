@@ -12,6 +12,10 @@ public data class ReadAlongTextSettings(
   /** Null shows one sentence per block. */
   val wordsPerBlock: Int? = null,
   val highlightWords: Boolean = false,
+  /** Multiplies the size of the read-along text. */
+  val textScale: Float = 1F,
+  /** Turns the read-along screen sideways, even with auto-rotate off. */
+  val landscape: Boolean = false,
 )
 
 @SingleIn(AppScope::class)

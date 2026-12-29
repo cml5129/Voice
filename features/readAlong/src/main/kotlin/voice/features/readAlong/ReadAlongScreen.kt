@@ -2,6 +2,8 @@
 
 package voice.features.readAlong
 
+import android.content.pm.ActivityInfo
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.DragInteraction
@@ -100,6 +102,7 @@ fun ReadAlongScreen(bookId: BookId) {
   val viewState = viewModel.viewState() ?: return
   KeepScreenOn(viewState.playing)
   val inPictureInPicture = rememberInPictureInPicture()
+  ForceLandscape(viewState.textSettings.landscape && !inPictureInPicture)
   val enterPictureInPicture =
     rememberPictureInPicture(
       playing = viewState.playing,
@@ -137,6 +140,18 @@ private fun KeepScreenOn(playing: Boolean) {
   DisposableEffect(view, playing) {
     view.keepScreenOn = playing
     onDispose { view.keepScreenOn = false }
+  }
+}
+
+/** Turns only this screen sideways. Leaving it gives the phone back its own rotation. */
+@Composable
+private fun ForceLandscape(landscape: Boolean) {
+  val activity = LocalActivity.current ?: return
+  DisposableEffect(activity, landscape) {
+    if (!landscape) return@DisposableEffect onDispose {}
+    val previous = activity.requestedOrientation
+    activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    onDispose { activity.requestedOrientation = previous }
   }
 }
 
@@ -256,6 +271,7 @@ private fun ReadAlongScreen(
           cues = cues,
           currentIndex = viewState.currentIndex,
           currentWordIndex = viewState.currentWordIndex,
+          textScale = viewState.textSettings.textScale,
           following = following,
           onFollowingChange = { following = it },
           contentPadding = contentPadding,
@@ -273,6 +289,7 @@ private fun Lines(
   cues: List<ReadAlongBlock>,
   currentIndex: Int,
   currentWordIndex: Int,
+  textScale: Float,
   following: Boolean,
   onFollowingChange: (Boolean) -> Unit,
   contentPadding: PaddingValues,
@@ -314,6 +331,7 @@ private fun Lines(
           cue = cue,
           current = index == currentIndex,
           wordIndex = if (index == currentIndex) currentWordIndex else -1,
+          textScale = textScale,
           read = index < currentIndex,
           onClick = { onCueClick(cue) },
         )
@@ -327,13 +345,16 @@ private fun Line(
   cue: ReadAlongBlock,
   current: Boolean,
   wordIndex: Int,
+  textScale: Float,
   read: Boolean,
   onClick: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
+  val style = MaterialTheme.typography.titleMedium
   Text(
     text = cue.textWithWord(wordIndex, colors),
-    style = MaterialTheme.typography.titleMedium,
+    style =
+      style.copy(fontSize = style.fontSize * textScale, lineHeight = style.lineHeight * textScale),
     color =
       when {
         current -> colors.onPrimaryContainer

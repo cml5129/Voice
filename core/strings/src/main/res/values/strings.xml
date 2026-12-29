@@ -834,6 +834,12 @@
     <string name="read_along.text.highlight_words_available">Follows the voice word by word.</string>
     <!-- Shown under the word switch when the book playing now has no word times. The server records them for books it transcribes from now on, and can transcribe a book again to add them. -->
     <string name="read_along.text.highlight_words_missing">This book has no word times yet. Your server records them when it transcribes a book.</string>
+    <!-- Heading above the slider that sets the size of the read-along text. -->
+    <string name="read_along.text.size">Text size</string>
+    <!-- Switch that turns the read-along screen sideways, even when the phone's auto-rotate is off. -->
+    <string name="read_along.text.landscape">Landscape</string>
+    <!-- Explains the landscape switch: only the read-along screen turns, and the phone goes back to normal on leaving it. -->
+    <string name="read_along.text.landscape_explanation">Turns this screen sideways, even with auto-rotate off.</string>
     <!-- Title of the screen that shows the book's transcript in time with the audio, highlighting the line being read, and of the player button that opens it. -->
     <string name="read_along.title">Read along</string>
     <!-- Button in the rating prompt that opens the ways to share feedback. -->

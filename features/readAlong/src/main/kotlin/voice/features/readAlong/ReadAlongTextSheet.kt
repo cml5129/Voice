@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,11 +22,14 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue.Expanded
 import androidx.compose.material3.SheetValue.Hidden
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,12 +50,15 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import voice.core.strings.R
 import voice.core.transcript.ReadAlongBlock
 import voice.core.transcript.ReadAlongTextSettings
 
 private val WORD_PRESETS = listOf(10, 20, 30)
 private const val MAX_WORDS = 200
+private const val MIN_SCALE = 0.8F
+private const val MAX_SCALE = 2F
 
 @Composable
 internal fun ReadAlongTextSheet(
@@ -67,7 +76,11 @@ internal fun ReadAlongTextSheet(
       rememberBottomSheetState(initialValue = Hidden, enabledValues = setOf(Hidden, Expanded)),
   ) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
+      modifier =
+        Modifier.fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 24.dp)
+          .padding(bottom = 32.dp),
     ) {
       Text(
         modifier = Modifier.fillMaxWidth(),
@@ -160,28 +173,71 @@ internal fun ReadAlongTextSheet(
         )
       }
       Spacer(Modifier.height(24.dp))
+      Text(
+        text = stringResource(R.string.read_along_text_size),
+        style = MaterialTheme.typography.titleMedium,
+      )
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1F).padding(end = 16.dp)) {
-          Text(
-            text = stringResource(R.string.read_along_text_highlight_words),
-            style = MaterialTheme.typography.titleMedium,
-          )
-          Text(
-            text =
-              stringResource(
-                if (hasWordTimes) R.string.read_along_text_highlight_words_available
-                else R.string.read_along_text_highlight_words_missing,
-              ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        Switch(
-          checked = settings.highlightWords,
-          onCheckedChange = { onSettingsChange(settings.copy(highlightWords = it)) },
+        Text("A", style = MaterialTheme.typography.bodySmall)
+        val sliderState =
+          rememberSliderState(value = settings.textScale, trackRange = MIN_SCALE..MAX_SCALE)
+        SideEffect { sliderState.value = settings.textScale.coerceIn(MIN_SCALE, MAX_SCALE) }
+        Slider(
+          modifier = Modifier.weight(1F).padding(horizontal = 12.dp),
+          state = sliderState,
+          onValueChange = {
+            val snapped = ((it * 10).roundToInt() / 10F).coerceIn(MIN_SCALE, MAX_SCALE)
+            sliderState.value = snapped
+            onSettingsChange(settings.copy(textScale = snapped))
+          },
+        )
+        Text("A", style = MaterialTheme.typography.headlineSmall)
+        Text(
+          modifier = Modifier.width(56.dp),
+          text = "${(settings.textScale * 100).roundToInt()}%",
+          style = MaterialTheme.typography.bodyMedium,
+          textAlign = TextAlign.End,
         )
       }
+      Spacer(Modifier.height(16.dp))
+      SwitchRow(
+        title = stringResource(R.string.read_along_text_highlight_words),
+        summary =
+          stringResource(
+            if (hasWordTimes) R.string.read_along_text_highlight_words_available
+            else R.string.read_along_text_highlight_words_missing,
+          ),
+        checked = settings.highlightWords,
+        onCheckedChange = { onSettingsChange(settings.copy(highlightWords = it)) },
+      )
+      Spacer(Modifier.height(16.dp))
+      SwitchRow(
+        title = stringResource(R.string.read_along_text_landscape),
+        summary = stringResource(R.string.read_along_text_landscape_explanation),
+        checked = settings.landscape,
+        onCheckedChange = { onSettingsChange(settings.copy(landscape = it)) },
+      )
     }
+  }
+}
+
+@Composable
+private fun SwitchRow(
+  title: String,
+  summary: String,
+  checked: Boolean,
+  onCheckedChange: (Boolean) -> Unit,
+) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1F).padding(end = 16.dp)) {
+      Text(text = title, style = MaterialTheme.typography.titleMedium)
+      Text(
+        text = summary,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    Switch(checked = checked, onCheckedChange = onCheckedChange)
   }
 }
 
