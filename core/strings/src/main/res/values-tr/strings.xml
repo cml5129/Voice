@@ -683,4 +683,7 @@
     <string name="widget.shelf.play">Oynat: %1$s</string>
     <string name="widget.shelf.title">Dinlemeye devam et</string>
     <string name="widget.sleep_timer.stops_at">Durma saati: %1$s</string>
+    <string name="read_along.mini_window">Mini pencere</string>
+    <string name="read_along.speed.title">Okuma hızı</string>
+    <string name="read_along.speed.explanation">Yalnızca birlikte okurken geçerlidir. Dinleme kendi hızını korur.</string>
 </resources>

@@ -683,4 +683,7 @@
     <string name="widget.shelf.play">پخش %1$s</string>
     <string name="widget.shelf.title">ادامهٔ گوش دادن</string>
     <string name="widget.sleep_timer.stops_at">توقف در ساعت %1$s</string>
+    <string name="read_along.mini_window">پنجره کوچک</string>
+    <string name="read_along.speed.title">سرعت خواندن</string>
+    <string name="read_along.speed.explanation">فقط هنگام همراه‌خوانی پخش می‌شود. گوش دادن سرعت خودش را نگه می‌دارد.</string>
 </resources>

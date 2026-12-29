@@ -95,7 +95,7 @@ class MorningCheck(
       NotificationCompat.Builder(context, CHANNEL_ID)
         .setSmallIcon(android.R.drawable.ic_menu_help)
         .setContentTitle(context.getString(StringsR.string.morning_check_title))
-        .setContentText("${book.content.name} · $place")
+        .setContentText("${book.name} · $place")
         .setCategory(NotificationCompat.CATEGORY_REMINDER)
         .setContentIntent(mainActivityIntentProvider.toCurrentBook())
         .setAutoCancel(true)
@@ -141,7 +141,7 @@ class MorningCheck(
         within = (clock.millis() - since.toInstant().toEpochMilli()).milliseconds,
       ) ?: return null
     val book = bookRepository.get(bookId) ?: return null
-    return MorningQuestion(spot = spot, bookName = book.content.name, place = place(book, spot))
+    return MorningQuestion(spot = spot, bookName = book.name, place = place(book, spot))
   }
 
   suspend fun dismiss() {

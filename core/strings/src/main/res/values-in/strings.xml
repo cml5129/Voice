@@ -651,4 +651,7 @@
     <string name="widget.shelf.play">Putar %1$s</string>
     <string name="widget.shelf.title">Lanjutkan mendengarkan</string>
     <string name="widget.sleep_timer.stops_at">Berhenti pukul %1$s</string>
+    <string name="read_along.mini_window">Jendela mini</string>
+    <string name="read_along.speed.title">Kecepatan baca</string>
+    <string name="read_along.speed.explanation">Hanya dipakai saat membaca bersama. Mendengarkan tetap memakai kecepatannya sendiri.</string>
 </resources>

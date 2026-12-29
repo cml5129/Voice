@@ -11,6 +11,7 @@ import voice.core.data.BookId
 import voice.core.data.BookMetadata
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
+import voice.core.data.CustomMetadata
 import voice.core.data.ListeningEvent
 import voice.core.data.MarkData
 
@@ -28,7 +29,7 @@ internal fun chapter(
     id = id,
     name = id.value,
     duration = duration,
-    fileLastModified = Instant.EPOCH,
+    fileLastModified = kotlin.time.Instant.fromEpochMilliseconds(0),
     markData = marks,
     fileSize = 0,
   )
@@ -43,11 +44,11 @@ internal fun book(
       BookContent(
         positionInChapter = positionInChapter,
         playbackSpeed = 1F,
-        addedAt = Instant.EPOCH,
+        addedAt = kotlin.time.Instant.fromEpochMilliseconds(0),
         chapters = chapters.map { it.id },
         currentChapter = currentChapter,
         isActive = true,
-        lastPlayedAt = Instant.EPOCH,
+        lastPlayedAt = kotlin.time.Instant.fromEpochMilliseconds(0),
         skipSilence = false,
         id = BookId("book"),
         gain = 0F,
@@ -64,10 +65,9 @@ internal fun book(
             cover = null,
             fileLastModified = null,
           ),
-        customName = null,
-        customCover = null,
       ),
     chapters = chapters,
+    custom = CustomMetadata(BookId("book")),
   )
 }
 

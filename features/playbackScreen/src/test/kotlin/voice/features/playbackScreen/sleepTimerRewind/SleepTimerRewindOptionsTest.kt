@@ -12,6 +12,7 @@ import voice.core.data.BookId
 import voice.core.data.BookMetadata
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
+import voice.core.data.CustomMetadata
 import voice.core.sleeptimer.SleepTimerRewind
 
 class SleepTimerRewindOptionsTest {
@@ -104,23 +105,24 @@ class SleepTimerRewindOptionsTest {
         id = ChapterId(Uuid.random().toString()),
         name = "chapter",
         duration = duration.inWholeMilliseconds,
-        fileLastModified = Instant.EPOCH,
+        fileLastModified = kotlin.time.Instant.fromEpochMilliseconds(0),
         markData = emptyList(),
         fileSize = 0,
       )
     }
+    val id = BookId(Uuid.random().toString())
     return Book(
       content =
         BookContent(
           positionInChapter = 0,
           playbackSpeed = 1F,
-          addedAt = Instant.EPOCH,
+          addedAt = kotlin.time.Instant.fromEpochMilliseconds(0),
           chapters = chapters.map { it.id },
           currentChapter = chapters.first().id,
           isActive = true,
-          lastPlayedAt = Instant.EPOCH,
+          lastPlayedAt = kotlin.time.Instant.fromEpochMilliseconds(0),
           skipSilence = false,
-          id = BookId(Uuid.random().toString()),
+          id = id,
           gain = 0F,
           metadata =
             BookMetadata(
@@ -135,10 +137,9 @@ class SleepTimerRewindOptionsTest {
               cover = null,
               fileLastModified = null,
             ),
-          customName = null,
-          customCover = null,
         ),
       chapters = chapters,
+      custom = CustomMetadata(id),
     )
   }
 }

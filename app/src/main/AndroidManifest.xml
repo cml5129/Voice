@@ -26,7 +26,7 @@
     android:fullBackupContent="@xml/backup_rules"
     android:supportsRtl="true"
     android:theme="@style/AppTheme"
-    tools:ignore="GoogleAppIndexingWarning,UnusedAttribute">
+    tools:ignore="GoogleAppIndexingWarning,UnusedAttribute,PictureInPictureIssue">
 
     <meta-data
       android:name="com.google.android.gms.car.application"

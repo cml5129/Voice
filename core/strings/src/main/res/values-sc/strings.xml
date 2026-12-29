@@ -683,4 +683,7 @@
     <string name="widget.shelf.play">Reprodue %1$s</string>
     <string name="widget.shelf.title">Sighi a ascurtare</string>
     <string name="widget.sleep_timer.stops_at">Si firmat a sas %1$s</string>
+    <string name="read_along.mini_window">Ventanedda</string>
+    <string name="read_along.speed.title">Lestresa de letura</string>
+    <string name="read_along.speed.explanation">Bale isceti cando leghes in paris. S\'iscurta mantenet sa lestresa sua.</string>
 </resources>

@@ -148,6 +148,7 @@ class BookPlayViewModelTest {
           every { flow() } returns MutableStateFlow(listOf(book))
         },
       currentBookResolver = currentBookResolver,
+      transcriptRepository = mockk(relaxed = true),
       player = player,
       sleepTimer = sleepTimer,
       playStateManager = playStateManager,

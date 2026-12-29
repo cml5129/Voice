@@ -715,4 +715,7 @@
     <string name="widget.shelf.play">Redă %1$s</string>
     <string name="widget.shelf.title">Continuă ascultarea</string>
     <string name="widget.sleep_timer.stops_at">Se oprește la %1$s</string>
+    <string name="read_along.mini_window">Fereastră mică</string>
+    <string name="read_along.speed.title">Viteza de citire</string>
+    <string name="read_along.speed.explanation">Se aplică doar cât citești odată cu audio. Ascultarea își păstrează propria viteză.</string>
 </resources>

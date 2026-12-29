@@ -58,8 +58,8 @@ class ReadAlongViewModel(
         ?: persistedBook.content.playbackSpeed
     val hasChapterNames = book.chapters.sumOf { it.chapterMarks.size } > 1
     return ReadAlongViewState(
-      bookName = book.content.name,
-      cover = book.content.coverUrl,
+      bookName = book.name,
+      cover = book.coverUrl,
       chapterName =
         book.currentChapter.markForPosition(position).name?.takeIf {
           hasChapterNames && it.isNotBlank()

@@ -168,7 +168,7 @@ class VoicePlayerTest {
       player = chapterMarkPlayer,
       repo =
         mockk {
-          coEvery { get(any()) } answers { currentBook }
+          coEvery { this@mockk.get(any()) } answers { currentBook }
           coEvery { updateBook(any(), any()) } answers
             {
               currentBook = currentBook.update(secondArg<(BookContent) -> BookContent>())

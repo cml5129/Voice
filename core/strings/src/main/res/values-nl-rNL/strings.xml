@@ -683,4 +683,7 @@
     <string name="widget.shelf.play">Speel %1$s af</string>
     <string name="widget.shelf.title">Verder luisteren</string>
     <string name="widget.sleep_timer.stops_at">Stopt om %1$s</string>
+    <string name="read_along.mini_window">Minivenster</string>
+    <string name="read_along.speed.title">Leessnelheid</string>
+    <string name="read_along.speed.explanation">Geldt alleen tijdens meelezen. Luisteren houdt zijn eigen snelheid.</string>
 </resources>
