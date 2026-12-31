@@ -48,6 +48,34 @@ cp server/transcriber/voice-transcriber.service /etc/systemd/system/
 systemctl daemon-reload
 ```
 
+## Updates from GitHub
+
+`voice-updater.timer` runs `update.sh` every 5 minutes. It pulls `server/transcriber` from the
+`main` branch of the Voice repo into `/opt/voice-transcriber/repo` and installs what changed:
+`requirements.txt` (with pip), the scripts into `app/`, and the units into
+`/etc/systemd/system`. So a merged pull request reaches the server with no one at the desktop.
+The worker sees its new code between books (or while idle), exits with code 75, and systemd
+starts it again. It never stops a book in the middle. `voice-speech` restarts at once when its
+code changes. `app/.installed-commit` holds the commit that is installed.
+
+To transcribe a book again (for example, to add word times), add its audio file name to
+`redo.txt` and merge. `update.sh` writes a request with `"force": true` for each new line,
+once, and keeps the done lines in `/opt/voice-transcriber/redo-done.txt`.
+
+Anything merged into `main` runs as root on the server, so merge only what you have read.
+
+One time setup, after the steps above:
+
+```bash
+apt-get install -y git
+cp server/transcriber/voice-transcriber.service /etc/systemd/system/
+bash server/transcriber/update.sh
+systemctl enable --now voice-updater.timer
+# once, so the worker runs the code that restarts itself
+systemctl restart voice-transcriber
+journalctl -u voice-updater -n 20
+```
+
 Summaries use Ollama at `OLLAMA_URL` (default `http://127.0.0.1:11434`, which reaches the
 Windows Ollama through WSL's mirrored networking) with `VOICE_SUMMARY_MODEL` (default
 `qwen3:14b`).

@@ -1,0 +1,8 @@
+[Unit]
+Description=Install the Voice transcriber from the main branch on GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/voice-transcriber/repo/server/transcriber/update.sh
